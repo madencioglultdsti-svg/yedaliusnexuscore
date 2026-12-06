@@ -4,461 +4,326 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Carrom Strike — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #090d16;
-      --panel: #111827;
-      --border: #243049;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; touch-action: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px;
-      gap: 12px;
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 10px; gap: 10px;
     }
     header {
-      width: 100%;
-      max-width: 720px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      width: 100%; max-width: 720px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
-    .stats { display: flex; gap: 14px; font-size: 0.9rem; font-weight: 700; }
-    .stats span b { color: var(--gold); }
-    .main {
-      width: 100%;
-      max-width: 720px;
-      display: grid;
-      grid-template-columns: 1fr 210px;
-      gap: 14px;
-      align-items: start;
-    }
-    @media (max-width: 660px) {
-      .main { grid-template-columns: 1fr; justify-items: center; }
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .stage {
+      width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
     }
     canvas {
-      width: 100%;
-      max-width: 480px;
-      aspect-ratio: 1 / 1;
-      border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-      border: 6px solid #451a03;
-      display: block;
-      background: #f3d299;
+      width: 100%; height: auto; aspect-ratio: 1 / 1; background: #1e130b;
+      border-radius: 14px; border: 4px solid #78350f; display: block; touch-action: none; cursor: crosshair;
     }
-    .side {
-      width: 100%;
-      max-width: 480px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
-    .msg {
-      background: #0b1220;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      color: #e2e8f0;
-      min-height: 58px;
-    }
-    button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #1e293b;
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:hover { background: #273549; }
-    .help { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
+    input[type="range"] { width: 110px; accent-color: var(--gold); cursor: pointer; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Carrom Strike</div>
-    <div class="stats">
-      <div>Puan: <span id="score"><b>0</b></span></div>
-      <div>Kalan Taş: <span id="rem"><b>9</b></span></div>
-      <div>Atış: <span id="shots"><b>0</b></span></div>
+    <div class="brand">
+      <span>CARROM STRIKE</span>
+      <a href="index.html">Portal</a>
+    </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">Atış: <b id="valShots">0</b></div>
+      <div class="pill"><span id="lblScore">Skor</span>: <b id="valScore">0</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
     </div>
   </header>
 
-  <div class="main">
-    <canvas id="game" width="520" height="520"></canvas>
-    <aside class="side">
-      <div id="msg" class="msg">Alttaki mavi forveti tutup geriye çekerek nişan alın ve bırakın.</div>
-      <button onclick="resetBoard()">Yeni Masa</button>
-      <div class="help">
-        • Beyaz taşları köşe deliklerine sokun.<br />
-        • Kırmızı kraliçe +30 puan verir.<br />
-        • Forveti deliğe sokarsanız -10 puan ceza uygulanır.
-      </div>
-    </aside>
-  </div>
+  <main class="stage">
+    <canvas id="carromCanvas" width="480" height="480"></canvas>
+    <div class="bar">
+      <label style="font-size:0.8rem;font-weight:800;display:flex;align-items:center;gap:6px;">
+        Konum:
+        <input id="strikerSlider" type="range" min="95" max="385" value="240" oninput="setStrikerX(this.value)" />
+      </label>
+      <button id="btnNew" class="btn go" onclick="askNewMatch()">Yeni Masa</button>
+    </div>
+    <div id="statusMsg" style="font-size:0.82rem;color:var(--muted);text-align:center;">Forvet taşına basılı tutup geri çekerek nişan al ve bırak!</div>
+  </main>
 
   <script>
-    const canvas = document.getElementById("game");
+    const canvas = document.getElementById("carromCanvas");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
-    const FRICTION = 0.985;
-    const STRIKER_Y = H - 88;
-    const STRIKER_R = 19;
-    const PIECE_R = 13;
-    const HOLE_R = 24;
-
-    const holes = [
-      { x: 34, y: 34 },
-      { x: W - 34, y: 34 },
-      { x: 34, y: H - 34 },
-      { x: W - 34, y: H - 34 }
+    const POCKETS = [
+      { x: 26, y: 26, r: 22 },
+      { x: 454, y: 26, r: 22 },
+      { x: 26, y: 454, r: 22 },
+      { x: 454, y: 454, r: 22 }
     ];
+    const STRIKER_Y = 398;
 
-    let pieces = [];
-    let striker = null;
-    let score = 0;
-    let shots = 0;
-    let dragging = false;
-    let dragStart = null;
-    let dragCurrent = null;
+    let pieces = [], striker = null, score = 0, shots = 0, dragging = false, dragEnd = null, finished = false;
 
-    function createRack() {
-      const cx = W / 2;
-      const cy = H / 2;
-      const list = [];
+    function askNewMatch() {
+      const remaining = pieces.filter(p => !p.pocketed).length;
+      if (!finished && (shots > 0 || remaining < pieces.length) && !confirm("Mevcut Carrom masası sıfırlanacak. Yeni masa açılsın mı?")) return;
+      initBoard();
+    }
 
-      // Center queen (red)
-      list.push({ x: cx, y: cy, vx: 0, vy: 0, r: PIECE_R, type: "queen", active: true });
+    function initBoard() {
+      score = 0; shots = 0; dragging = false; dragEnd = null; finished = false;
+      striker = { x: 240, y: STRIKER_Y, vx: 0, vy: 0, r: 16 };
+      document.getElementById("strikerSlider").value = 240;
 
-      // Inner ring (6 pieces)
+      const list = [{ x: 240, y: 240, r: 12, vx: 0, vy: 0, color: "#ef4444", pts: 50, pocketed: false }];
       for (let i = 0; i < 6; i++) {
-        const ang = (i * Math.PI) / 3;
+        const a = (i / 6) * Math.PI * 2;
         list.push({
-          x: cx + Math.cos(ang) * 29,
-          y: cy + Math.sin(ang) * 29,
-          vx: 0, vy: 0, r: PIECE_R,
-          type: i % 2 === 0 ? "white" : "black",
-          active: true
+          x: 240 + Math.cos(a) * 28,
+          y: 240 + Math.sin(a) * 28,
+          r: 11, vx: 0, vy: 0,
+          color: i % 2 === 0 ? "#f8fafc" : "#0f172a",
+          pts: 25, pocketed: false
         });
       }
-
-      // Outer ring (12 pieces)
-      for (let i = 0; i < 12; i++) {
-        const ang = (i * Math.PI) / 6;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.2;
         list.push({
-          x: cx + Math.cos(ang) * 56,
-          y: cy + Math.sin(ang) * 56,
-          vx: 0, vy: 0, r: PIECE_R,
-          type: i % 2 === 0 ? "white" : "black",
-          active: true
+          x: 240 + Math.cos(a) * 52,
+          y: 240 + Math.sin(a) * 52,
+          r: 11, vx: 0, vy: 0,
+          color: i % 2 === 0 ? "#38bdf8" : "#f59e0b",
+          pts: 20, pocketed: false
         });
       }
-      return list;
+      pieces = list;
+      document.getElementById("statusMsg").textContent = "Forvet taşına basılı tutup geri çekerek nişan al ve bırak!";
+      updateHud();
     }
 
-    function resetStriker() {
-      striker = {
-        x: W / 2,
-        y: STRIKER_Y,
-        vx: 0,
-        vy: 0,
-        r: STRIKER_R,
-        type: "striker",
-        active: true
-      };
+    function setStrikerX(val) {
+      if (isAnyMoving() || finished) return;
+      striker.x = Math.max(95, Math.min(385, parseFloat(val)));
+      striker.y = STRIKER_Y;
     }
 
-    function resetBoard() {
-      score = 0;
-      shots = 0;
-      dragging = false;
-      dragStart = null;
-      dragCurrent = null;
-      pieces = createRack();
-      resetStriker();
-      updateStats("Yeni masa hazır! Forveti geriye çekip vurun.");
+    function isAnyMoving() {
+      const sMove = Math.hypot(striker.vx, striker.vy) > 0.14;
+      const pMove = pieces.some(p => !p.pocketed && Math.hypot(p.vx, p.vy) > 0.14);
+      return sMove || pMove;
     }
 
-    function updateStats(text) {
-      const whiteLeft = pieces.filter(p => p.active && p.type === "white").length;
-      document.getElementById("score").innerHTML = `<b>${score}</b>`;
-      document.getElementById("rem").innerHTML = `<b>${whiteLeft}</b>`;
-      document.getElementById("shots").innerHTML = `<b>${shots}</b>`;
-      if (text) document.getElementById("msg").textContent = text;
+    function updateHud() {
+      const prof = NexusCore.getProfile();
+      document.getElementById("valShots").textContent = shots;
+      document.getElementById("valScore").textContent = score;
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["carrom-stike"]) || 0;
     }
 
-    function anyMoving() {
-      if (striker && (Math.hypot(striker.vx, striker.vy) > 0.12)) return true;
-      return pieces.some(p => p.active && Math.hypot(p.vx, p.vy) > 0.12);
-    }
-
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * W,
-        y: ((clientY - rect.top) / rect.height) * H
-      };
-    }
-
-    function onPointerDown(e) {
-      if (anyMoving() || !striker || !striker.active) return;
-      const pos = getPointerPos(e);
-      if (Math.hypot(pos.x - striker.x, pos.y - striker.y) <= STRIKER_R + 18) {
-        dragging = true;
-        dragStart = { x: striker.x, y: striker.y };
-        dragCurrent = pos;
-      }
-    }
-
-    function onPointerMove(e) {
-      if (!dragging) return;
-      dragCurrent = getPointerPos(e);
-    }
-
-    function onPointerUp() {
-      if (!dragging || !dragStart || !dragCurrent) return;
-      const dx = dragStart.x - dragCurrent.x;
-      const dy = dragStart.y - dragCurrent.y;
+    function resolveCirclePair(a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y;
       const dist = Math.hypot(dx, dy);
+      const minD = a.r + b.r;
+      if (dist <= 0.001 || dist >= minD) return;
+      const nx = dx / dist, ny = dy / dist;
+      const overlap = (minD - dist) * 0.5;
+      a.x -= nx * overlap; a.y -= ny * overlap;
+      b.x += nx * overlap; b.y += ny * overlap;
 
-      dragging = false;
-      if (dist > 10) {
-        const power = Math.min(dist * 0.16, 22);
-        const ang = Math.atan2(dy, dx);
-        striker.vx = Math.cos(ang) * power;
-        striker.vy = Math.sin(ang) * power;
-        shots += 1;
-        updateStats("Atış yapıldı, taşların durmasını bekleyin...");
-      }
-      dragStart = null;
-      dragCurrent = null;
+      const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+      const velAlongNormal = rvx * nx + rvy * ny;
+      if (velAlongNormal > 0) return;
+      const impulse = -velAlongNormal * 0.92;
+      a.vx -= impulse * nx; a.vy -= impulse * ny;
+      b.vx += impulse * nx; b.vy += impulse * ny;
+      NexusCore.beep(460, 0.03, "sine", 0.04);
     }
 
-    canvas.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("mousemove", onPointerMove);
-    window.addEventListener("mouseup", onPointerUp);
-    canvas.addEventListener("touchstart", onPointerDown, { passive: true });
-    window.addEventListener("touchmove", onPointerMove, { passive: true });
-    window.addEventListener("touchend", onPointerUp);
+    function stepPhysics() {
+      const wasMoving = isAnyMoving();
+      const all = [striker, ...pieces.filter(p => !p.pocketed)];
 
-    function stepBody(b) {
-      b.x += b.vx;
-      b.y += b.vy;
-      b.vx *= FRICTION;
-      b.vy *= FRICTION;
-      if (Math.hypot(b.vx, b.vy) < 0.08) {
-        b.vx = 0;
-        b.vy = 0;
+      for (const obj of all) {
+        obj.x += obj.vx;
+        obj.y += obj.vy;
+        obj.vx *= 0.985;
+        obj.vy *= 0.985;
+        if (Math.hypot(obj.vx, obj.vy) < 0.14) { obj.vx = 0; obj.vy = 0; }
+
+        if (obj.x - obj.r < 12) { obj.x = 12 + obj.r; obj.vx = Math.abs(obj.vx) * 0.88; }
+        if (obj.x + obj.r > canvas.width - 12) { obj.x = canvas.width - 12 - obj.r; obj.vx = -Math.abs(obj.vx) * 0.88; }
+        if (obj.y - obj.r < 12) { obj.y = 12 + obj.r; obj.vy = Math.abs(obj.vy) * 0.88; }
+        if (obj.y + obj.r > canvas.height - 12) { obj.y = canvas.height - 12 - obj.r; obj.vy = -Math.abs(obj.vy) * 0.88; }
       }
-
-      if (b.x - b.r < 12) { b.x = 12 + b.r; b.vx = Math.abs(b.vx) * 0.85; }
-      if (b.x + b.r > W - 12) { b.x = W - 12 - b.r; b.vx = -Math.abs(b.vx) * 0.85; }
-      if (b.y - b.r < 12) { b.y = 12 + b.r; b.vy = Math.abs(b.vy) * 0.85; }
-      if (b.y + b.r > H - 12) { b.y = H - 12 - b.r; b.vy = -Math.abs(b.vy) * 0.85; }
-    }
-
-    function resolvePair(a, b) {
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const dist = Math.hypot(dx, dy);
-      const minDist = a.r + b.r;
-      if (dist > 0 && dist < minDist) {
-        const nx = dx / dist;
-        const ny = dy / dist;
-        const overlap = (minDist - dist) / 2;
-        a.x -= nx * overlap;
-        a.y -= ny * overlap;
-        b.x += nx * overlap;
-        b.y += ny * overlap;
-
-        const dvx = b.vx - a.vx;
-        const dvy = b.vy - a.vy;
-        const vn = dvx * nx + dvy * ny;
-        if (vn < 0) {
-          const imp = -vn * 0.92;
-          a.vx -= imp * nx;
-          a.vy -= imp * ny;
-          b.vx += imp * nx;
-          b.vy += imp * ny;
-        }
-      }
-    }
-
-    function checkPockets() {
-      let note = null;
-      for (const p of pieces) {
-        if (!p.active) continue;
-        for (const h of holes) {
-          if (Math.hypot(p.x - h.x, p.y - h.y) < HOLE_R) {
-            p.active = false;
-            if (p.type === "white") {
-              score += 20;
-              note = "Beyaz taş deliğe girdi! +20 puan.";
-            } else if (p.type === "queen") {
-              score += 30;
-              note = "Kırmızı kraliçe girdi! +30 puan.";
-            } else {
-              score += 10;
-              note = "Siyah taş girdi! +10 puan.";
-            }
-          }
-        }
-      }
-
-      if (striker && striker.active) {
-        for (const h of holes) {
-          if (Math.hypot(striker.x - h.x, striker.y - h.y) < HOLE_R) {
-            striker.active = false;
-            striker.vx = 0;
-            striker.vy = 0;
-            score = Math.max(0, score - 10);
-            note = "Forvet deliğe kaçtı! -10 puan.";
-          }
-        }
-      }
-
-      if (note) updateStats(note);
-    }
-
-    function update() {
-      const wasMoving = anyMoving();
-      const all = [...pieces.filter(p => p.active), ...(striker && striker.active ? [striker] : [])];
-
-      for (const b of all) stepBody(b);
 
       for (let i = 0; i < all.length; i++) {
         for (let j = i + 1; j < all.length; j++) {
-          resolvePair(all[i], all[j]);
+          resolveCirclePair(all[i], all[j]);
         }
       }
 
-      checkPockets();
-
-      if (wasMoving && !anyMoving()) {
-        if (!striker.active) {
-          resetStriker();
-        } else {
-          striker.x = W / 2;
-          striker.y = STRIKER_Y;
-          striker.vx = 0;
-          striker.vy = 0;
+      for (const p of pieces) {
+        if (p.pocketed) continue;
+        if (POCKETS.some(pk => Math.hypot(p.x - pk.x, p.y - pk.y) < pk.r + 2)) {
+          p.pocketed = true;
+          p.vx = 0; p.vy = 0;
+          score += p.pts;
+          NexusCore.recordScore("carrom-stike", score, false);
+          NexusCore.beep(820, 0.07, "triangle", 0.07);
+          updateHud();
         }
-        const whiteLeft = pieces.filter(p => p.active && p.type === "white").length;
-        if (whiteLeft === 0) {
-          updateStats(`Harika! Tüm beyaz taşları ${shots} atışta bitirdiniz. Toplam puan: ${score}`);
-        } else {
-          updateStats("Sıradaki atış için forveti geriye çekip bırakın.");
+      }
+
+      if (POCKETS.some(pk => Math.hypot(striker.x - pk.x, striker.y - pk.y) < pk.r)) {
+        score = Math.max(0, score - 15);
+        striker.x = 240; striker.y = STRIKER_Y; striker.vx = 0; striker.vy = 0;
+        NexusCore.beep(220, 0.1, "sawtooth", 0.07);
+        updateHud();
+      }
+
+      if (wasMoving && !isAnyMoving() && !finished) {
+        striker.x = parseFloat(document.getElementById("strikerSlider").value) || 240;
+        striker.y = STRIKER_Y;
+        striker.vx = 0; striker.vy = 0;
+        if (pieces.every(p => p.pocketed)) {
+          finished = true;
+          const bonus = Math.max(50, 250 - shots * 6);
+          score += bonus;
+          NexusCore.recordMatchResult("carrom-stike", true, score);
+          document.getElementById("statusMsg").textContent = `Tüm taşlar girdi! +${bonus} bitirme bonusu · Skor: ${score}.`;
+          updateHud();
         }
       }
     }
 
-    function drawBoard() {
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#f4d59e";
-      ctx.fillRect(0, 0, W, H);
+    function renderBoard() {
+      stepPhysics();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Decorative lines & center circle
-      ctx.strokeStyle = "#92400e";
+      // Baseline & center circle
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
       ctx.lineWidth = 2;
-      ctx.strokeRect(20, 20, W - 40, H - 40);
-
       ctx.beginPath();
-      ctx.arc(W / 2, H / 2, 68, 0, Math.PI * 2);
+      ctx.arc(240, 240, 62, 0, Math.PI * 2);
       ctx.stroke();
 
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.25)";
       ctx.beginPath();
-      ctx.arc(W / 2, H / 2, 16, 0, Math.PI * 2);
+      ctx.moveTo(90, STRIKER_Y);
+      ctx.lineTo(390, STRIKER_Y);
       ctx.stroke();
 
-      // Striker baseline
-      ctx.beginPath();
-      ctx.moveTo(95, STRIKER_Y);
-      ctx.lineTo(W - 95, STRIKER_Y);
-      ctx.stroke();
-
-      // Pockets
-      for (const h of holes) {
-        ctx.fillStyle = "#111827";
+      for (const pk of POCKETS) {
+        ctx.fillStyle = "#05070d";
         ctx.beginPath();
-        ctx.arc(h.x, h.y, HOLE_R, 0, Math.PI * 2);
+        ctx.arc(pk.x, pk.y, pk.r, 0, Math.PI * 2);
         ctx.fill();
       }
-    }
 
-    function drawAimLine() {
-      if (!dragging || !dragStart || !dragCurrent || !striker) return;
-      const dx = dragStart.x - dragCurrent.x;
-      const dy = dragStart.y - dragCurrent.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 6) return;
+      for (const p of pieces) {
+        if (p.pocketed) continue;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
 
-      const ang = Math.atan2(dy, dx);
-      const len = Math.min(dist * 1.4, 150);
-
-      ctx.save();
-      ctx.strokeStyle = "#0284c7";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([7, 6]);
+      ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
-      ctx.moveTo(striker.x, striker.y);
-      ctx.lineTo(striker.x + Math.cos(ang) * len, striker.y + Math.sin(ang) * len);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawDisc(d) {
-      if (!d || !d.active) return;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      if (d.type === "white") ctx.fillStyle = "#fffbeb";
-      else if (d.type === "black") ctx.fillStyle = "#1e293b";
-      else if (d.type === "queen") ctx.fillStyle = "#dc2626";
-      else ctx.fillStyle = "#0ea5e9";
+      ctx.arc(striker.x, striker.y, striker.r, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = d.type === "white" ? "#b45309" : "#f8fafc";
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
       ctx.stroke();
+
+      if (dragging && dragEnd) {
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(striker.x, striker.y);
+        ctx.lineTo(dragEnd.x, dragEnd.y);
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(renderBoard);
     }
 
-    function loop() {
-      update();
-      drawBoard();
-      drawAimLine();
-      for (const p of pieces) drawDisc(p);
-      drawDisc(striker);
-      requestAnimationFrame(loop);
+    function canvasPt(clientX, clientY) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - r.left) / r.width) * canvas.width,
+        y: ((clientY - r.top) / r.height) * canvas.height
+      };
     }
 
-    resetBoard();
-    loop();
+    canvas.addEventListener("pointerdown", (e) => {
+      if (isAnyMoving() || finished) return;
+      const pt = canvasPt(e.clientX, e.clientY);
+      if (Math.hypot(pt.x - striker.x, pt.y - striker.y) <= 34) {
+        dragging = true;
+        dragEnd = pt;
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      dragEnd = canvasPt(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!dragging || !dragEnd) return;
+      const dx = striker.x - dragEnd.x;
+      const dy = striker.y - dragEnd.y;
+      const power = Math.min(16, Math.hypot(dx, dy) * 0.14);
+      if (power > 1.2) {
+        const ang = Math.atan2(dy, dx);
+        striker.vx = Math.cos(ang) * power;
+        striker.vy = Math.sin(ang) * power;
+        shots++;
+        NexusCore.beep(360, 0.05, "triangle", 0.06);
+        updateHud();
+      }
+      dragging = false;
+      dragEnd = null;
+    });
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblScore").textContent = NexusCore.t("score");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", updateHud);
+    applyLang();
+    initBoard();
+    renderBoard();
   </script>
 </body>
 </html>
