@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Yılan Evolüsyon — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --border: #243049;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --snake: #22c55e;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    header {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    .stats { display: flex; gap: 14px; font-weight: 800; font-size: 0.92rem; }
+    .stats span b { color: var(--gold); }
+    .wrap {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 1 / 1;
+      background: #0b1220;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: block;
+    }
+    .controls {
+      width: 100%;
+      max-width: 500px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status { font-size: 0.85rem; color: var(--muted); }
+    button {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      color: #051309;
+    }
+    .dpad {
+      display: none;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+      justify-content: center;
+    }
+    @media (max-width: 700px) {
+      .dpad { display: grid; }
+    }
+    .dpad button { font-size: 1.1rem; padding: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Yılan Evolüsyon</div>
+    <div class="stats">
+      <div>Puan: <span id="score"><b>0</b></span></div>
+      <div>Rekor: <span id="best"><b>0</b></span></div>
+      <div>Seviye: <span id="level"><b>1</b></span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <canvas id="game" width="480" height="480"></canvas>
+
+    <div class="dpad">
+      <div></div>
+      <button onclick="setDir(0, -1)">▲</button>
+      <div></div>
+      <button onclick="setDir(-1, 0)">◀</button>
+      <button onclick="setDir(0, 1)">▼</button>
+      <button onclick="setDir(1, 0)">▶</button>
+    </div>
+
+    <div class="controls">
+      <div id="status" class="status">Yön tuşları veya WASD ile başlayın. Altın yemler +30 puan verir.</div>
+      <button class="btn-primary" onclick="resetGame()">Yeni Oyun</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const GRID = 20;
+    const CELL = canvas.width / GRID;
+
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let food = null;
+    let score = 0;
+    let best = Number(localStorage.getItem("yn_snake_best") || 0);
+    let gameOver = false;
+    let lastStep = 0;
+
+    function spawnFood() {
+      let pos;
+      do {
+        pos = {
+          x: Math.floor(Math.random() * GRID),
+          y: Math.floor(Math.random() * GRID),
+          gold: Math.random() < 0.25
+        };
+      } while (snake.some(s => s.x === pos.x && s.y === pos.y));
+      food = pos;
+    }
+
+    function resetGame() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      gameOver = false;
+      spawnFood();
+      updateHud("İyi oyunlar! Duvarlara ve kendi kuyruğunuza çarpmayın.");
+    }
+
+    function getLevel() {
+      return Math.floor(score / 100) + 1;
+    }
+
+    function getSpeedMs() {
+      return Math.max(65, 155 - (getLevel() - 1) * 12);
+    }
+
+    function updateHud(msg) {
+      document.getElementById("score").innerHTML = `<b>${score}</b>`;
+      document.getElementById("best").innerHTML = `<b>${best}</b>`;
+      document.getElementById("level").innerHTML = `<b>${getLevel()}</b>`;
+      if (msg) document.getElementById("status").textContent = msg;
+    }
+
+    function setDir(x, y) {
+      if (gameOver) return;
+      if (x === -dir.x && y === -dir.y) return;
+      nextDir = { x, y };
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
+      if (e.code === "ArrowUp" || e.code === "KeyW") setDir(0, -1);
+      if (e.code === "ArrowDown" || e.code === "KeyS") setDir(0, 1);
+      if (e.code === "ArrowLeft" || e.code === "KeyA") setDir(-1, 0);
+      if (e.code === "ArrowRight" || e.code === "KeyD") setDir(1, 0);
+      if (gameOver && e.code === "Space") resetGame();
+    });
+
+    function step() {
+      if (gameOver) return;
+      dir = nextDir;
+      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+      if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID) {
+        gameOver = true;
+        updateHud(`Duvara çarptınız! Puanınız: ${score}. Yeniden başlamak için Yeni Oyun'a basın.`);
+        return;
+      }
+
+      if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+        gameOver = true;
+        updateHud(`Kendi kuyruğunuza çarptınız! Puanınız: ${score}.`);
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (food && head.x === food.x && head.y === food.y) {
+        const pts = food.gold ? 30 : 10;
+        score += pts;
+        if (score > best) {
+          best = score;
+          localStorage.setItem("yn_snake_best", String(best));
+        }
+        spawnFood();
+        updateHud(food.gold ? "Altın yem alındı! +30 puan!" : `+${pts} puan! Büyümeye devam.`);
+      } else {
+        snake.pop();
+        updateHud();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < GRID; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * CELL, 0);
+        ctx.lineTo(i * CELL, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i * CELL);
+        ctx.lineTo(canvas.width, i * CELL);
+        ctx.stroke();
+      }
+
+      if (food) {
+        ctx.fillStyle = food.gold ? "#f59e0b" : "#ef4444";
+        ctx.beginPath();
+        ctx.arc((food.x + 0.5) * CELL, (food.y + 0.5) * CELL, CELL * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      snake.forEach((seg, idx) => {
+        ctx.fillStyle = idx === 0 ? "#4ade80" : "#16a34a";
+        ctx.beginPath();
+        ctx.roundRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4, 6);
+        ctx.fill();
+      });
+    }
+
+    function loop(now) {
+      if (!lastStep) lastStep = now;
+      if (now - lastStep >= getSpeedMs()) {
+        step();
+        lastStep = now;
+      }
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    resetGame();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

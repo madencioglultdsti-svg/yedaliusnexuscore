@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludo Royale — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --border: #243049;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --green: #10b981;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #172038, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    header {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 14px;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.4px; }
+    .brand span { color: var(--accent); }
+    .mode-select { display: flex; gap: 8px; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-mode { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
+    .btn-mode.active { background: var(--accent); color: #06101d; border-color: var(--accent); }
+    .layout {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 680px) {
+      .layout { grid-template-columns: 1fr; justify-items: center; }
+    }
+    canvas {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      border: 4px solid #1e293b;
+      display: block;
+    }
+    .sidebar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 500px;
+    }
+    .turn-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .turn-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .turn-player { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+    .dice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #0f172a;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .dice-face {
+      width: 68px;
+      height: 68px;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      font-weight: 900;
+      box-shadow: inset 0 -4px 0 #cbd5e1;
+    }
+    .btn-roll {
+      width: 100%;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      padding: 11px;
+    }
+    .btn-roll:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-reset {
+      width: 100%;
+      background: #1e293b;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-size: 0.82rem;
+    }
+    .status { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; min-height: 40px; }
+    .hint { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Ludo Royale</div>
+    <div class="mode-select">
+      <button id="modeBot" class="btn-mode active" onclick="setMode('bot')">vs Bot</button>
+      <button id="mode2p" class="btn-mode" onclick="setMode('2p')">2 Oyuncu</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <canvas id="board" width="540" height="540"></canvas>
+    <aside class="sidebar">
+      <div class="turn-box">
+        <div class="turn-label">Sıradaki Oyuncu</div>
+        <div id="turnText" class="turn-player" style="color: var(--red);">Kırmızı</div>
+      </div>
+
+      <div class="dice-area">
+        <div id="diceFace" class="dice-face">-</div>
+        <button id="rollBtn" class="btn-roll" onclick="rollDice()">Zar At (Space)</button>
+      </div>
+
+      <div id="statusText" class="status">Başlamak için zar atın. 6 atarsanız piyon çıkarabilirsiniz.</div>
+      <button class="btn-reset" onclick="resetGame()">Oyunu Sıfırla</button>
+      <div class="hint">
+        • 6 atınca evdeki piyon piste çıkar.<br />
+        • Rakip piyonun üzerine gelirseniz onu eve gönderirsiniz.<br />
+        • Tüm piyonları merkeze ulaştıran kazanır.
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    const CELL = canvas.width / 15;
+
+    const mainTrack = [
+      [6,1],[6,2],[6,3],[6,4],[6,5],
+      [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+      [0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],
+      [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+      [7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],
+      [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+      [14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],
+      [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+      [7,0],[6,0]
+    ];
+
+    const safeIndices = new Set([1, 9, 14, 22, 27, 35, 40, 48]);
+
+    const players = {
+      red: {
+        name: "Kırmızı",
+        color: "#ef4444",
+        light: "#fee2e2",
+        startIdx: 1,
+        homeCoords: [[2,2],[2,3],[3,2],[3,3]],
+        homeStretch: [[7,1],[7,2],[7,3],[7,4],[7,5]],
+        tokens: [-1, -1, -1, -1]
+      },
+      green: {
+        name: "Yeşil",
+        color: "#10b981",
+        light: "#d1fae5",
+        startIdx: 27,
+        homeCoords: [[11,11],[11,12],[12,11],[12,12]],
+        homeStretch: [[7,13],[7,12],[7,11],[7,10],[7,9]],
+        tokens: [-1, -1, -1, -1]
+      }
+    };
+
+    const order = ["red", "green"];
+    let turnIndex = 0;
+    let diceValue = null;
+    let phase = "roll"; // "roll" | "move" | "over"
+    let mode = "bot";
+    let validMoves = [];
+
+    function currentPlayerKey() {
+      return order[turnIndex];
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("modeBot").classList.toggle("active", mode === "bot");
+      document.getElementById("mode2p").classList.toggle("active", mode === "2p");
+      resetGame();
+    }
+
+    function resetGame() {
+      turnIndex = 0;
+      diceValue = null;
+      phase = "roll";
+      validMoves = [];
+      players.red.tokens = [-1, -1, -1, -1];
+      players.green.tokens = [-1, -1, -1, -1];
+      document.getElementById("diceFace").textContent = "-";
+      updateUI("Yeni oyun başladı. Sıra Kırmızı oyuncuda.");
+      draw();
+    }
+
+    function updateUI(msg) {
+      const p = players[currentPlayerKey()];
+      const turnEl = document.getElementById("turnText");
+      turnEl.textContent = p.name + (mode === "bot" && currentPlayerKey() === "green" ? " (Bot)" : "");
+      turnEl.style.color = p.color;
+      document.getElementById("statusText").textContent = msg;
+      const isBotTurn = mode === "bot" && currentPlayerKey() === "green";
+      document.getElementById("rollBtn").disabled = (phase !== "roll" || isBotTurn);
+    }
+
+    // progress: -1 = base, 0..50 = main track relative steps, 51..55 = home stretch, 56 = finished
+    function getTokenCoord(key, tokenIdx, progress) {
+      const p = players[key];
+      if (progress === -1) {
+        const [r, c] = p.homeCoords[tokenIdx];
+        return { x: (c + 0.5) * CELL, y: (r + 0.5) * CELL };
+      }
+      if (progress >= 0 && progress <= 50) {
+        const idx = (p.startIdx + progress) % mainTrack.length;
+        const [r, c] = mainTrack[idx];
+        return { x: (c + 0.5) * CELL, y: (r + 0.5) * CELL };
+      }
+      if (progress >= 51 && progress <= 55) {
+        const [r, c] = p.homeStretch[progress - 51];
+        return { x: (c + 0.5) * CELL, y: (r + 0.5) * CELL };
+      }
+      const center = 7.5 * CELL;
+      const offsets = [[-12, -12], [12, -12], [-12, 12], [12, 12]];
+      const [ox, oy] = offsets[tokenIdx];
+      return { x: center + ox, y: center + oy };
+    }
+
+    function getGlobalMainIndex(key, progress) {
+      if (progress < 0 || progress > 50) return null;
+      return (players[key].startIdx + progress) % mainTrack.length;
+    }
+
+    function computeValidMoves(key, roll) {
+      const p = players[key];
+      const moves = [];
+      p.tokens.forEach((prog, idx) => {
+        if (prog === 56) return;
+        if (prog === -1) {
+          if (roll === 6) moves.push({ tokenIdx: idx, nextProg: 0 });
+        } else if (prog + roll <= 56) {
+          moves.push({ tokenIdx: idx, nextProg: prog + roll });
+        }
+      });
+      return moves;
+    }
+
+    function rollDice() {
+      if (phase !== "roll") return;
+      diceValue = Math.floor(Math.random() * 6) + 1;
+      document.getElementById("diceFace").textContent = diceValue;
+      const key = currentPlayerKey();
+      validMoves = computeValidMoves(key, diceValue);
+
+      if (validMoves.length === 0) {
+        updateUI(`${players[key].name} ${diceValue} attı — oynanabilir hamle yok.`);
+        setTimeout(nextTurn, 750);
+        return;
+      }
+
+      if (validMoves.length === 1 && (mode === "bot" && key === "green")) {
+        phase = "move";
+        setTimeout(() => executeMove(key, validMoves[0]), 450);
+        return;
+      }
+
+      if (mode === "bot" && key === "green") {
+        phase = "move";
+        updateUI(`Bot ${diceValue} attı ve hamle yapıyor...`);
+        setTimeout(() => {
+          const chosen = validMoves[Math.floor(Math.random() * validMoves.length)];
+          executeMove(key, chosen);
+        }, 550);
+        return;
+      }
+
+      phase = "move";
+      updateUI(`${diceValue} geldi! Hareket ettirmek istediğiniz ${players[key].name} piyona tıklayın.`);
+      draw();
+    }
+
+    function executeMove(key, move) {
+      const p = players[key];
+      const oppKey = key === "red" ? "green" : "red";
+      const opp = players[oppKey];
+
+      p.tokens[move.tokenIdx] = move.nextProg;
+
+      // Capture opponent token if on non-safe main track cell
+      const gIdx = getGlobalMainIndex(key, move.nextProg);
+      let captured = false;
+      if (gIdx !== null && !safeIndices.has(gIdx)) {
+        opp.tokens.forEach((oProg, oIdx) => {
+          if (getGlobalMainIndex(oppKey, oProg) === gIdx) {
+            opp.tokens[oIdx] = -1;
+            captured = true;
+          }
+        });
+      }
+
+      validMoves = [];
+      draw();
+
+      if (p.tokens.every(t => t === 56)) {
+        phase = "over";
+        updateUI(`Tebrikler! ${p.name} oyunu kazandı!`);
+        document.getElementById("rollBtn").disabled = true;
+        return;
+      }
+
+      if (diceValue === 6 || captured) {
+        phase = "roll";
+        const reason = captured ? "Rakip piyon yakalandı! Ekstra zar hakkı!" : "6 atıldı! Tekrar zar atın.";
+        updateUI(`${p.name}: ${reason}`);
+      } else {
+        nextTurn();
+      }
+    }
+
+    function nextTurn() {
+      turnIndex = (turnIndex + 1) % order.length;
+      diceValue = null;
+      phase = "roll";
+      const key = currentPlayerKey();
+      updateUI(`Sıra ${players[key].name} oyuncusunda.`);
+      draw();
+
+      if (mode === "bot" && key === "green") {
+        setTimeout(rollDice, 600);
+      }
+    }
+
+    canvas.addEventListener("click", (e) => {
+      if (phase !== "move") return;
+      const key = currentPlayerKey();
+      if (mode === "bot" && key === "green") return;
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const cx = (e.clientX - rect.left) * scaleX;
+      const cy = (e.clientY - rect.top) * scaleY;
+
+      for (const m of validMoves) {
+        const pos = getTokenCoord(key, m.tokenIdx, players[key].tokens[m.tokenIdx]);
+        const dist = Math.hypot(cx - pos.x, cy - pos.y);
+        if (dist <= CELL * 0.55) {
+          executeMove(key, m);
+          break;
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!document.getElementById("rollBtn").disabled) rollDice();
+      }
+    });
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Grid cells
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(c * CELL, r * CELL, CELL, CELL);
+        }
+      }
+
+      // Home stretch colors
+      players.red.homeStretch.forEach(([r, c]) => {
+        ctx.fillStyle = players.red.color;
+        ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+      });
+      players.green.homeStretch.forEach(([r, c]) => {
+        ctx.fillStyle = players.green.color;
+        ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+      });
+
+      // Start & safe stars
+      safeIndices.forEach((idx) => {
+        const [r, c] = mainTrack[idx];
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(c * CELL + 2, r * CELL + 2, CELL - 4, CELL - 4);
+        ctx.fillStyle = "#475569";
+        ctx.font = `bold ${Math.floor(CELL * 0.45)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★", (c + 0.5) * CELL, (r + 0.5) * CELL + 1);
+      });
+
+      // Home bases (Top-Left Red, Bottom-Right Green)
+      drawBase(0, 0, players.red);
+      drawBase(9, 9, players.green);
+
+      // Center finish triangle block
+      const cx = 7.5 * CELL;
+      const cy = 7.5 * CELL;
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(6 * CELL, 6 * CELL, 3 * CELL, 3 * CELL);
+      ctx.fillStyle = players.red.color;
+      ctx.beginPath();
+      ctx.moveTo(6 * CELL, 6 * CELL);
+      ctx.lineTo(6 * CELL, 9 * CELL);
+      ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = players.green.color;
+      ctx.beginPath();
+      ctx.moveTo(9 * CELL, 6 * CELL);
+      ctx.lineTo(9 * CELL, 9 * CELL);
+      ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawBase(startR, startC, p) {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(startC * CELL, startR * CELL, 6 * CELL, 6 * CELL);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect((startC + 1) * CELL, (startR + 1) * CELL, 4 * CELL, 4 * CELL);
+
+      p.homeCoords.forEach(([r, c]) => {
+        ctx.fillStyle = p.light;
+        ctx.beginPath();
+        ctx.arc((c + 0.5) * CELL, (r + 0.5) * CELL, CELL * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    }
+
+    function drawTokens() {
+      const activeKey = currentPlayerKey();
+      const movableSet = new Set(phase === "move" ? validMoves.map(m => m.tokenIdx) : []);
+
+      for (const key of order) {
+        const p = players[key];
+        p.tokens.forEach((prog, idx) => {
+          const pos = getTokenCoord(key, idx, prog);
+          const isMovable = key === activeKey && movableSet.has(idx);
+
+          if (isMovable) {
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, CELL * 0.44, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, CELL * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `bold ${Math.floor(CELL * 0.32)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(idx + 1, pos.x, pos.y + 0.5);
+        });
+      }
+    }
+
+    function draw() {
+      drawBoard();
+      drawTokens();
+    }
+
+    draw();
+  </script>
+</body>
+</html>

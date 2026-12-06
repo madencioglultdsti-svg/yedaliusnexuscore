@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>3D Uzay Nişancısı — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #111827; --border: #243049;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; touch-action: none; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; gap: 12px;
+    }
+    header, .bar {
+      width: 100%; max-width: 540px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    canvas {
+      width: 100%; max-width: 540px; aspect-ratio: 4 / 3; background: #040711;
+      border: 3px solid var(--border); border-radius: 16px; display: block; cursor: crosshair;
+    }
+    button.btn {
+      padding: 8px 14px; border-radius: 9px; border: none;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · 3D Uzay Nişancısı</div>
+    <div>Puan: <span id="score" style="color:var(--gold);font-weight:800;">0</span></div>
+  </header>
+  <canvas id="game" width="540" height="405"></canvas>
+  <div class="bar">
+    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Hedeflere tıklayın veya Space ile ateş edin.</span>
+    <button class="btn" onclick="resetGame()">Yeniden</button>
+  </div>
+  <script>
+    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    let aimX = W / 2, aimY = H / 2, score = 0, over = false, targets = [], tick = 0;
+
+    function resetGame() {
+      aimX = W / 2; aimY = H / 2; score = 0; over = false; targets = []; tick = 0;
+      document.getElementById("score").textContent = 0;
+      document.getElementById("msg").textContent = "Hedeflere tıklayın veya Space ile ateş edin.";
+    }
+    function spawnTarget() {
+      targets.push({
+        x: (Math.random() - 0.5) * 320,
+        y: (Math.random() - 0.5) * 200,
+        z: 1.0
+      });
+    }
+    function shootAt(x, y) {
+      if (over) { resetGame(); return; }
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const t = targets[i];
+        const s = 1 - t.z;
+        const sx = W / 2 + t.x * s;
+        const sy = H / 2 + t.y * s;
+        const r = Math.max(12, 34 * s);
+        if (Math.hypot(x - sx, y - sy) <= r + 8) {
+          targets.splice(i, 1);
+          score += 20;
+          document.getElementById("score").textContent = score;
+          return;
+        }
+      }
+    }
+    canvas.addEventListener("pointermove", e => {
+      const rect = canvas.getBoundingClientRect();
+      aimX = ((e.clientX - rect.left) / rect.width) * W;
+      aimY = ((e.clientY - rect.top) / rect.height) * H;
+    });
+    canvas.addEventListener("pointerdown", e => {
+      const rect = canvas.getBoundingClientRect();
+      aimX = ((e.clientX - rect.left) / rect.width) * W;
+      aimY = ((e.clientY - rect.top) / rect.height) * H;
+      shootAt(aimX, aimY);
+    });
+    document.addEventListener("keydown", e => {
+      if (e.code === "ArrowLeft") aimX = Math.max(20, aimX - 24);
+      if (e.code === "ArrowRight") aimX = Math.min(W - 20, aimX + 24);
+      if (e.code === "ArrowUp") aimY = Math.max(20, aimY - 24);
+      if (e.code === "ArrowDown") aimY = Math.min(H - 20, aimY + 24);
+      if (e.code === "Space") { e.preventDefault(); shootAt(aimX, aimY); }
+    });
+
+    function update() {
+      if (over) return;
+      tick++;
+      if (tick % 50 === 0) spawnTarget();
+      for (const t of targets) {
+        t.z -= 0.009;
+        if (t.z <= 0.12) {
+          over = true;
+          document.getElementById("msg").textContent = `Bir hedef yaklaştı! Puan: ${score}.`;
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      targets.slice().sort((a, b) => b.z - a.z).forEach(t => {
+        const s = 1 - t.z;
+        const sx = W / 2 + t.x * s;
+        const sy = H / 2 + t.y * s;
+        const r = Math.max(10, 32 * s);
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fca5a5";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(aimX, aimY, 14, 0, Math.PI * 2);
+      ctx.moveTo(aimX - 20, aimY); ctx.lineTo(aimX + 20, aimY);
+      ctx.moveTo(aimX, aimY - 20); ctx.lineTo(aimX, aimY + 20);
+      ctx.stroke();
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    resetGame();
+    loop();
+  </script>
+</body>
+</html>

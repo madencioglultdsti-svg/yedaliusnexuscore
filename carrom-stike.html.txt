@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Carrom Strike — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --border: #243049;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; touch-action: none; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      gap: 12px;
+    }
+    header {
+      width: 100%;
+      max-width: 720px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    .stats { display: flex; gap: 14px; font-size: 0.9rem; font-weight: 700; }
+    .stats span b { color: var(--gold); }
+    .main {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: 1fr 210px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 660px) {
+      .main { grid-template-columns: 1fr; justify-items: center; }
+    }
+    canvas {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      border: 6px solid #451a03;
+      display: block;
+      background: #f3d299;
+    }
+    .side {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+      min-height: 58px;
+    }
+    button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #273549; }
+    .help { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Carrom Strike</div>
+    <div class="stats">
+      <div>Puan: <span id="score"><b>0</b></span></div>
+      <div>Kalan Taş: <span id="rem"><b>9</b></span></div>
+      <div>Atış: <span id="shots"><b>0</b></span></div>
+    </div>
+  </header>
+
+  <div class="main">
+    <canvas id="game" width="520" height="520"></canvas>
+    <aside class="side">
+      <div id="msg" class="msg">Alttaki mavi forveti tutup geriye çekerek nişan alın ve bırakın.</div>
+      <button onclick="resetBoard()">Yeni Masa</button>
+      <div class="help">
+        • Beyaz taşları köşe deliklerine sokun.<br />
+        • Kırmızı kraliçe +30 puan verir.<br />
+        • Forveti deliğe sokarsanız -10 puan ceza uygulanır.
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const FRICTION = 0.985;
+    const STRIKER_Y = H - 88;
+    const STRIKER_R = 19;
+    const PIECE_R = 13;
+    const HOLE_R = 24;
+
+    const holes = [
+      { x: 34, y: 34 },
+      { x: W - 34, y: 34 },
+      { x: 34, y: H - 34 },
+      { x: W - 34, y: H - 34 }
+    ];
+
+    let pieces = [];
+    let striker = null;
+    let score = 0;
+    let shots = 0;
+    let dragging = false;
+    let dragStart = null;
+    let dragCurrent = null;
+
+    function createRack() {
+      const cx = W / 2;
+      const cy = H / 2;
+      const list = [];
+
+      // Center queen (red)
+      list.push({ x: cx, y: cy, vx: 0, vy: 0, r: PIECE_R, type: "queen", active: true });
+
+      // Inner ring (6 pieces)
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3;
+        list.push({
+          x: cx + Math.cos(ang) * 29,
+          y: cy + Math.sin(ang) * 29,
+          vx: 0, vy: 0, r: PIECE_R,
+          type: i % 2 === 0 ? "white" : "black",
+          active: true
+        });
+      }
+
+      // Outer ring (12 pieces)
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * Math.PI) / 6;
+        list.push({
+          x: cx + Math.cos(ang) * 56,
+          y: cy + Math.sin(ang) * 56,
+          vx: 0, vy: 0, r: PIECE_R,
+          type: i % 2 === 0 ? "white" : "black",
+          active: true
+        });
+      }
+      return list;
+    }
+
+    function resetStriker() {
+      striker = {
+        x: W / 2,
+        y: STRIKER_Y,
+        vx: 0,
+        vy: 0,
+        r: STRIKER_R,
+        type: "striker",
+        active: true
+      };
+    }
+
+    function resetBoard() {
+      score = 0;
+      shots = 0;
+      dragging = false;
+      dragStart = null;
+      dragCurrent = null;
+      pieces = createRack();
+      resetStriker();
+      updateStats("Yeni masa hazır! Forveti geriye çekip vurun.");
+    }
+
+    function updateStats(text) {
+      const whiteLeft = pieces.filter(p => p.active && p.type === "white").length;
+      document.getElementById("score").innerHTML = `<b>${score}</b>`;
+      document.getElementById("rem").innerHTML = `<b>${whiteLeft}</b>`;
+      document.getElementById("shots").innerHTML = `<b>${shots}</b>`;
+      if (text) document.getElementById("msg").textContent = text;
+    }
+
+    function anyMoving() {
+      if (striker && (Math.hypot(striker.vx, striker.vy) > 0.12)) return true;
+      return pieces.some(p => p.active && Math.hypot(p.vx, p.vy) > 0.12);
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * W,
+        y: ((clientY - rect.top) / rect.height) * H
+      };
+    }
+
+    function onPointerDown(e) {
+      if (anyMoving() || !striker || !striker.active) return;
+      const pos = getPointerPos(e);
+      if (Math.hypot(pos.x - striker.x, pos.y - striker.y) <= STRIKER_R + 18) {
+        dragging = true;
+        dragStart = { x: striker.x, y: striker.y };
+        dragCurrent = pos;
+      }
+    }
+
+    function onPointerMove(e) {
+      if (!dragging) return;
+      dragCurrent = getPointerPos(e);
+    }
+
+    function onPointerUp() {
+      if (!dragging || !dragStart || !dragCurrent) return;
+      const dx = dragStart.x - dragCurrent.x;
+      const dy = dragStart.y - dragCurrent.y;
+      const dist = Math.hypot(dx, dy);
+
+      dragging = false;
+      if (dist > 10) {
+        const power = Math.min(dist * 0.16, 22);
+        const ang = Math.atan2(dy, dx);
+        striker.vx = Math.cos(ang) * power;
+        striker.vy = Math.sin(ang) * power;
+        shots += 1;
+        updateStats("Atış yapıldı, taşların durmasını bekleyin...");
+      }
+      dragStart = null;
+      dragCurrent = null;
+    }
+
+    canvas.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("mousemove", onPointerMove);
+    window.addEventListener("mouseup", onPointerUp);
+    canvas.addEventListener("touchstart", onPointerDown, { passive: true });
+    window.addEventListener("touchmove", onPointerMove, { passive: true });
+    window.addEventListener("touchend", onPointerUp);
+
+    function stepBody(b) {
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vx *= FRICTION;
+      b.vy *= FRICTION;
+      if (Math.hypot(b.vx, b.vy) < 0.08) {
+        b.vx = 0;
+        b.vy = 0;
+      }
+
+      if (b.x - b.r < 12) { b.x = 12 + b.r; b.vx = Math.abs(b.vx) * 0.85; }
+      if (b.x + b.r > W - 12) { b.x = W - 12 - b.r; b.vx = -Math.abs(b.vx) * 0.85; }
+      if (b.y - b.r < 12) { b.y = 12 + b.r; b.vy = Math.abs(b.vy) * 0.85; }
+      if (b.y + b.r > H - 12) { b.y = H - 12 - b.r; b.vy = -Math.abs(b.vy) * 0.85; }
+    }
+
+    function resolvePair(a, b) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = a.r + b.r;
+      if (dist > 0 && dist < minDist) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = (minDist - dist) / 2;
+        a.x -= nx * overlap;
+        a.y -= ny * overlap;
+        b.x += nx * overlap;
+        b.y += ny * overlap;
+
+        const dvx = b.vx - a.vx;
+        const dvy = b.vy - a.vy;
+        const vn = dvx * nx + dvy * ny;
+        if (vn < 0) {
+          const imp = -vn * 0.92;
+          a.vx -= imp * nx;
+          a.vy -= imp * ny;
+          b.vx += imp * nx;
+          b.vy += imp * ny;
+        }
+      }
+    }
+
+    function checkPockets() {
+      let note = null;
+      for (const p of pieces) {
+        if (!p.active) continue;
+        for (const h of holes) {
+          if (Math.hypot(p.x - h.x, p.y - h.y) < HOLE_R) {
+            p.active = false;
+            if (p.type === "white") {
+              score += 20;
+              note = "Beyaz taş deliğe girdi! +20 puan.";
+            } else if (p.type === "queen") {
+              score += 30;
+              note = "Kırmızı kraliçe girdi! +30 puan.";
+            } else {
+              score += 10;
+              note = "Siyah taş girdi! +10 puan.";
+            }
+          }
+        }
+      }
+
+      if (striker && striker.active) {
+        for (const h of holes) {
+          if (Math.hypot(striker.x - h.x, striker.y - h.y) < HOLE_R) {
+            striker.active = false;
+            striker.vx = 0;
+            striker.vy = 0;
+            score = Math.max(0, score - 10);
+            note = "Forvet deliğe kaçtı! -10 puan.";
+          }
+        }
+      }
+
+      if (note) updateStats(note);
+    }
+
+    function update() {
+      const wasMoving = anyMoving();
+      const all = [...pieces.filter(p => p.active), ...(striker && striker.active ? [striker] : [])];
+
+      for (const b of all) stepBody(b);
+
+      for (let i = 0; i < all.length; i++) {
+        for (let j = i + 1; j < all.length; j++) {
+          resolvePair(all[i], all[j]);
+        }
+      }
+
+      checkPockets();
+
+      if (wasMoving && !anyMoving()) {
+        if (!striker.active) {
+          resetStriker();
+        } else {
+          striker.x = W / 2;
+          striker.y = STRIKER_Y;
+          striker.vx = 0;
+          striker.vy = 0;
+        }
+        const whiteLeft = pieces.filter(p => p.active && p.type === "white").length;
+        if (whiteLeft === 0) {
+          updateStats(`Harika! Tüm beyaz taşları ${shots} atışta bitirdiniz. Toplam puan: ${score}`);
+        } else {
+          updateStats("Sıradaki atış için forveti geriye çekip bırakın.");
+        }
+      }
+    }
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#f4d59e";
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative lines & center circle
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 68, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 16, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Striker baseline
+      ctx.beginPath();
+      ctx.moveTo(95, STRIKER_Y);
+      ctx.lineTo(W - 95, STRIKER_Y);
+      ctx.stroke();
+
+      // Pockets
+      for (const h of holes) {
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, HOLE_R, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawAimLine() {
+      if (!dragging || !dragStart || !dragCurrent || !striker) return;
+      const dx = dragStart.x - dragCurrent.x;
+      const dy = dragStart.y - dragCurrent.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) return;
+
+      const ang = Math.atan2(dy, dx);
+      const len = Math.min(dist * 1.4, 150);
+
+      ctx.save();
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(striker.x, striker.y);
+      ctx.lineTo(striker.x + Math.cos(ang) * len, striker.y + Math.sin(ang) * len);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDisc(d) {
+      if (!d || !d.active) return;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      if (d.type === "white") ctx.fillStyle = "#fffbeb";
+      else if (d.type === "black") ctx.fillStyle = "#1e293b";
+      else if (d.type === "queen") ctx.fillStyle = "#dc2626";
+      else ctx.fillStyle = "#0ea5e9";
+      ctx.fill();
+
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = d.type === "white" ? "#b45309" : "#f8fafc";
+      ctx.stroke();
+    }
+
+    function loop() {
+      update();
+      drawBoard();
+      drawAimLine();
+      for (const p of pieces) drawDisc(p);
+      drawDisc(striker);
+      requestAnimationFrame(loop);
+    }
+
+    resetBoard();
+    loop();
+  </script>
+</body>
+</html>

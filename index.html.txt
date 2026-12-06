@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Yedalius NexusCore — 20 ücretsiz tarayıcı oyunu: Ludo, Carrom, Okey & 101, Tavla, Satranç, 2048, 3D oyunlar ve daha fazlası." />
+  <title>Yedalius NexusCore — 20 Oyunluk Küresel Oyun Dünyası</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --card: #131d33;
+      --border: #243354;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #172544, var(--bg) 68%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .logo span { color: var(--accent); }
+    .search-box {
+      flex: 1;
+      max-width: 360px;
+      min-width: 210px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .ad-slot {
+      width: 100%;
+      min-height: 84px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px dashed #334155;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 10px;
+      text-align: center;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(34, 197, 94, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero h1 { font-size: 1.55rem; font-weight: 800; }
+    .hero p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; max-width: 640px; line-height: 1.5; }
+    .hero-badge {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .cats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #06101d;
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .dim { font-size: 0.72rem; font-weight: 800; color: var(--gold); }
+    .card h2 { font-size: 1.05rem; font-weight: 800; }
+    .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+    .play-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+    }
+    .play-btn:hover { opacity: 0.94; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: rgba(7, 11, 20, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="logo" href="index.html">YEDALIUS<span>NEXUSCORE</span></a>
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="20 oyun içinde ara (Ludo, Okey, 2048, 3D...)" oninput="renderGames()" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ADSTERRA ÜST BANNER ALANI -->
+    <div id="ad-top" class="ad-slot">
+      Reklam Alanı (Üst Banner) — Adsterra / AdSense kodu bağlandığında burada görünür
+    </div>
+
+    <section class="hero">
+      <div>
+        <h1>20 Oyunluk Küresel Oyun Dünyası</h1>
+        <p>İndirme gerektirmeden tarayıcıda anında oynanan masa oyunları, bulmacalar, refleks oyunları ve 3D deneyimler.</p>
+      </div>
+      <div class="hero-badge">20 / 20 Oyun Hazır</div>
+    </section>
+
+    <div class="cats" id="catBar">
+      <button class="cat-btn active" data-cat="all" onclick="setCat('all', this)">Tümü (20)</button>
+      <button class="cat-btn" data-cat="masa" onclick="setCat('masa', this)">Masa &amp; Klasik</button>
+      <button class="cat-btn" data-cat="bulmaca" onclick="setCat('bulmaca', this)">Zekâ &amp; Bulmaca</button>
+      <button class="cat-btn" data-cat="aksiyon" onclick="setCat('aksiyon', this)">Aksiyon &amp; 3D</button>
+    </div>
+
+    <section class="grid" id="gameGrid"></section>
+
+    <!-- ADSTERRA ALT BANNER ALANI -->
+    <div id="ad-bottom" class="ad-slot">
+      Reklam Alanı (Alt Banner) — Adsterra / AdSense kodu bağlandığında burada görünür
+    </div>
+  </main>
+
+  <footer>
+    yedaliusnexuscore.com — Ücretsiz Tarayıcı Oyun Portalı
+  </footer>
+
+  <script>
+    const games = [
+      { title: "Ludo Royale", cat: "masa", dim: "2D", file: "ludo-royale.html", desc: "Zar at, piyonları ilerlet ve rakibi yakala. Bot veya 2 oyuncu modu." },
+      { title: "Carrom Strike", cat: "masa", dim: "2D", file: "carrom-strike.html", desc: "Forveti geriye çekip beyaz taşları köşe deliklerine sok." },
+      { title: "Türk Okey & 101 Okey", cat: "masa", dim: "2D", file: "turk-okey.html", desc: "Klasik Okey ve 101 Okey modlarıyla per/seri oluştur ve eli bitir." },
+      { title: "Klasik Tavla", cat: "masa", dim: "2D", file: "klasik-tavla.html", desc: "Zar ve hane stratejisiyle taşlarını ilerletip topla." },
+      { title: "Satranç Ustası", cat: "masa", dim: "2D", file: "satranc-ustasi.html", desc: "Bota karşı taktiksel hamlelerle şahı hedefle." },
+      { title: "Domino Arena", cat: "masa", dim: "2D", file: "domino-arena.html", desc: "Açık uçtaki sayılarla eşleşen taşları oynayıp elini bitir." },
+      { title: "2048 Neon", cat: "bulmaca", dim: "2D", file: "2048-neon.html", desc: "Aynı sayıları birleştirerek 2048 ve ötesine ulaş." },
+      { title: "Blok / Tuğla Kırma", cat: "bulmaca", dim: "2D", file: "tugla-kirma.html", desc: "Topu sektir ve tüm blokları kırarak bölümleri geç." },
+      { title: "Sudoku Hızlı", cat: "bulmaca", dim: "2D", file: "sudoku-hizli.html", desc: "Sayı mantığıyla 9x9 tahtayı hatasız tamamla." },
+      { title: "Hafıza Kartları", cat: "bulmaca", dim: "2D", file: "hafiza-kartlari.html", desc: "Kartların yerini hatırla ve 8 çifti en az hamlede bul." },
+      { title: "Renk Eşleştirme", cat: "bulmaca", dim: "2D", file: "renk-eslestirme.html", desc: "30 saniyede yazı rengine odaklanıp en yüksek puanı yap." },
+      { title: "Mayın Tarlası", cat: "bulmaca", dim: "2D", file: "mayin-tarlasi.html", desc: "İpuçlarını okuyarak mayınlara basmadan tüm kareleri aç." },
+      { title: "3D Tünel Koşusu", cat: "aksiyon", dim: "3D", file: "3d-tunel-kosusu.html", desc: "Perspektif tünelde yaklaşan engellerden kaçarak ilerle." },
+      { title: "3D Şerit Yarışı", cat: "aksiyon", dim: "3D", file: "3d-serit-yarisi.html", desc: "Üç şeritli yolda trafik arasında şerit değiştirerek puan topla." },
+      { title: "3D Kule Atlama", cat: "aksiyon", dim: "3D", file: "3d-kule-atlama.html", desc: "Dönen kuledeki boşluklardan in, kırmızı dilimlere dikkat et." },
+      { title: "3D Uzay Nişancısı", cat: "aksiyon", dim: "3D", file: "3d-uzay-nisancisi.html", desc: "Derinlikten yaklaşan hedefleri nişan alıp vur." },
+      { title: "Yılan Evolüsyon", cat: "aksiyon", dim: "2D", file: "yilan-evolusyon.html", desc: "Yemleri topla, büyüyüp hızlanan yılanla rekor kır." },
+      { title: "Gökyüzü Kanatları", cat: "aksiyon", dim: "2D", file: "gokyuzu-kanatlari.html", desc: "Tek dokunuş veya Space ile sütunların arasından süzül." },
+      { title: "Uzay Savunması", cat: "aksiyon", dim: "2D", file: "uzay-savunmasi.html", desc: "Geminle savunma hattını koru ve inen meteorları vur." },
+      { title: "Refleks Hız Testi", cat: "aksiyon", dim: "2D", file: "refleks-testi.html", desc: "Yeşil ışığı gördüğün an tepki ver ve milisaniye rekorunu ölç." }
+    ];
+
+    let activeCat = "all";
+
+    function setCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderGames();
+    }
+
+    function renderGames() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("gameGrid");
+
+      const filtered = games.filter(g => {
+        const matchCat = activeCat === "all" || g.cat === activeCat;
+        const matchQ = !q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.dim.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = filtered.map(g => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="tag">${g.cat.toUpperCase()}</span>
+              <span class="dim">${g.dim}</span>
+            </div>
+            <h2 style="margin-top:10px;">${g.title}</h2>
+            <p style="margin-top:6px;">${g.desc}</p>
+          </div>
+          <a class="play-btn" href="${g.file}">Hemen Oyna</a>
+        </article>
+      `).join("");
+    }
+
+    renderGames();
+  </script>
+</body>
+</html>

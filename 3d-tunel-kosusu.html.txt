@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>3D Tünel Koşusu — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #111827; --border: #243049;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; touch-action: none; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; gap: 12px;
+    }
+    header, .bar {
+      width: 100%; max-width: 540px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    canvas {
+      width: 100%; max-width: 540px; aspect-ratio: 4 / 3; background: #050811;
+      border: 3px solid var(--border); border-radius: 16px; display: block;
+    }
+    button.btn {
+      padding: 8px 14px; border-radius: 9px; border: none;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; cursor: pointer;
+    }
+    .m-btns { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · 3D Tünel Koşusu</div>
+    <div>Puan: <span id="score" style="color:var(--gold);font-weight:800;">0</span></div>
+  </header>
+  <canvas id="game" width="540" height="405"></canvas>
+  <div class="bar">
+    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Sol/Sağ ok veya A/D ile engellerden kaçın.</span>
+    <div class="m-btns">
+      <button class="btn" onpointerdown="moveDir=-1" onpointerup="moveDir=0" onpointerleave="moveDir=0">◀ Sol</button>
+      <button class="btn" onpointerdown="moveDir=1" onpointerup="moveDir=0" onpointerleave="moveDir=0">Sağ ▶</button>
+      <button class="btn" onclick="resetGame()">Yeniden</button>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height, CX = W / 2, CY = H / 2 + 20;
+    let px = 0, moveDir = 0, score = 0, over = false, obstacles = [], spawnTimer = 0, speed = 0.014;
+
+    function resetGame() {
+      px = 0; moveDir = 0; score = 0; over = false; obstacles = []; spawnTimer = 0; speed = 0.014;
+      document.getElementById("score").textContent = 0;
+      document.getElementById("msg").textContent = "Sol/Sağ ok veya A/D ile engellerden kaçın.";
+    }
+    function spawnObs() {
+      const lanes = [-0.62, 0, 0.62];
+      obstacles.push({ x: lanes[Math.floor(Math.random() * lanes.length)], z: 1.0, passed: false });
+    }
+    document.addEventListener("keydown", e => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") moveDir = -1;
+      if (e.code === "ArrowRight" || e.code === "KeyD") moveDir = 1;
+      if (over && e.code === "Space") resetGame();
+    });
+    document.addEventListener("keyup", e => {
+      if (["ArrowLeft", "KeyA", "ArrowRight", "KeyD"].includes(e.code)) moveDir = 0;
+    });
+
+    function update() {
+      if (over) return;
+      px = Math.max(-0.78, Math.min(0.78, px + moveDir * 0.032));
+      speed = Math.min(0.032, speed + 0.000008);
+      spawnTimer++;
+      if (spawnTimer >= 42) { spawnTimer = 0; spawnObs(); }
+
+      for (const o of obstacles) {
+        o.z -= speed;
+        if (!o.passed && o.z < 0.12) {
+          o.passed = true;
+          score += 10;
+          document.getElementById("score").textContent = score;
+        }
+        if (o.z < 0.22 && o.z > 0.06 && Math.abs(o.x - px) < 0.24) {
+          over = true;
+          document.getElementById("msg").textContent = `Çarptınız! Puan: ${score}. Yeniden başlamak için basın.`;
+        }
+      }
+      obstacles = obstacles.filter(o => o.z > 0.02);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 1; i <= 8; i++) {
+        const z = i / 8;
+        const rw = (W * 0.85) * z, rh = (H * 0.78) * z;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 + (1 - z) * 0.45})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(CX - rw / 2, CY - rh / 2, rw, rh);
+      }
+      obstacles.slice().sort((a, b) => b.z - a.z).forEach(o => {
+        const scale = 1 - o.z;
+        const bw = 95 * scale, bh = 55 * scale;
+        const sx = CX + o.x * (W * 0.42) * scale - bw / 2;
+        const sy = CY + (H * 0.22) * scale - bh;
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(sx, sy, bw, bh);
+      });
+      const pScreenX = CX + px * (W * 0.36);
+      const pScreenY = H - 56;
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.roundRect(pScreenX - 22, pScreenY - 14, 44, 24, 6);
+      ctx.fill();
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    resetGame();
+    loop();
+  </script>
+</body>
+</html>

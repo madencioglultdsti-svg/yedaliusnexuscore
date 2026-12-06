@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klasik Tavla — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #111827; --border: #243049;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; gap: 12px;
+    }
+    header, .bar {
+      width: 100%; max-width: 660px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    .points {
+      width: 100%; max-width: 660px; background: #3f1d0b; border: 5px solid #78350f;
+      border-radius: 16px; padding: 12px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    }
+    .pt {
+      background: #291307; border: 1px solid #92400e; border-radius: 10px; padding: 10px 6px;
+      min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .pt.sel { outline: 3px solid var(--gold); }
+    .pt-num { font-size: 0.72rem; color: #fcd34d; font-weight: 800; }
+    .checker {
+      width: 24px; height: 24px; border-radius: 50%; background: #ef4444; border: 2px solid #fecaca;
+      display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 900; color: #fff;
+    }
+    .btn {
+      padding: 9px 14px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Klasik Tavla</div>
+    <div style="font-weight:800;">Zar: <span id="dice" style="color:var(--gold);">-</span> · Toplanan: <span id="borne" style="color:var(--accent);">0/15</span></div>
+  </header>
+  <div id="board" class="points"></div>
+  <div class="bar">
+    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Zar atın, ardından bir haneye tıklayıp zar kadar ileri taşıyın.</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" onclick="roll()">Zar At</button>
+      <button class="btn" style="background:#1e293b;border:1px solid var(--border);" onclick="resetGame()">Yeni Oyun</button>
+    </div>
+  </div>
+  <script>
+    const N = 12;
+    let pts = Array(N).fill(0), dice = null, sel = null, borne = 0;
+
+    function resetGame() {
+      pts = [5,0,0,0,0,3, 0,0,0,0,0,7];
+      dice = null; sel = null; borne = 0;
+      document.getElementById("dice").textContent = "-";
+      document.getElementById("borne").textContent = "0/15";
+      document.getElementById("msg").textContent = "Zar atın ve taşlarınızı 12. haneye doğru ilerletin.";
+      render();
+    }
+    function roll() {
+      dice = Math.floor(Math.random() * 6) + 1;
+      sel = null;
+      document.getElementById("dice").textContent = dice;
+      document.getElementById("msg").textContent = `${dice} geldi! Taşımak istediğiniz haneye tıklayın.`;
+      render();
+    }
+    function clickPoint(i) {
+      if (!dice) { document.getElementById("msg").textContent = "Önce Zar At butonuna basın."; return; }
+      if (sel === null) {
+        if (pts[i] > 0) { sel = i; render(); }
+        return;
+      }
+      if (sel === i) { sel = null; render(); return; }
+      const target = sel + dice;
+      if (i === target && target < N) {
+        pts[sel]--; pts[target]++; dice = null; sel = null;
+        document.getElementById("dice").textContent = "-";
+        document.getElementById("msg").textContent = "Hamle yapıldı! Tekrar zar atın.";
+      } else if (target >= N && pts[sel] > 0) {
+        pts[sel]--; borne++; dice = null; sel = null;
+        document.getElementById("dice").textContent = "-";
+        document.getElementById("borne").textContent = `${borne}/15`;
+        document.getElementById("msg").textContent = borne >= 15 ? "Tebrikler! Tüm taşları topladınız!" : "Bir taş toplandı!";
+      } else {
+        document.getElementById("msg").textContent = `Bu taş ${dice} hane ileri (${target + 1}. hane veya çıkış) gidebilir.`;
+        sel = null;
+      }
+      render();
+    }
+    function render() {
+      const el = document.getElementById("board");
+      el.innerHTML = "";
+      pts.forEach((cnt, i) => {
+        const d = document.createElement("div");
+        d.className = "pt" + (sel === i ? " sel" : "");
+        d.innerHTML = `<span class="pt-num">H${i + 1}</span>` + Array.from({ length: Math.min(cnt, 5) }, () => `<span class="checker">●</span>`).join("") + (cnt > 5 ? `<small style="color:#fde68a;font-weight:800;">+${cnt - 5}</small>` : "");
+        d.onclick = () => clickPoint(i);
+        el.appendChild(d);
+      });
+    }
+    resetGame();
+  </script>
+</body>
+</html>

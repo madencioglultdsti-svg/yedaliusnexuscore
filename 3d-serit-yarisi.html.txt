@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>3D Şerit Yarışı — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #111827; --border: #243049;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; touch-action: manipulation; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; gap: 12px;
+    }
+    header, .bar {
+      width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    canvas {
+      width: 100%; max-width: 520px; aspect-ratio: 4 / 3; background: #0f172a;
+      border: 3px solid var(--border); border-radius: 16px; display: block;
+    }
+    button.btn {
+      padding: 8px 14px; border-radius: 9px; border: none;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · 3D Şerit Yarışı</div>
+    <div>Puan: <span id="score" style="color:var(--gold);font-weight:800;">0</span></div>
+  </header>
+  <canvas id="game" width="520" height="390"></canvas>
+  <div class="bar">
+    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Sol/Sağ ok veya butonlarla şerit değiştirin.</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" onclick="shiftLane(-1)">◀ Sol</button>
+      <button class="btn" onclick="shiftLane(1)">Sağ ▶</button>
+      <button class="btn" onclick="resetGame()">Yeniden</button>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    let lane = 1, score = 0, over = false, cars = [], tick = 0, roadOffset = 0;
+    const laneOffsets = [-1, 0, 1];
+
+    function shiftLane(d) {
+      if (over) { resetGame(); return; }
+      lane = Math.max(0, Math.min(2, lane + d));
+    }
+    function resetGame() {
+      lane = 1; score = 0; over = false; cars = []; tick = 0; roadOffset = 0;
+      document.getElementById("score").textContent = 0;
+      document.getElementById("msg").textContent = "Sol/Sağ ok veya butonlarla şerit değiştirin.";
+    }
+    document.addEventListener("keydown", e => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") shiftLane(-1);
+      if (e.code === "ArrowRight" || e.code === "KeyD") shiftLane(1);
+      if (over && e.code === "Space") resetGame();
+    });
+
+    function update() {
+      if (over) return;
+      roadOffset = (roadOffset + 12) % 40;
+      tick++;
+      if (tick % 48 === 0) {
+        cars.push({ lane: Math.floor(Math.random() * 3), z: 1.0, passed: false, color: ["#f59e0b", "#ef4444", "#a855f7"][tick % 3] });
+      }
+      for (const c of cars) {
+        c.z -= 0.016;
+        if (!c.passed && c.z < 0.14) {
+          c.passed = true; score += 10;
+          document.getElementById("score").textContent = score;
+        }
+        if (c.z < 0.22 && c.z > 0.06 && c.lane === lane) {
+          over = true;
+          document.getElementById("msg").textContent = `Kaza yaptınız! Puan: ${score}.`;
+        }
+      }
+      cars = cars.filter(c => c.z > 0.02);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#0b1324";
+      ctx.fillRect(0, 0, W, H * 0.28);
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.moveTo(W * 0.36, H * 0.28);
+      ctx.lineTo(W * 0.64, H * 0.28);
+      ctx.lineTo(W * 0.96, H);
+      ctx.lineTo(W * 0.04, H);
+      ctx.closePath();
+      ctx.fill();
+
+      cars.slice().sort((a, b) => b.z - a.z).forEach(c => {
+        const s = 1 - c.z;
+        const cw = 54 * s, ch = 42 * s;
+        const xSpread = (W * 0.28) * s;
+        const cx = W / 2 + laneOffsets[c.lane] * xSpread - cw / 2;
+        const cy = H * 0.28 + (H * 0.62) * s - ch;
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, cw, ch, 5 * s);
+        ctx.fill();
+      });
+
+      const px = W / 2 + laneOffsets[lane] * (W * 0.24) - 28;
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.roundRect(px, H - 68, 56, 44, 8);
+      ctx.fill();
+    }
+
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    resetGame();
+    loop();
+  </script>
+</body>
+</html>

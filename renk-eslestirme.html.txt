@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renk Eşleştirme — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #111827; --border: #243049;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; gap: 14px;
+    }
+    header, .stage {
+      width: 100%; max-width: 480px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+    .brand span { color: var(--accent); }
+    .word-box {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 14px;
+      padding: 32px 16px; text-align: center; margin-bottom: 16px;
+    }
+    .word { font-size: 2.6rem; font-weight: 900; letter-spacing: 1px; }
+    .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .opt {
+      padding: 14px; border-radius: 12px; border: none; color: #fff;
+      font-weight: 900; font-size: 1rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Renk Eşleştirme</div>
+    <div>Süre: <span id="time" style="color:var(--gold);">30</span>s · Puan: <span id="score" style="color:var(--accent);">0</span></div>
+  </header>
+  <div class="stage">
+    <div class="word-box">
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Kelimeye değil, YAZI RENGİNE basın!</div>
+      <div id="word" class="word">MAVİ</div>
+    </div>
+    <div id="opts" class="opts"></div>
+  </div>
+  <script>
+    const palette = [
+      { name: "Kırmızı", hex: "#ef4444" },
+      { name: "Mavi", hex: "#3b82f6" },
+      { name: "Yeşil", hex: "#22c55e" },
+      { name: "Sarı", hex: "#eab308" }
+    ];
+    let score = 0, time = 30, targetColor = palette[0], playing = true;
+    function nextRound() {
+      const w = palette[Math.floor(Math.random() * palette.length)];
+      targetColor = palette[Math.floor(Math.random() * palette.length)];
+      const el = document.getElementById("word");
+      el.textContent = w.name.toUpperCase();
+      el.style.color = targetColor.hex;
+    }
+    function pick(col) {
+      if (!playing) { start(); return; }
+      if (col.name === targetColor.name) score += 10;
+      else score = Math.max(0, score - 5);
+      document.getElementById("score").textContent = score;
+      nextRound();
+    }
+    function start() {
+      score = 0; time = 30; playing = true;
+      document.getElementById("score").textContent = 0;
+      document.getElementById("time").textContent = 30;
+      nextRound();
+    }
+    const optsEl = document.getElementById("opts");
+    palette.forEach(p => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.style.background = p.hex;
+      btn.textContent = p.name;
+      btn.onclick = () => pick(p);
+      optsEl.appendChild(btn);
+    });
+    setInterval(() => {
+      if (!playing) return;
+      time--;
+      document.getElementById("time").textContent = time;
+      if (time <= 0) {
+        playing = false;
+        document.getElementById("word").style.color = "#f8fafc";
+        document.getElementById("word").textContent = "Bitti! Puan: " + score + " (Tekrar için bas)";
+      }
+    }, 1000);
+    nextRound();
+  </script>
+</body>
+</html>

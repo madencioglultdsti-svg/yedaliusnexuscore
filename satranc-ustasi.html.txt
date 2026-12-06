@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satranç Ustası — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #111827; --border: #243049;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; gap: 12px;
+    }
+    header, .bar {
+      width: 100%; max-width: 480px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    .board {
+      width: 100%; max-width: 480px; aspect-ratio: 1 / 1; border: 3px solid var(--border);
+      border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: repeat(8, 1fr);
+    }
+    .sq {
+      display: flex; align-items: center; justify-content: center; font-size: clamp(1.4rem, 5vw, 2.2rem);
+      cursor: pointer; user-select: none;
+    }
+    .sq.light { background: #cbd5e1; color: #0f172a; }
+    .sq.dark { background: #334155; color: #f8fafc; }
+    .sq.sel { outline: 3px inset var(--gold); background: #0284c7; color: #fff; }
+    .btn {
+      padding: 8px 14px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Satranç Ustası</div>
+    <button class="btn" onclick="resetBoard()">Yeni Maç</button>
+  </header>
+  <div id="board" class="board"></div>
+  <div class="bar">
+    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Alt taraftaki taşınızı seçip hedef kareye tıklayın.</span>
+  </div>
+  <script>
+    const glyphs = {
+      wr: "♖", wn: "♘", wb: "♗", wq: "♕", wk: "♔", wp: "♙",
+      br: "♜", bn: "♞", bb: "♝", bq: "♛", bk: "♚", bp: "♟"
+    };
+    let grid = [], sel = null, turn = "w";
+
+    function resetBoard() {
+      turn = "w"; sel = null;
+      grid = [
+        ["br","bn","bb","bq","bk","bb","bn","br"],
+        ["bp","bp","bp","bp","bp","bp","bp","bp"],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        ["wp","wp","wp","wp","wp","wp","wp","wp"],
+        ["wr","wn","wb","wq","wk","wb","wn","wr"]
+      ];
+      document.getElementById("msg").textContent = "Sıra sizde (Beyaz/Açık taşlar).";
+      render();
+    }
+    function isBasicLegal(r1, c1, r2, c2) {
+      if (r1 === r2 && c1 === c2) return false;
+      const piece = grid[r1][c1];
+      const target = grid[r2][c2];
+      if (!piece) return false;
+      if (target && target[0] === piece[0]) return false;
+      const dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc);
+      const t = piece[1];
+      if (t === "p") {
+        const dir = piece[0] === "w" ? -1 : 1;
+        const startRow = piece[0] === "w" ? 6 : 1;
+        if (dc === 0 && !target && dr === dir) return true;
+        if (dc === 0 && !target && r1 === startRow && dr === dir * 2 && !grid[r1 + dir][c1]) return true;
+        if (adc === 1 && dr === dir && target) return true;
+        return false;
+      }
+      if (t === "n") return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
+      if (t === "k") return adr <= 1 && adc <= 1;
+      if (t === "r" || t === "b" || t === "q") {
+        const straight = (r1 === r2 || c1 === c2);
+        const diag = (adr === adc);
+        if (t === "r" && !straight) return false;
+        if (t === "b" && !diag) return false;
+        if (t === "q" && !straight && !diag) return false;
+        const sr = Math.sign(dr), sc = Math.sign(dc);
+        let cr = r1 + sr, cc = c1 + sc;
+        while (cr !== r2 || cc !== c2) {
+          if (grid[cr][cc]) return false;
+          cr += sr; cc += sc;
+        }
+        return true;
+      }
+      return false;
+    }
+    function doMove(r1, c1, r2, c2) {
+      const cap = grid[r2][c2];
+      grid[r2][c2] = grid[r1][c1];
+      grid[r1][c1] = null;
+      if (cap && cap[1] === "k") {
+        document.getElementById("msg").textContent = turn === "w" ? "Şah alındı! Kazandınız!" : "Bot şahınızı aldı! Yeni Maç'a basın.";
+        turn = "over";
+        render();
+        return true;
+      }
+      return false;
+    }
+    function botMove() {
+      const moves = [];
+      for (let r1 = 0; r1 < 8; r1++) for (let c1 = 0; c1 < 8; c1++) {
+        if (grid[r1][c1] && grid[r1][c1][0] === "b") {
+          for (let r2 = 0; r2 < 8; r2++) for (let c2 = 0; c2 < 8; c2++) {
+            if (isBasicLegal(r1, c1, r2, c2)) moves.push({ r1, c1, r2, c2, cap: grid[r2][c2] });
+          }
+        }
+      }
+      if (!moves.length) { document.getElementById("msg").textContent = "Bot hamle bulamadı, kazandınız!"; return; }
+      moves.sort((a, b) => (b.cap ? 1 : 0) - (a.cap ? 1 : 0));
+      const m = moves[0];
+      const ended = doMove(m.r1, m.c1, m.r2, m.c2);
+      if (!ended) { turn = "w"; document.getElementById("msg").textContent = "Sıra sizde."; }
+      render();
+    }
+    function onSqClick(r, c) {
+      if (turn !== "w") return;
+      if (sel) {
+        if (isBasicLegal(sel[0], sel[1], r, c)) {
+          const [r1, c1] = sel;
+          sel = null;
+          const ended = doMove(r1, c1, r, c);
+          render();
+          if (!ended) {
+            turn = "b";
+            document.getElementById("msg").textContent = "Bot düşünüyor...";
+            setTimeout(botMove, 300);
+          }
+          return;
+        }
+      }
+      if (grid[r][c] && grid[r][c][0] === "w") sel = [r, c];
+      else sel = null;
+      render();
+    }
+    function render() {
+      const b = document.getElementById("board");
+      b.innerHTML = "";
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const d = document.createElement("div");
+        const isSel = sel && sel[0] === r && sel[1] === c;
+        d.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark") + (isSel ? " sel" : "");
+        d.textContent = grid[r][c] ? glyphs[grid[r][c]] : "";
+        d.onclick = () => onSqClick(r, c);
+        b.appendChild(d);
+      }
+    }
+    resetBoard();
+  </script>
+</body>
+</html>

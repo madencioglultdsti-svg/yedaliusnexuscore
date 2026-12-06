@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Türk Okey &amp; 101 Okey — yedaliusnexuscore.com</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #111827; --border: #243049;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; gap: 12px;
+    }
+    header, .table-box {
+      width: 100%; max-width: 780px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 1rem; }
+    .brand span { color: var(--accent); }
+    .mode-switch { display: flex; gap: 6px; }
+    .mode-btn {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: #1e293b; color: var(--text); font-weight: 800; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--gold); color: #070b14; border-color: var(--gold); }
+    .melds {
+      min-height: 92px; background: #0b1220; border: 1px dashed #334155; border-radius: 12px;
+      padding: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0;
+    }
+    .meld-group {
+      display: flex; gap: 4px; background: rgba(56,189,248,0.08); border: 1px solid #243049;
+      padding: 6px; border-radius: 10px;
+    }
+    .hand { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; min-height: 62px; }
+    .tile {
+      width: 44px; height: 56px; border-radius: 8px; background: #fffbeb; border: 2px solid #cbd5e1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; cursor: pointer; user-select: none; line-height: 1.1;
+    }
+    .tile.sel { transform: translateY(-6px); border-color: var(--gold); box-shadow: 0 0 14px rgba(245,158,11,0.5); }
+    .c-red { color: #dc2626; }
+    .c-blue { color: #2563eb; }
+    .c-black { color: #0f172a; }
+    .c-yellow { color: #ca8a04; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      padding: 9px 13px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff;
+    }
+    .btn.sec { background: #1e293b; border: 1px solid var(--border); }
+    .btn.gold { background: var(--gold); color: #070b14; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Türk Okey &amp; 101</div>
+    <div class="mode-switch">
+      <button id="mClassic" class="mode-btn active" onclick="setMode('classic')">Klasik Okey</button>
+      <button id="m101" class="mode-btn" onclick="setMode('101')">101 Okey</button>
+    </div>
+    <div style="font-weight:800;">
+      Açılan: <span id="openedSum" style="color:var(--gold);">0</span>
+      <span id="targetWrap"> / 101</span>
+      · Deste: <span id="deckCount" style="color:var(--accent);">0</span>
+    </div>
+  </header>
+
+  <div class="table-box">
+    <div style="font-size:0.84rem;color:var(--muted);">Açılan Perler / Seriler</div>
+    <div id="melds" class="melds"></div>
+    <div id="msg" style="font-size:0.86rem;color:var(--accent);font-weight:700;margin-bottom:8px;"></div>
+    <div class="actions">
+      <button class="btn sec" onclick="drawOne()">Taş Çek</button>
+      <button class="btn gold" onclick="layMeld()">Seçili Taşlarla Per Aç</button>
+      <button class="btn sec" onclick="discardSelected()">Seçili Taşı At</button>
+      <button class="btn" onclick="newDeal()">Yeni El</button>
+    </div>
+    <div id="hand" class="hand"></div>
+  </div>
+
+  <script>
+    const colors = [
+      { key: "red", cls: "c-red", label: "K" },
+      { key: "blue", cls: "c-blue", label: "M" },
+      { key: "black", cls: "c-black", label: "S" },
+      { key: "yellow", cls: "c-yellow", label: "Y" }
+    ];
+    let mode = "classic"; // "classic" | "101"
+    let deck = [], hand = [], selected = new Set(), melds = [], openedSum = 0, opened101 = false;
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("mClassic").classList.toggle("active", mode === "classic");
+      document.getElementById("m101").classList.toggle("active", mode === "101");
+      document.getElementById("targetWrap").style.display = mode === "101" ? "inline" : "none";
+      newDeal();
+    }
+
+    function buildDeck() {
+      const d = [];
+      for (let copy = 0; copy < 2; copy++) {
+        for (const c of colors) {
+          for (let n = 1; n <= 13; n++) {
+            d.push({ id: `${copy}-${c.key}-${n}-${Math.random()}`, color: c.key, cls: c.cls, tag: c.label, num: n });
+          }
+        }
+      }
+      return d.sort(() => Math.random() - 0.5);
+    }
+
+    function newDeal() {
+      deck = buildDeck();
+      const dealCount = mode === "101" ? 21 : 14;
+      hand = deck.splice(0, dealCount);
+      selected.clear();
+      melds = [];
+      openedSum = 0;
+      opened101 = false;
+      document.getElementById("msg").textContent = mode === "101"
+        ? "101 Okey modu: Açılış için en az 101 toplam puanlık per/seri oluşturun."
+        : "Klasik Okey modu: Aynı renkte ardışık veya farklı renkte aynı sayılı en az 3 taş seçip Per Aç'a basın.";
+      render();
+    }
+
+    function drawOne() {
+      if (!deck.length) { document.getElementById("msg").textContent = "Destede taş kalmadı."; return; }
+      hand.push(deck.pop());
+      render();
+    }
+
+    function isValidMeld(list) {
+      if (list.length < 3) return false;
+      const sameNum = list.every(t => t.num === list[0].num);
+      const distinctColors = new Set(list.map(t => t.color)).size === list.length;
+      if (sameNum && distinctColors) return true;
+
+      const sameColor = list.every(t => t.color === list[0].color);
+      if (sameColor) {
+        const sorted = list.map(t => t.num).sort((a, b) => a - b);
+        for (let i = 1; i < sorted.length; i++) if (sorted[i] !== sorted[i - 1] + 1) return false;
+        return true;
+      }
+      return false;
+    }
+
+    function layMeld() {
+      const chosen = hand.filter(t => selected.has(t.id));
+      if (!isValidMeld(chosen)) {
+        document.getElementById("msg").textContent = "Geçerli per değil: aynı renkte ardışık veya farklı renkte aynı sayı (en az 3 taş) seçin.";
+        return;
+      }
+      const pts = chosen.reduce((acc, t) => acc + t.num, 0);
+      if (mode === "101" && !opened101 && openedSum + pts < 101) {
+        document.getElementById("msg").textContent = `101 açılışı için toplam en az 101 puan gerekir (Seçili per: ${pts} puan, Mevcut: ${openedSum}).`;
+        return;
+      }
+      melds.push(chosen);
+      hand = hand.filter(t => !selected.has(t.id));
+      selected.clear();
+      openedSum += pts;
+      if (mode === "101" && openedSum >= 101) opened101 = true;
+      document.getElementById("msg").textContent = `Per açıldı! (+${pts} taş puanı).`;
+      if (hand.length === 0) {
+        document.getElementById("msg").textContent = "Tebrikler, elinizi bitirdiniz ve eli kazandınız!";
+      }
+      render();
+    }
+
+    function discardSelected() {
+      if (selected.size !== 1) {
+        document.getElementById("msg").textContent = "Atmak için tam 1 taş seçin.";
+        return;
+      }
+      const id = [...selected][0];
+      hand = hand.filter(t => t.id !== id);
+      selected.clear();
+      render();
+    }
+
+    function toggleSel(id) {
+      if (selected.has(id)) selected.delete(id);
+      else selected.add(id);
+      render();
+    }
+
+    function render() {
+      document.getElementById("openedSum").textContent = openedSum;
+      document.getElementById("targetWrap").style.display = mode === "101" ? "inline" : "none";
+      document.getElementById("deckCount").textContent = deck.length;
+      document.getElementById("melds").innerHTML = melds.length
+        ? melds.map(g => `<div class="meld-group">${g.map(t => `<div class="tile ${t.cls}"><span>${t.num}</span><small>${t.tag}</small></div>`).join("")}</div>`).join("")
+        : `<span style="color:var(--muted);font-size:0.84rem;">Henüz açılmış per yok.</span>`;
+      const hEl = document.getElementById("hand");
+      hEl.innerHTML = "";
+      hand.forEach(t => {
+        const d = document.createElement("div");
+        d.className = "tile " + t.cls + (selected.has(t.id) ? " sel" : "");
+        d.innerHTML = `<span>${t.num}</span><small>${t.tag}</small>`;
+        d.onclick = () => toggleSel(t.id);
+        hEl.appendChild(d);
+      });
+    }
+
+    setMode("classic");
+  </script>
+</body>
+</html>
