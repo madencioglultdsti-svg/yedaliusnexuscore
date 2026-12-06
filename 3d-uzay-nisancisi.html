@@ -4,137 +4,229 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>3D Uzay Nişancısı — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14; --panel: #111827; --border: #243049;
+      --bg: #03060f; --panel: #0f172a; --border: rgba(148,163,184,0.22);
       --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; touch-action: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
       color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 16px; gap: 12px;
+      align-items: center; padding: 10px; gap: 10px;
     }
-    header, .bar {
-      width: 100%; max-width: 540px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px;
+    header {
+      width: 100%; max-width: 740px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .stage {
+      width: 100%; max-width: 640px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
+    }
     canvas {
-      width: 100%; max-width: 540px; aspect-ratio: 4 / 3; background: #040711;
-      border: 3px solid var(--border); border-radius: 16px; display: block; cursor: crosshair;
+      width: 100%; height: auto; aspect-ratio: 4 / 3; background: #02050c;
+      border-radius: 12px; border: 1px solid var(--border); display: block; touch-action: none; cursor: crosshair;
     }
-    button.btn {
-      padding: 8px 14px; border-radius: 9px; border: none;
-      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; cursor: pointer;
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
+    .btn.go { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · 3D Uzay Nişancısı</div>
-    <div>Puan: <span id="score" style="color:var(--gold);font-weight:800;">0</span></div>
+    <div class="brand">
+      <span>3D UZAY NİŞANCISI</span>
+      <a href="index.html">Portal</a>
+    </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">Kalkan: <b id="valHp">3</b></div>
+      <div class="pill"><span id="lblScore">Skor</span>: <b id="valScore">0</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
+    </div>
   </header>
-  <canvas id="game" width="540" height="405"></canvas>
-  <div class="bar">
-    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Hedeflere tıklayın veya Space ile ateş edin.</span>
-    <button class="btn" onclick="resetGame()">Yeniden</button>
-  </div>
-  <script>
-    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height;
-    let aimX = W / 2, aimY = H / 2, score = 0, over = false, targets = [], tick = 0;
 
-    function resetGame() {
-      aimX = W / 2; aimY = H / 2; score = 0; over = false; targets = []; tick = 0;
-      document.getElementById("score").textContent = 0;
-      document.getElementById("msg").textContent = "Hedeflere tıklayın veya Space ile ateş edin.";
+  <main class="stage">
+    <canvas id="spaceCanvas" width="600" height="450"></canvas>
+    <div class="bar">
+      <span id="statusTxt" style="font-size:0.82rem;color:var(--muted);">Nişangâhı gezdir ve hedeflere tıkla veya Boşluk ile ateş et!</span>
+      <button id="btnNew" class="btn go" onclick="askRestart()">Yeni Görev</button>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("spaceCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let score = 0, hp = 3, alive = true, aim = { x: 300, y: 225 }, targets = [], bolts = [], spawnTimer = 0;
+
+    function askRestart() {
+      if (alive && score > 0 && !confirm("Mevcut uzay görevi sıfırlanacak. Yeni görev başlatılsın mı?")) return;
+      startMission();
     }
+
+    function startMission() {
+      score = 0; hp = 3; alive = true; aim = { x: 300, y: 225 }; targets = []; bolts = []; spawnTimer = 0;
+      document.getElementById("statusTxt").textContent = "Nişangâhı gezdir ve hedeflere tıkla veya Boşluk ile ateş et!";
+      updateHud();
+    }
+
+    function updateHud() {
+      const prof = NexusCore.getProfile();
+      document.getElementById("valHp").textContent = hp;
+      document.getElementById("valScore").textContent = score;
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["3d-uzay-nisancisi"]) || 0;
+    }
+
     function spawnTarget() {
       targets.push({
-        x: (Math.random() - 0.5) * 320,
-        y: (Math.random() - 0.5) * 200,
-        z: 1.0
+        x: (Math.random() - 0.5) * 1.4,
+        y: (Math.random() - 0.5) * 1.0,
+        z: 1.0,
+        spd: 0.011 + Math.min(0.014, score * 0.000012)
       });
     }
-    function shootAt(x, y) {
-      if (over) { resetGame(); return; }
+
+    function proj(x, y, z) {
+      const sc = 1 / Math.max(0.12, z);
+      return {
+        px: canvas.width / 2 + x * 180 * sc,
+        py: canvas.height / 2 + y * 140 * sc,
+        r: Math.max(8, 22 * sc)
+      };
+    }
+
+    function fireAt(tx, ty) {
+      if (!alive) return;
+      bolts.push({ x: canvas.width / 2, y: canvas.height - 20, tx, ty, life: 10 });
+      NexusCore.beep(760, 0.05, "square", 0.04);
+
       for (let i = targets.length - 1; i >= 0; i--) {
-        const t = targets[i];
-        const s = 1 - t.z;
-        const sx = W / 2 + t.x * s;
-        const sy = H / 2 + t.y * s;
-        const r = Math.max(12, 34 * s);
-        if (Math.hypot(x - sx, y - sy) <= r + 8) {
+        const p = proj(targets[i].x, targets[i].y, targets[i].z);
+        if (Math.hypot(p.px - tx, p.py - ty) <= p.r + 14) {
           targets.splice(i, 1);
-          score += 20;
-          document.getElementById("score").textContent = score;
-          return;
-        }
-      }
-    }
-    canvas.addEventListener("pointermove", e => {
-      const rect = canvas.getBoundingClientRect();
-      aimX = ((e.clientX - rect.left) / rect.width) * W;
-      aimY = ((e.clientY - rect.top) / rect.height) * H;
-    });
-    canvas.addEventListener("pointerdown", e => {
-      const rect = canvas.getBoundingClientRect();
-      aimX = ((e.clientX - rect.left) / rect.width) * W;
-      aimY = ((e.clientY - rect.top) / rect.height) * H;
-      shootAt(aimX, aimY);
-    });
-    document.addEventListener("keydown", e => {
-      if (e.code === "ArrowLeft") aimX = Math.max(20, aimX - 24);
-      if (e.code === "ArrowRight") aimX = Math.min(W - 20, aimX + 24);
-      if (e.code === "ArrowUp") aimY = Math.max(20, aimY - 24);
-      if (e.code === "ArrowDown") aimY = Math.min(H - 20, aimY + 24);
-      if (e.code === "Space") { e.preventDefault(); shootAt(aimX, aimY); }
-    });
-
-    function update() {
-      if (over) return;
-      tick++;
-      if (tick % 50 === 0) spawnTarget();
-      for (const t of targets) {
-        t.z -= 0.009;
-        if (t.z <= 0.12) {
-          over = true;
-          document.getElementById("msg").textContent = `Bir hedef yaklaştı! Puan: ${score}.`;
+          score += 25;
+          NexusCore.recordScore("3d-uzay-nisancisi", score, false);
+          NexusCore.beep(980, 0.07, "triangle", 0.07);
+          updateHud();
+          break;
         }
       }
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      targets.slice().sort((a, b) => b.z - a.z).forEach(t => {
-        const s = 1 - t.z;
-        const sx = W / 2 + t.x * s;
-        const sy = H / 2 + t.y * s;
-        const r = Math.max(10, 32 * s);
+    function frame() {
+      if (alive) {
+        spawnTimer++;
+        if (spawnTimer >= Math.max(22, 46 - Math.floor(score / 80))) {
+          spawnTarget();
+          spawnTimer = 0;
+        }
+
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const t = targets[i];
+          t.z -= t.spd;
+          if (t.z <= 0.14) {
+            targets.splice(i, 1);
+            hp--;
+            NexusCore.beep(210, 0.14, "sawtooth", 0.08);
+            if (hp <= 0) {
+              hp = 0;
+              alive = false;
+              NexusCore.recordMatchResult("3d-uzay-nisancisi", score >= 200, score);
+              document.getElementById("statusTxt").textContent = `Kalkan tükendi! Skor: ${score}. 'Yeni Görev' ile tekrar dene.`;
+            }
+            updateHud();
+          }
+        }
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Depth grid
+      ctx.strokeStyle = "rgba(56,189,248,0.16)";
+      ctx.lineWidth = 1;
+      for (let z = 1.0; z >= 0.2; z -= 0.2) {
+        const p1 = proj(-0.9, -0.7, z);
+        const p2 = proj(0.9, 0.7, z);
+        ctx.strokeRect(p1.px, p1.py, p2.px - p1.px, p2.py - p1.py);
+      }
+
+      // Targets back to front
+      const sorted = targets.slice().sort((a, b) => b.z - a.z);
+      for (const t of sorted) {
+        const p = proj(t.x, t.y, t.z);
         ctx.fillStyle = "#ef4444";
         ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.arc(p.px, p.py, p.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#fca5a5";
         ctx.lineWidth = 2;
         ctx.stroke();
-      });
+      }
 
-      ctx.strokeStyle = "#38bdf8";
+      // Laser bolts
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const b = bolts[i];
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.tx, b.ty);
+        ctx.stroke();
+        b.life--;
+        if (b.life <= 0) bolts.splice(i, 1);
+      }
+
+      // Crosshair
+      ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(aimX, aimY, 14, 0, Math.PI * 2);
-      ctx.moveTo(aimX - 20, aimY); ctx.lineTo(aimX + 20, aimY);
-      ctx.moveTo(aimX, aimY - 20); ctx.lineTo(aimX, aimY + 20);
+      ctx.arc(aim.x, aim.y, 14, 0, Math.PI * 2);
+      ctx.moveTo(aim.x - 20, aim.y); ctx.lineTo(aim.x + 20, aim.y);
+      ctx.moveTo(aim.x, aim.y - 20); ctx.lineTo(aim.x, aim.y + 20);
       ctx.stroke();
+
+      requestAnimationFrame(frame);
     }
 
-    function loop() { update(); draw(); requestAnimationFrame(loop); }
-    resetGame();
-    loop();
+    function updateAim(clientX, clientY) {
+      const r = canvas.getBoundingClientRect();
+      aim.x = ((clientX - r.left) / r.width) * canvas.width;
+      aim.y = ((clientY - r.top) / r.height) * canvas.height;
+    }
+
+    canvas.addEventListener("mousemove", (e) => updateAim(e.clientX, e.clientY));
+    canvas.addEventListener("pointerdown", (e) => { updateAim(e.clientX, e.clientY); fireAt(aim.x, aim.y); });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); fireAt(aim.x, aim.y); }
+    });
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblScore").textContent = NexusCore.t("score");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", updateHud);
+    applyLang();
+    startMission();
+    frame();
   </script>
 </body>
 </html>
