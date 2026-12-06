@@ -3,215 +3,174 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Refleks Hız Testi — yedaliusnexuscore.com</title>
+  <title>Refleks Testi — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #111827;
-      --border: #243049;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; touch-action: manipulation; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      gap: 14px;
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 10px; gap: 10px;
     }
     header {
-      width: 100%;
-      max-width: 560px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      width: 100%; max-width: 720px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
-    .stats { display: flex; gap: 14px; font-weight: 800; font-size: 0.9rem; }
-    .stats span b { color: var(--gold); }
-    .wrap {
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .stage {
+      width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65); text-align: center;
     }
     .pad {
-      width: 100%;
-      min-height: 320px;
-      border-radius: 18px;
-      border: 3px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.1s ease;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      width: 100%; min-height: 290px; border-radius: 16px; border: 2px solid var(--border);
+      background: #1e293b; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 8px; cursor: pointer; padding: 16px; transition: background 0.12s;
     }
-    .pad.idle { background: #1e293b; }
-    .pad.wait { background: #991b1b; }
-    .pad.go { background: #15803d; }
-    .pad.early { background: #b45309; }
-    .pad h1 { font-size: 1.7rem; font-weight: 900; margin-bottom: 8px; }
-    .pad p { font-size: 0.98rem; color: rgba(255, 255, 255, 0.9); max-width: 400px; line-height: 1.45; }
-    .history {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    .pad.wait { background: #7f1d1d; border-color: #ef4444; }
+    .pad.go { background: #14532d; border-color: #22c55e; }
+    .pad-title { font-size: clamp(1.4rem, 5vw, 2.2rem); font-weight: 900; }
+    .pad-sub { font-size: 0.88rem; color: rgba(248,250,252,0.85); }
+    .btn {
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      background: #0b1220;
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    button {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #ffffff;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Refleks Hız Testi</div>
-    <div class="stats">
-      <div>Tur: <span id="round"><b>0/5</b></span></div>
-      <div>En İyi: <span id="best"><b>-</b></span></div>
+    <div class="brand">
+      <span>REFLEKS TESTİ</span>
+      <a href="index.html">Portal</a>
+    </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">Tur: <b id="valRound">0/5</b></div>
+      <div class="pill">Ort: <b id="valAvg">-</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
     </div>
   </header>
 
-  <div class="wrap">
-    <div id="pad" class="pad idle" onclick="handleTap()">
-      <h1 id="padTitle">Hazır mısınız?</h1>
-      <p id="padDesc">5 tur boyunca yeşil rengi gördüğünüz an tıklayın. Başlamak için bu alana dokunun.</p>
+  <main class="stage">
+    <div id="padBox" class="pad" onclick="handlePadTap()">
+      <div id="padTitle" class="pad-title">Başlamak İçin Dokun</div>
+      <div id="padSub" class="pad-sub">Yeşile döndüğü an olabildiğince hızlı tıkla veya dokun (5 tur).</div>
     </div>
-
-    <div class="history">
-      <div id="pills" class="pills">Henüz deneme yok</div>
-      <button onclick="resetTest()">Sıfırla</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="lastMs" style="font-size:0.84rem;color:var(--muted);">Son tepki: -</span>
+      <button id="btnReset" class="btn go" onclick="askReset()">Yeni Test</button>
     </div>
-  </div>
+  </main>
 
   <script>
     const TOTAL_ROUNDS = 5;
-    let state = "idle"; // "idle" | "wait" | "go" | "early" | "done"
-    let timer = null;
-    let greenTime = 0;
-    let results = [];
-    let best = Number(localStorage.getItem("yn_reflex_best") || 0);
+    let state = "idle", round = 0, times = [], goTime = 0, waitTimer = null;
 
-    function renderTop() {
-      const doneCount = Math.min(results.length, TOTAL_ROUNDS);
-      document.getElementById("round").innerHTML = `<b>${doneCount}/${TOTAL_ROUNDS}</b>`;
-      document.getElementById("best").innerHTML = `<b>${best ? best + " ms" : "-"}</b>`;
+    function askReset() {
+      if ((state === "waiting" || state === "go" || (round > 0 && round < TOTAL_ROUNDS)) && !confirm("Mevcut refleks testi sıfırlanacak. Yeni test başlatılsın mı?")) return;
+      startSeries();
+    }
 
-      const pillsEl = document.getElementById("pills");
-      if (!results.length) {
-        pillsEl.textContent = "Henüz deneme yok";
-      } else {
-        pillsEl.innerHTML = results.map((ms, i) => `<span class="pill">#${i + 1}: ${ms} ms</span>`).join("");
+    function startSeries() {
+      if (waitTimer) clearTimeout(waitTimer);
+      round = 0; times = []; state = "idle";
+      document.getElementById("lastMs").textContent = "Son tepki: -";
+      nextWait();
+    }
+
+    function nextWait() {
+      if (waitTimer) clearTimeout(waitTimer);
+      if (round >= TOTAL_ROUNDS) {
+        finishSeries();
+        return;
       }
-    }
-
-    function setPad(cls, title, desc) {
-      const pad = document.getElementById("pad");
-      pad.className = `pad ${cls}`;
-      document.getElementById("padTitle").textContent = title;
-      document.getElementById("padDesc").textContent = desc;
-    }
-
-    function startWait() {
-      clearTimeout(timer);
-      state = "wait";
-      setPad("wait", "Bekleyin...", "Yeşil renge döndüğü an tıklayın.");
-      const delay = 1100 + Math.random() * 2400;
-      timer = setTimeout(() => {
+      state = "waiting";
+      const pad = document.getElementById("padBox");
+      pad.className = "pad wait";
+      document.getElementById("padTitle").textContent = "BEKLE...";
+      document.getElementById("padSub").textContent = "Yeşil olana kadar dokunma!";
+      updateHud();
+      const delay = 1100 + Math.random() * 2200;
+      waitTimer = setTimeout(() => {
+        if (state !== "waiting") return;
         state = "go";
-        greenTime = performance.now();
-        setPad("go", "ŞİMDİ TIKLAYIN!", "Hemen dokunun veya tıklayın!");
+        goTime = performance.now();
+        pad.className = "pad go";
+        document.getElementById("padTitle").textContent = "ŞİMDİ DOKUN!";
+        document.getElementById("padSub").textContent = "Hemen tıkla!";
+        NexusCore.beep(740, 0.05, "sine", 0.06);
       }, delay);
     }
 
-    function handleTap() {
-      if (state === "idle" || state === "early") {
-        startWait();
+    function handlePadTap() {
+      if (state === "idle") {
+        startSeries();
         return;
       }
-
-      if (state === "wait") {
-        clearTimeout(timer);
-        state = "early";
-        setPad("early", "Çok Erken!", "Yeşil yanmadan tıkladınız. Tekrar denemek için tıklayın.");
+      if (state === "waiting") {
+        if (waitTimer) clearTimeout(waitTimer);
+        NexusCore.beep(220, 0.1, "sawtooth", 0.07);
+        document.getElementById("lastMs").textContent = "Son tepki: Çok erken! Bu tur tekrarlanıyor.";
+        nextWait();
         return;
       }
-
       if (state === "go") {
-        const ms = Math.round(performance.now() - greenTime);
-        results.push(ms);
-        if (!best || ms < best) {
-          best = ms;
-          localStorage.setItem("yn_reflex_best", String(best));
-        }
-        renderTop();
-
-        if (results.length >= TOTAL_ROUNDS) {
-          state = "done";
-          const avg = Math.round(results.reduce((a, b) => a + b, 0) / results.length);
-          setPad("idle", `Ortalama: ${avg} ms`, `5 tur tamamlandı! Yeni test için alttaki Sıfırla butonuna veya buraya tıklayın.`);
-        } else {
-          state = "idle";
-          setPad("idle", `${ms} ms!`, `Harika! ${results.length + 1}. tur için tıklayın.`);
-        }
-        return;
-      }
-
-      if (state === "done") {
-        resetTest();
-        startWait();
+        const ms = Math.max(40, Math.round(performance.now() - goTime));
+        times.push(ms);
+        round++;
+        state = "waiting";
+        NexusCore.beep(880, 0.05, "triangle", 0.06);
+        document.getElementById("lastMs").textContent = `Tur ${round}/${TOTAL_ROUNDS}: ${ms} ms`;
+        updateHud();
+        setTimeout(() => { if (round <= TOTAL_ROUNDS && state === "waiting") nextWait(); }, 450);
       }
     }
 
-    function resetTest() {
-      clearTimeout(timer);
+    function finishSeries() {
+      if (waitTimer) clearTimeout(waitTimer);
       state = "idle";
-      results = [];
-      renderTop();
-      setPad("idle", "Hazır mısınız?", "5 tur boyunca yeşil rengi gördüğünüz an tıklayın. Başlamak için bu alana dokunun.");
+      const avg = Math.round(times.reduce((a, b) => a + b, 0) / Math.max(1, times.length));
+      const pts = Math.max(100, 900 - avg);
+      NexusCore.recordMatchResult("refleks-testi", avg <= 360, pts);
+      const pad = document.getElementById("padBox");
+      pad.className = "pad";
+      document.getElementById("padTitle").textContent = `Ortalama: ${avg} ms`;
+      document.getElementById("padSub").textContent = `Kazanılan puan: +${pts} · Tekrar için dokun.`;
+      updateHud();
     }
 
-    renderTop();
+    function updateHud() {
+      const prof = NexusCore.getProfile();
+      document.getElementById("valRound").textContent = `${round}/${TOTAL_ROUNDS}`;
+      document.getElementById("valAvg").textContent = times.length
+        ? `${Math.round(times.reduce((a, b) => a + b, 0) / times.length)}ms`
+        : "-";
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["refleks-testi"]) || 0;
+    }
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnReset").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", updateHud);
+    applyLang();
+    updateHud();
   </script>
 </body>
 </html>
