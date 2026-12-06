@@ -7,93 +7,47 @@
   <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #050914; --panel: #0f172a; --border: rgba(148,163,184,0.22);
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
       --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at 50% 0%, #1b3158, var(--bg) 72%);
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
       color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
       align-items: center; padding: 10px; gap: 10px;
     }
     header {
-      width: 100%; max-width: 1020px; background: rgba(15,23,42,0.95);
+      width: 100%; max-width: 740px; background: rgba(15,23,42,0.95);
       border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
     .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
-    .hud-r { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .pill b { color: var(--gold); }
     select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .stage {
-      width: 100%; max-width: 1020px; display: grid; grid-template-columns: 1fr 330px; gap: 12px; align-items: start;
+      width: 100%; max-width: 620px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
     }
-    @media (max-width: 860px) { .stage { grid-template-columns: 1fr; justify-items: center; } }
-    .board-card {
-      background: linear-gradient(180deg, #13213c, #091020); border: 2px solid rgba(255,255,255,0.14);
-      border-radius: 22px; padding: 11px; width: 100%; max-width: 550px; aspect-ratio: 1 / 1;
-      box-shadow: 0 24px 55px rgba(0,0,0,0.7);
-    }
-    .grid15 {
-      width: 100%; height: 100%; display: grid; grid-template-columns: repeat(15, 1fr);
-      grid-template-rows: repeat(15, 1fr); background: #f8fafc; border-radius: 14px; overflow: hidden;
-      border: 2px solid #1e293b;
-    }
-    .cell {
-      border: 0.5px solid rgba(15,23,42,0.16); position: relative;
-      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1px;
-    }
-    .yard-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .yard-green { background: linear-gradient(135deg, #22c55e, #15803d); }
-    .yard-yellow { background: linear-gradient(135deg, #facc15, #ca8a04); }
-    .yard-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-    .safe-star::after { content: "★"; font-size: 0.7rem; color: rgba(15,23,42,0.48); position: absolute; }
-    .home-hub {
-      background: conic-gradient(#ef4444 0 90deg, #22c55e 90deg 180deg, #facc15 180deg 270deg, #3b82f6 270deg 360deg);
-    }
-    .pawn {
-      width: 15px; height: 15px; border-radius: 50%; border: 2px solid #ffffff;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.55); z-index: 4; cursor: pointer; transition: transform 0.12s;
-    }
-    .pawn.red { background: #dc2626; }
-    .pawn.green { background: #16a34a; }
-    .pawn.yellow { background: #eab308; }
-    .pawn.blue { background: #2563eb; }
-    .pawn.can-go { transform: scale(1.25); border-color: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation: pulse 0.9s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1.15); } to { transform: scale(1.32); } }
-    .side {
-      width: 100%; max-width: 340px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .rank-list { display: flex; flex-direction: column; gap: 6px; }
-    .rank-row {
-      background: #090e1a; border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 7px 9px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; cursor: pointer;
-    }
-    .rank-row.turn-now { border-color: var(--gold); box-shadow: 0 0 14px rgba(245,158,11,0.38); }
-    .r-left { display: flex; align-items: center; gap: 8px; }
-    .r-left img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
-    .dice-panel {
-      background: #090e1a; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .cube {
-      width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(145deg, #ffffff, #e2e8f0);
-      color: #0f172a; display: flex; align-items: center; justify-content: center;
-      font-size: 1.55rem; font-weight: 900; box-shadow: 0 6px 14px rgba(0,0,0,0.4);
-    }
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn {
-      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
-    .btn.roll { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
-    .banner-msg {
-      background: #090e1a; border-left: 3px solid var(--gold); border-radius: 10px;
-      padding: 9px 10px; font-size: 0.8rem; line-height: 1.4; color: #e2e8f0; min-height: 46px;
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
+    .tokens-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tok-card {
+      background: #080e1c; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; transition: border-color 0.12s;
     }
+    .tok-card.can { border-color: #22c55e; background: rgba(34,197,94,0.08); }
+    .bar-track { width: 100%; height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.2s; }
+    .msg { font-size: 0.82rem; color: var(--muted); min-height: 20px; }
   </style>
 </head>
 <body>
@@ -102,249 +56,163 @@
       <span>LUDO ROYALE</span>
       <a href="index.html">Portal</a>
     </div>
-    <div class="hud-r">
-      <div class="pill" onclick="shareInvite()">🔗 <span id="lblInv">Davet Et</span></div>
-      <div class="pill"><span id="lblCoins">Altın</span>: <b id="valCoins">0</b></div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">Zar: <b id="valDice">-</b></div>
+      <div class="pill">Bot Lider: <b id="valBotMax">0/36</b></div>
       <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
       <select id="langSelect" aria-label="Language"></select>
     </div>
   </header>
 
   <main class="stage">
-    <div class="board-card"><div id="ludoGrid" class="grid15"></div></div>
-    <aside class="side">
-      <div id="rankList" class="rank-list"></div>
-      <div class="dice-panel">
-        <div>
-          <div style="font-size:0.68rem;color:var(--muted);font-weight:800;">ZAR</div>
-          <div id="cubeVal" class="cube">-</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
-          <button id="btnRoll" class="btn roll" onclick="rollLudoDice()">Zar At</button>
-          <button id="btnNewMatch" class="btn" onclick="askNewMatch()">Yeni Maç</button>
-        </div>
-      </div>
-      <div id="msgBox" class="banner-msg">6 atarak piyon çıkar; rakip piyonları kır ve 4 piyonu merkeze ulaştır!</div>
-    </aside>
+    <div class="controls">
+      <button class="btn go" onclick="rollLudo()">Zar At</button>
+      <button id="btnNew" class="btn" onclick="askNewLudo()">Yeni Yarış</button>
+    </div>
+
+    <div id="tokensBox" class="tokens-grid"></div>
+    <div id="statusMsg" class="msg">Piyonları çıkarmak veya ilerletmek için zar at (0 = yuvada, 36 = hedefte).</div>
   </main>
 
   <script>
-    const PATH_52 = [
-      [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
-      [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
-      [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
-      [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
-    ];
-    const STAR_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-    const SIDES = [
-      { id: "red", start: 0, stretch: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], base: [[2,2],[2,3],[3,2],[3,3]] },
-      { id: "green", start: 13, stretch: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]], base: [[2,11],[2,12],[3,11],[3,12]] },
-      { id: "yellow", start: 26, stretch: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], base: [[11,11],[11,12],[12,11],[12,12]] },
-      { id: "blue", start: 39, stretch: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]], base: [[11,2],[11,3],[12,2],[12,3]] }
-    ];
+    const GOAL = 36;
+    let pTokens = [], bTokens = [], diceVal = null, turn = "p1", gameOver = false, movedOnce = false;
 
-    let seats = [], pawns = [], finishOrder = [], turn = 0, rolledVal = null, hasRolled = false, gameOver = false, aiTimer = null;
-
-    function stopTimer() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
-    function say(m) { document.getElementById("msgBox").textContent = m; }
-
-    function askNewMatch() {
-      const activeProgress = pawns[0] && pawns[0].some(p => p.pos >= 0 && p.pos < 56);
-      if (!gameOver && activeProgress && !confirm("Mevcut Ludo maçı sıfırlanacak. Yeni maça başlansın mı?")) return;
-      initMatch();
+    function askNewLudo() {
+      if (!gameOver && movedOnce && !confirm("Mevcut Ludo yarışı sıfırlanacak. Yeni yarış başlatılsın mı?")) return;
+      startLudo();
     }
 
-    function initMatch() {
-      stopTimer();
-      seats = NexusCore.createMatchSeats(4, []);
-      pawns = SIDES.map(() => [0, 1, 2, 3].map(i => ({ slot: i, pos: -1 })));
-      finishOrder = []; turn = 0; rolledVal = null; hasRolled = false; gameOver = false;
-      say("Sıra sende! Zar atmak için 'Zar At' butonuna bas.");
-      renderBoard();
+    function startLudo() {
+      pTokens = [0, 0, 0, 0];
+      bTokens = [0, 0, 0, 0];
+      diceVal = null; turn = "p1"; gameOver = false; movedOnce = false;
+      document.getElementById("statusMsg").textContent = "Sıra sende! 'Zar At' ile piyonunu ilerlet.";
+      render();
     }
 
-    function pawnRC(sIdx, p) {
-      const s = SIDES[sIdx];
-      if (p.pos === -1) return s.base[p.slot];
-      if (p.pos >= 56) return [7, 7];
-      if (p.pos >= 51) return s.stretch[p.pos - 51];
-      return PATH_52[(s.start + p.pos) % 52];
+    function canMoveToken(pos, d) {
+      if (d === null) return false;
+      if (pos === 0) return d === 6;
+      return pos + d <= GOAL;
     }
 
-    function legalPawn(p, val) {
-      if (val === null) return false;
-      if (p.pos === -1) return val === 6;
-      return p.pos + val <= 56;
-    }
-
-    function rollLudoDice() {
-      if (gameOver || hasRolled) return;
-      if (finishOrder.includes(turn)) { advanceTurn(false); return; }
-      rolledVal = Math.floor(Math.random() * 6) + 1;
-      hasRolled = true;
-      document.getElementById("cubeVal").textContent = rolledVal;
-      NexusCore.beep(500 + rolledVal * 50, 0.08, "triangle", 0.08);
-
-      const moves = pawns[turn].filter(p => legalPawn(p, rolledVal));
-      if (!moves.length) {
-        say(`${seats[turn].name} (${rolledVal} attı) — oynayacak taşı yok.`);
-        advanceTurn(rolledVal === 6);
+    function rollLudo() {
+      if (gameOver || turn !== "p1" || diceVal !== null) return;
+      diceVal = 1 + Math.floor(Math.random() * 6);
+      NexusCore.beep(620, 0.06, "triangle", 0.06);
+      const anyCan = pTokens.some(pos => canMoveToken(pos, diceVal));
+      if (!anyCan) {
+        document.getElementById("statusMsg").textContent = `Zar: ${diceVal} — oynanabilir piyon yok, sıra rakipte.`;
+        diceVal = null; turn = "p2";
+        render();
+        setTimeout(botStep, 450);
         return;
       }
-      if (turn === 0) {
-        say(`Zar: ${rolledVal}! Hareket ettirmek istediğin kırmızı piyonu seç.`);
-        renderBoard();
-      } else {
-        aiTimer = setTimeout(() => {
-          const pick = moves.find(m => m.pos === -1) || moves[moves.length - 1];
-          movePawn(turn, pick, rolledVal);
-        }, 520);
-        renderBoard();
-      }
+      document.getElementById("statusMsg").textContent = `Zar: ${diceVal} — ilerletmek istediğin piyonu seç.`;
+      render();
     }
 
-    function movePawn(sIdx, p, val) {
-      if (p.pos === -1 && val === 6) p.pos = 0;
-      else p.pos += val;
+    function movePlayerToken(idx) {
+      if (gameOver || turn !== "p1" || diceVal === null) return;
+      const cur = pTokens[idx];
+      if (!canMoveToken(cur, diceVal)) return;
 
-      let hitOpponent = false;
-      if (p.pos >= 0 && p.pos <= 50) {
-        const absCell = (SIDES[sIdx].start + p.pos) % 52;
-        if (!STAR_CELLS.has(absCell)) {
-          for (let o = 0; o < 4; o++) {
-            if (o === sIdx) continue;
-            pawns[o].forEach(op => {
-              if (op.pos >= 0 && op.pos <= 50 && ((SIDES[o].start + op.pos) % 52) === absCell) {
-                op.pos = -1;
-                hitOpponent = true;
-              }
-            });
-          }
-        }
+      const next = cur === 0 ? 1 : cur + diceVal;
+      pTokens[idx] = next;
+      movedOnce = true;
+      NexusCore.beep(760, 0.06, "sine", 0.07);
+
+      // Capture opponent if on same non-zero track square
+      if (next > 0 && next < GOAL && bTokens.includes(next)) {
+        bTokens = bTokens.map(bp => (bp === next ? 0 : bp));
+        document.getElementById("statusMsg").textContent = `Rakip piyonu düşürdün! (${next}. kare)`;
       }
 
-      if (pawns[sIdx].every(x => x.pos === 56) && !finishOrder.includes(sIdx)) {
-        finishOrder.push(sIdx);
-        if (sIdx === 0) {
-          gameOver = true;
-          NexusCore.recordMatchResult("ludo-royale", true, 260);
-          say(`Harika! ${finishOrder.length}. sırada bitirdin ve Ludo Royale'i kazandın! (+120 Altın)`);
-          renderBoard();
-          return;
-        }
-      }
+      const bonusRoll = diceVal === 6;
+      diceVal = null;
 
-      if (finishOrder.length >= 3) {
+      if (pTokens.every(pos => pos === GOAL)) {
         gameOver = true;
-        NexusCore.recordMatchResult("ludo-royale", false, 35);
-        say("Maç tamamlandı! 'Yeni Maç' ile yeni bir tur başlatabilirsin.");
-        renderBoard();
+        const pts = 240;
+        NexusCore.recordMatchResult("ludo-royale", true, pts);
+        document.getElementById("statusMsg").textContent = `Tebrikler! 4 piyon da hedefte (+${pts} puan & +120 Altın).`;
+        render();
         return;
       }
 
-      if (hitOpponent) say(`${seats[sIdx].name} rakip piyon kırdı! Ekstra zar hakkı!`);
-      advanceTurn(val === 6 || hitOpponent);
+      if (!bonusRoll) {
+        turn = "p2";
+        render();
+        setTimeout(botStep, 450);
+      } else {
+        document.getElementById("statusMsg").textContent = "6 attın! Tekrar zar atabilirsin.";
+        render();
+      }
     }
 
-    function advanceTurn(extraRoll) {
-      hasRolled = false; rolledVal = null;
-      document.getElementById("cubeVal").textContent = "-";
-      if (!extraRoll) {
-        for (let step = 1; step <= 4; step++) {
-          const cand = (turn + step) % 4;
-          if (!finishOrder.includes(cand)) { turn = cand; break; }
+    function botStep() {
+      if (gameOver) return;
+      const d = 1 + Math.floor(Math.random() * 6);
+      let idx = bTokens.findIndex(pos => pos > 0 && pos + d <= GOAL);
+      if (idx === -1 && d === 6) idx = bTokens.findIndex(pos => pos === 0);
+      if (idx !== -1) {
+        const cur = bTokens[idx];
+        const next = cur === 0 ? 1 : cur + d;
+        bTokens[idx] = next;
+        if (next > 0 && next < GOAL && pTokens.includes(next)) {
+          pTokens = pTokens.map(pp => (pp === next ? 0 : pp));
         }
       }
-      renderBoard();
-      if (!gameOver && turn !== 0) {
-        aiTimer = setTimeout(rollLudoDice, 480);
-      } else if (!gameOver && turn === 0) {
-        say("Sıra sende! 'Zar At' butonuna bas.");
+
+      if (bTokens.every(pos => pos === GOAL)) {
+        gameOver = true;
+        NexusCore.recordMatchResult("ludo-royale", false, 50);
+        document.getElementById("statusMsg").textContent = "Rakip tüm piyonları hedefe ulaştırdı! 'Yeni Yarış' ile dene.";
+        render();
+        return;
       }
+
+      turn = "p1";
+      document.getElementById("statusMsg").textContent = `Rakip ${d} attı. Sıra sende — Zar At!`;
+      render();
     }
 
-    function renderBoard() {
+    function render() {
       const prof = NexusCore.getProfile();
-      document.getElementById("valCoins").textContent = prof.coins;
+      document.getElementById("valDice").textContent = diceVal ?? "-";
+      document.getElementById("valBotMax").textContent = `${Math.max(...bTokens)}/${GOAL}`;
       document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["ludo-royale"]) || 0;
 
-      const grid = document.getElementById("ludoGrid");
-      grid.innerHTML = "";
-      const map = {};
-      for (let r = 0; r < 15; r++) {
-        for (let c = 0; c < 15; c++) {
-          const cell = document.createElement("div");
-          cell.className = "cell";
-          if (r < 6 && c < 6) cell.classList.add("yard-red");
-          else if (r < 6 && c > 8) cell.classList.add("yard-green");
-          else if (r > 8 && c > 8) cell.classList.add("yard-yellow");
-          else if (r > 8 && c < 6) cell.classList.add("yard-blue");
-          else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) cell.classList.add("home-hub");
-          else {
-            const pIdx = PATH_52.findIndex(([pr, pc]) => pr === r && pc === c);
-            if (pIdx !== -1 && STAR_CELLS.has(pIdx)) cell.classList.add("safe-star");
-            if (SIDES[0].stretch.some(([sr, sc]) => sr === r && sc === c)) cell.style.background = "#fecaca";
-            if (SIDES[1].stretch.some(([sr, sc]) => sr === r && sc === c)) cell.style.background = "#bbf7d0";
-            if (SIDES[2].stretch.some(([sr, sc]) => sr === r && sc === c)) cell.style.background = "#fef08a";
-            if (SIDES[3].stretch.some(([sr, sc]) => sr === r && sc === c)) cell.style.background = "#bfdbfe";
-          }
-          map[`${r},${c}`] = cell;
-          grid.appendChild(cell);
-        }
-      }
-
-      SIDES.forEach((side, sIdx) => {
-        pawns[sIdx].forEach(p => {
-          const [r, c] = pawnRC(sIdx, p);
-          const target = map[`${r},${c}`];
-          if (!target) return;
-          const el = document.createElement("div");
-          const canGo = !gameOver && turn === 0 && hasRolled && sIdx === 0 && legalPawn(p, rolledVal);
-          el.className = `pawn ${side.id} ${canGo ? "can-go" : ""}`;
-          el.onclick = (e) => { e.stopPropagation(); if (canGo) movePawn(0, p, rolledVal); };
-          target.appendChild(el);
-        });
-      });
-
-      const rankEl = document.getElementById("rankList");
-      rankEl.innerHTML = seats.map((s, i) => {
-        const scoreProg = pawns[i].reduce((acc, x) => acc + (x.pos < 0 ? 0 : x.pos), 0);
-        const rankBadge = finishOrder.includes(i) ? `#${finishOrder.indexOf(i) + 1}` : `${scoreProg}p`;
+      document.getElementById("tokensBox").innerHTML = pTokens.map((pos, idx) => {
+        const ok = turn === "p1" && canMoveToken(pos, diceVal);
+        const pct = Math.min(100, Math.round((pos / GOAL) * 100));
+        const label = pos === 0 ? "Yuvada (6 gerekli)" : (pos >= GOAL ? "Hedefte ✓" : `${pos}/${GOAL}`);
         return `
-          <div class="rank-row ${turn === i && !gameOver ? "turn-now" : ""}" onclick="NexusCore.showPlayerCardModal(seats[${i}])">
-            <div class="r-left">
-              <img src="${s.avatar}" alt="${s.name}" />
-              <div>
-                <div style="font-weight:900;font-size:0.8rem;">${s.flag || "🌍"} ${s.name}</div>
-                <div style="font-size:0.68rem;color:#94a3b8;">LVL ${s.level} · ${SIDES[i].id.toUpperCase()}</div>
+          <div class="tok-card ${ok ? "can" : ""}" onclick="movePlayerToken(${idx})">
+            <div style="width:100%;">
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;">
+                <span>Piyon #${idx + 1}</span>
+                <span style="color:${ok ? "#4ade80" : "var(--gold)"};">${label}</span>
               </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
             </div>
-            <b style="font-size:0.78rem;color:var(--gold);">${rankBadge}</b>
-          </div>
-        `;
+          </div>`;
       }).join("");
-
-      document.getElementById("btnRoll").disabled = gameOver || hasRolled || turn !== 0;
-    }
-
-    function shareInvite() {
-      const link = NexusCore.getInviteUrl("ludo-royale.html");
-      if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
-      say(`${NexusCore.t("copied")} (${link})`);
     }
 
     function applyLang() {
-      document.getElementById("lblInv").textContent = NexusCore.t("invite");
-      document.getElementById("lblCoins").textContent = NexusCore.t("coins");
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
       document.getElementById("lblBest").textContent = NexusCore.t("best");
-      document.getElementById("btnNewMatch").textContent = NexusCore.t("newGame");
+      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
     }
 
     NexusCore.renderLangSelect(document.getElementById("langSelect"));
     window.addEventListener("ync:langchange", applyLang);
-    window.addEventListener("ync:profilechange", renderBoard);
+    window.addEventListener("ync:profilechange", render);
     applyLang();
-    initMatch();
+    startLudo();
   </script>
 </body>
 </html>
