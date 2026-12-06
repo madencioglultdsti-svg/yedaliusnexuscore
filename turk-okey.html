@@ -997,7 +997,7 @@
         </svg>
         <div>
           <div class="lobby-brand">YDA101OKEY</div>
-          <div style="font-size:0.72rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · Fare ile Taş Alma & Bırakma</div>
+          <div style="font-size:0.72rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · 30s Süre · Bot Açılış & İşleme</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
@@ -1611,7 +1611,7 @@
       document.getElementById("gameScreen").classList.remove("hidden");
       chatLogs = [];
       renderChatMessages();
-      appendChat("Sistem", `Masa #${activeTableCode} hazır.`);
+      appendChat("Sistem", `Masa #${activeTableCode} hazır · Süre: ${TURN_TIME_LIMIT}s.`);
       setupHand(true);
     }
 
@@ -1634,6 +1634,7 @@
         if (roundOver) { stopTurnClock(); return; }
         remainingSec -= 1;
         updateTimerBadge();
+        if (turn !== 0 && players[turn]?.active) renderTurnBeacons();
         if (remainingSec <= 0) {
           stopTurnClock();
           handleTurnTimeout();
@@ -1986,12 +1987,14 @@
         const pts = melds.reduce((s, m) => s + m.pts, 0);
         const needPts = foldMode === "kat" ? reqPts : 102;
         if (remaining.length > 0 && totalInMelds >= remaining.length && pts >= needPts) {
-          if (mustUseTakenDiscardToOpen && takenDiscardTileId !== null && !melds.some(m => m.tiles.some(t => t.id === takenDiscardTileId))) return false;
+          if (player.idx === 0 && mustUseTakenDiscardToOpen && takenDiscardTileId !== null && !melds.some(m => m.tiles.some(t => t.id === takenDiscardTileId))) return false;
           if (foldMode === "kat") reqPts = Math.max(reqPts, pts + 1);
           melds.forEach(m => groups.push({ kind: "meld", tiles: m.tiles, addedCount: 0, ownerIdx: player.idx }));
           player.opened = "pts";
-          takenDiscardTileId = takenFromSeatIdx = null;
-          mustUseTakenDiscardToOpen = false;
+          if (player.idx === 0) {
+            takenDiscardTileId = takenFromSeatIdx = null;
+            mustUseTakenDiscardToOpen = false;
+          }
           return true;
         }
       }
@@ -2526,6 +2529,9 @@
         if (winTeam !== null && pl.team === winTeam) pl.pen = Math.max(-202, pl.pen - 101 * mult);
         else pl.pen += Math.max(10, pl.hand.reduce((s, t) => s + tileValue(t), 0)) * mult;
       });
+      lastHandSummary = winIdx !== null
+        ? `El ${curRound}/${maxRounds} · Kazanan: ${players[winIdx]?.name} · Ceza: ${getTeamPenalty(0)} / ${getTeamPenalty(1)}`
+        : `El ${curRound}/${maxRounds} · Deste bitti · Ceza: ${getTeamPenalty(0)} / ${getTeamPenalty(1)}`;
       renderAll();
     }
 
@@ -2544,14 +2550,62 @@
       renderAll();
       startTurnClock();
       if (turn !== 0) scheduleBotTurn(turn);
-      else setTicker(`Sıra: ${players[0].name}`);
+      else setTicker(`Sıra: ${players[0].name} (${TURN_TIME_LIMIT}s)`);
     }
 
     function scheduleBotTurn(botIdx) {
       clearBotTimers();
       const b = players[botIdx];
       if (!b?.active) { advanceTurn(); return; }
-      botTimer = setTimeout(() => completeBotTurn(botIdx), 1200);
+      setTicker(`Sıra: ${b.name} (${TURN_TIME_LIMIT}s)`);
+      botTimer = setTimeout(() => completeBotTurn(botIdx), 1100);
+    }
+
+    function tryBotOpenAndAttach(bot) {
+      if (!bot || !bot.active || gameKind !== "101") return false;
+      let openedNow = false;
+      if (!bot.opened && bot.hand.length > 1) {
+        const { melds, pairs } = detectSetsAndPairs(bot.hand);
+        const pts = melds.reduce((s, m) => s + m.pts, 0);
+        const needPts = foldMode === "kat" ? reqPts : 102;
+        const needPairs = foldMode === "kat" ? reqPairs : 6;
+
+        if (melds.length > 0 && pts >= needPts && melds.reduce((s, m) => s + m.tiles.length, 0) < bot.hand.length) {
+          if (foldMode === "kat") reqPts = Math.max(reqPts, pts + 1);
+          const used = new Set();
+          melds.forEach(m => {
+            groups.push({ kind: "meld", tiles: m.tiles, addedCount: 0, ownerIdx: bot.idx });
+            m.tiles.forEach(t => used.add(t.id));
+          });
+          bot.hand = bot.hand.filter(t => !used.has(t.id));
+          bot.opened = "pts";
+          openedNow = true;
+        } else if (pairs.length >= needPairs && pairs.reduce((s, pr) => s + pr.tiles.length, 0) < bot.hand.length) {
+          if (foldMode === "kat") reqPairs = Math.max(reqPairs, pairs.length + 1);
+          const used = new Set();
+          pairs.forEach(pr => {
+            groups.push({ kind: "pair", tiles: pr.tiles, addedCount: 0, ownerIdx: bot.idx });
+            pr.tiles.forEach(t => used.add(t.id));
+          });
+          bot.hand = bot.hand.filter(t => !used.has(t.id));
+          bot.opened = "pairs";
+          openedNow = true;
+        }
+      }
+
+      if (isTeamOpened(bot.idx) && bot.hand.length > 1) {
+        for (let i = bot.hand.length - 1; i >= 0; i--) {
+          const t = bot.hand[i];
+          const grp = groups.find(g => canAttach(t, g));
+          if (grp) {
+            grp.tiles.push(t);
+            if (grp.kind === "meld") grp.addedCount = (grp.addedCount || 0) + 1;
+            bot.hand.splice(i, 1);
+            openedNow = true;
+          }
+        }
+      }
+      return openedNow;
     }
 
     function completeBotTurn(botIdx) {
@@ -2560,14 +2614,29 @@
       if (roundOver || turn !== botIdx) return;
       const b = players[botIdx];
       if (!b?.active) { advanceTurn(); return; }
-      if (phase === "draw" && deck.length) { addTileToRackAt(b, deck.pop()); phase = "act"; }
+
+      if (phase === "draw") {
+        if (!deck.length) { concludeHand(null); return; }
+        addTileToRackAt(b, deck.pop());
+        phase = "act";
+      }
+
+      const didOpenOrAttach = tryBotOpenAndAttach(b);
+      if (didOpenOrAttach) {
+        appendChat(b.name, b.opened ? "El açtım!" : "Per işledim!");
+      }
+
       if (b.hand.length <= 1) {
         const last = removeTileById(b, b.hand[0]?.id);
         if (last) pushTileToSeatDiscard(botIdx, last);
+        b.hand = [];
         concludeHand(botIdx);
         return;
       }
-      const drop = removeTileById(b, b.hand[b.hand.length - 1].id);
+
+      const nonUsefulIdx = b.hand.findIndex(t => !isOkeyTile(t) && !t.fake && !groups.some(g => canAttach(t, g)));
+      const dropIdx = nonUsefulIdx !== -1 ? nonUsefulIdx : b.hand.length - 1;
+      const drop = removeTileById(b, b.hand[dropIdx].id);
       if (drop) pushTileToSeatDiscard(botIdx, drop);
       advanceTurn();
     }
@@ -2611,6 +2680,13 @@
       privBtn.classList.toggle("open-to-all", !blockStrangers);
       privBtn.textContent = blockStrangers ? "🔒 Kapalı" : "🔓 Açık";
 
+      document.getElementById("badgeKind").textContent = isDuz ? "Düz Okey" : "Eşli 101";
+      const assistBtn = document.getElementById("badgeAssist");
+      assistBtn.textContent = assisted ? "Yardımlı" : "Yardımsız";
+      assistBtn.classList.toggle("green-on", assisted);
+      document.getElementById("badgeFold").textContent = isDuz ? "Düz Mod" : (foldMode === "kat" ? "Katlamalı" : "Katlamasız");
+      document.getElementById("badgeRound").textContent = `${curRound}/${maxRounds} El`;
+
       const wmL = document.getElementById("wmSvgSubL");
       const wmR = document.getElementById("wmSvgSubR");
       if (wmL) wmL.textContent = kindSubLabel;
@@ -2620,6 +2696,11 @@
       document.getElementById("northNameTxt").textContent = players[1].name;
       document.getElementById("westNameTxt").textContent = `${players[2].name} ★`;
       document.getElementById("eastNameTxt").textContent = players[3].name;
+
+      document.getElementById("northCard").classList.toggle("closed-seat", !players[1].active);
+      document.getElementById("westCard").classList.toggle("closed-seat", !players[2].active);
+      document.getElementById("eastCard").classList.toggle("closed-seat", !players[3].active);
+
       document.getElementById("deckNum").textContent = deck.length;
       document.getElementById("towerLayers").innerHTML = Array.from({ length: Math.min(14, Math.ceil(deck.length / 4)) }, () => `<span class="tower-layer"></span>`).join("");
       document.getElementById("deckTowerBox").classList.toggle("draw-ready", !roundOver && turn === 0 && phase === "draw");
@@ -2660,7 +2741,8 @@
       document.getElementById("paneL").innerHTML = leftArr.join("");
       document.getElementById("paneR").innerHTML = rightArr.join("");
 
-      document.getElementById("northInfo").textContent = `${players[1].hand.length} taş · Ceza: ${getTeamPenalty(1)}`;
+      const northStatus = !players[1].active ? "Kapalı" : (players[1].opened ? "Açık" : `${players[1].hand.length} taş`);
+      document.getElementById("northInfo").textContent = `${northStatus} · Ceza: ${getTeamPenalty(1)}`;
       document.getElementById("barajBox").textContent = isDuz ? "DÜZ" : (foldMode === "kat" ? `${reqPts}+` : "102+");
       document.getElementById("myPen").textContent = getTeamPenalty(0);
       renderTurnBeacons();
@@ -2678,9 +2760,11 @@
     function renderButtons() {
       if (!players.length) return;
       const my = !roundOver && turn === 0;
+      const partner = players[getPartnerIdx(0)];
       document.getElementById("btnReturnTakenTile").disabled = !(my && phase === "act" && tookFromDiscardThisTurn && takenDiscardTileId !== null);
-      document.getElementById("btnOpenPts").disabled = !(my && phase === "act");
-      document.getElementById("btnOpenPairs").disabled = !(my && phase === "act");
+      document.getElementById("btnOpenPts").disabled = !(my && phase === "act" && gameKind === "101" && !players[0].opened);
+      document.getElementById("btnOpenPairs").disabled = !(my && phase === "act" && gameKind === "101" && !players[0].opened);
+      document.getElementById("btnPartnerClearPen").disabled = !(gameKind === "101" && partner && partner.active && (partner.pen || 0) > 0);
       document.getElementById("btnAttach").disabled = !(my && phase === "act" && assisted && isTeamOpened(0));
     }
 
