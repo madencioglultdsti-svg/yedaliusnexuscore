@@ -49,6 +49,31 @@
       }
     }
 
+    .top-time-bar-track {
+      width: 100%;
+      max-width: 1220px;
+      height: 8px;
+      background: rgba(5, 18, 28, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      justify-content: flex-end;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .top-time-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(270deg, #facc15 0%, #fde047 65%, #f59e0b 100%);
+      border-radius: 999px;
+      transition: width 0.25s linear, background 0.3s ease;
+    }
+
+    .top-time-bar-fill.urgent {
+      background: linear-gradient(270deg, #ef4444 0%, #f97316 100%);
+    }
+
     .lobby-screen {
       width: 100%;
       max-width: 740px;
@@ -221,7 +246,7 @@
       flex-wrap: wrap;
     }
 
-    .wallet-badge, .point-badge, .timer-badge, .locked-rule-pill, .dir-pill, .status-ticker {
+    .wallet-badge, .point-badge, .locked-rule-pill, .dir-pill, .status-ticker {
       border-radius: 6px;
       padding: 2px 8px;
       font-size: 0.69rem;
@@ -238,17 +263,6 @@
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
-    }
-
-    .timer-badge {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(74, 222, 128, 0.6);
-      color: #86efac;
-    }
-
-    .timer-badge.urgent {
-      border-color: #ef4444;
-      color: #fca5a5;
     }
 
     .dir-pill {
@@ -997,7 +1011,7 @@
         </svg>
         <div>
           <div class="lobby-brand">YDA101OKEY</div>
-          <div style="font-size:0.72rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · 30s Süre · Bot Açılış & İşleme</div>
+          <div style="font-size:0.72rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · Sağdan Sola Sarı Süre Çubuğu · Gerçekçi Bot Açılış & İşleme</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
@@ -1074,15 +1088,18 @@
   </section>
 
   <div id="gameScreen" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;">
+    <div id="topTimeBarTrack" class="top-time-bar-track" title="Tur Süre Çubuğu">
+      <div id="topTimeBarFill" class="top-time-bar-fill"></div>
+    </div>
+
     <div class="top-info-drawer-wrap">
       <button id="topInfoDrawerToggle" class="top-info-toggle-btn" onclick="toggleTopInfoDrawer()">
-        <span>ℹ️ Bilgi Paneli (Kredi · Puan · Süre · Durum)</span>
+        <span>ℹ️ Bilgi Paneli (Kredi · Puan · Durum)</span>
         <span id="topInfoToggleIcon">▼ Aç</span>
       </button>
       <div id="topInfoDrawerBody" class="top-info-drawer-body hidden">
         <div class="wallet-badge">Kredi: <span id="hudCredits">300</span></div>
         <div class="point-badge">Puan: <span id="hudPoints">0</span></div>
-        <div id="turnTimerBadge" class="timer-badge">Süre: <span id="turnTimerSec">30</span>s</div>
         <div class="dir-pill">↺ Saat Yönünün Tersi</div>
         <div id="lockedRuleBadge" class="locked-rule-pill">YDA101OKEY · Kapalı · Kod: YDA101</div>
         <div id="statusTicker" class="status-ticker">Masa hazır.</div>
@@ -1611,7 +1628,7 @@
       document.getElementById("gameScreen").classList.remove("hidden");
       chatLogs = [];
       renderChatMessages();
-      appendChat("Sistem", `Masa #${activeTableCode} hazır · Süre: ${TURN_TIME_LIMIT}s.`);
+      appendChat("Sistem", `Masa #${activeTableCode} hazır.`);
       setupHand(true);
     }
 
@@ -1626,27 +1643,27 @@
       updateLobbySummary();
     }
 
+    function updateTopTimeBar() {
+      const fill = document.getElementById("topTimeBarFill");
+      if (!fill) return;
+      const ratio = roundOver ? 0 : Math.max(0, Math.min(1, remainingSec / TURN_TIME_LIMIT));
+      fill.style.width = `${(ratio * 100).toFixed(2)}%`;
+      fill.classList.toggle("urgent", !roundOver && remainingSec <= 10);
+    }
+
     function startTurnClock() {
       stopTurnClock();
       remainingSec = TURN_TIME_LIMIT;
-      updateTimerBadge();
+      updateTopTimeBar();
       clockInterval = setInterval(() => {
-        if (roundOver) { stopTurnClock(); return; }
-        remainingSec -= 1;
-        updateTimerBadge();
-        if (turn !== 0 && players[turn]?.active) renderTurnBeacons();
+        if (roundOver) { stopTurnClock(); updateTopTimeBar(); return; }
+        remainingSec = Math.max(0, remainingSec - 0.25);
+        updateTopTimeBar();
         if (remainingSec <= 0) {
           stopTurnClock();
           handleTurnTimeout();
         }
-      }, 1000);
-    }
-
-    function updateTimerBadge() {
-      const el = document.getElementById("turnTimerSec");
-      const badge = document.getElementById("turnTimerBadge");
-      if (el) el.textContent = String(Math.max(0, remainingSec));
-      if (badge) badge.classList.toggle("urgent", remainingSec <= 10);
+      }, 250);
     }
 
     function handleTurnTimeout() {
@@ -1836,7 +1853,7 @@
 
       turn = 0;
       phase = "act";
-      setTicker(`Sıra: ${players[0].name} (${TURN_TIME_LIMIT}s) · Gösterge: ${COLOR_LABELS[indicator.color]} ${indicator.num}`);
+      setTicker(`Sıra: ${players[0].name} · Gösterge: ${COLOR_LABELS[indicator.color]} ${indicator.num}`);
       renderAll();
       startTurnClock();
     }
@@ -1982,7 +1999,7 @@
       if (gameKind === "duz") return remaining.length === 0;
       if (isTeamOpened(player.idx) && remaining.length === 0) return true;
       if (!player.opened) {
-        const { melds } = detectSetsAndPairs(remaining);
+        const melds = findBestMeldsForBot(remaining);
         const totalInMelds = melds.reduce((sum, m) => sum + m.tiles.length, 0);
         const pts = melds.reduce((s, m) => s + m.pts, 0);
         const needPts = foldMode === "kat" ? reqPts : 102;
@@ -2326,7 +2343,7 @@
     function sortSeries() {
       const p = players[0];
       sortDisplayMode = "series";
-      const { melds } = detectSetsAndPairs(p.hand);
+      const melds = findBestMeldsForBot(p.hand);
       const used = new Set(melds.flatMap(m => m.tiles.map(t => t.id)));
       const loose = p.hand.filter(t => !used.has(t.id)).sort((a, b) => (a.color !== b.color ? a.color.localeCompare(b.color) : a.num - b.num));
       applyClusterCoordinates(p, melds.map(m => m.tiles), loose);
@@ -2337,7 +2354,7 @@
     function sortPairs() {
       const p = players[0];
       sortDisplayMode = "pairs";
-      const { pairs } = detectAllPairs(p.hand);
+      const pairs = findBestPairsForBot(p.hand);
       const used = new Set(pairs.flatMap(pr => pr.tiles.map(t => t.id)));
       const loose = p.hand.filter(t => !used.has(t.id)).sort((a, b) => (a.num !== b.num ? a.num - b.num : a.color.localeCompare(b.color)));
       applyClusterCoordinates(p, pairs.map(pr => pr.tiles), loose);
@@ -2359,68 +2376,132 @@
       renderAll();
     }
 
-    function detectAllPairs(tiles) {
-      const pool = [...tiles];
+    function findBestPairsForBot(tiles) {
+      const used = new Set();
       const pairs = [];
-      for (let i = 0; i < pool.length; i++) {
-        if (!pool[i]) continue;
-        for (let j = i + 1; j < pool.length; j++) {
-          if (pool[j] && !pool[i].fake && !pool[j].fake && pool[i].color === pool[j].color && pool[i].num === pool[j].num) {
-            pairs.push({ tiles: [pool[i], pool[j]] });
-            pool[i] = pool[j] = null;
+      const okeys = tiles.filter(t => isOkeyTile(t));
+
+      for (let i = 0; i < tiles.length; i++) {
+        const a = tiles[i];
+        if (!a || used.has(a.id) || isOkeyTile(a) || a.fake) continue;
+        for (let j = i + 1; j < tiles.length; j++) {
+          const b = tiles[j];
+          if (!b || used.has(b.id) || isOkeyTile(b) || b.fake) continue;
+          if (a.color === b.color && a.num === b.num) {
+            pairs.push({ tiles: [a, b] });
+            used.add(a.id);
+            used.add(b.id);
             break;
           }
         }
       }
-      return { pairs };
+
+      for (const t of tiles) {
+        if (!t || used.has(t.id) || isOkeyTile(t) || t.fake) continue;
+        const ok = okeys.find(x => !used.has(x.id));
+        if (ok) {
+          pairs.push({ tiles: [t, ok] });
+          used.add(t.id);
+          used.add(ok.id);
+        }
+      }
+
+      return pairs;
     }
 
-    function detectSetsAndPairs(tiles) {
-      const pool = [...tiles];
-      const okeys = pool.filter(t => isOkeyTile(t));
-      const okeyIds = new Set(okeys.map(t => t.id));
-      const nonOkeys = pool.filter(t => !okeyIds.has(t.id));
-      const usedIds = new Set();
-      const melds = [];
+    function collectCandidateMelds(tiles) {
+      const candidates = [];
+      const okeys = tiles.filter(t => isOkeyTile(t));
+      const nonOkeys = tiles.filter(t => !isOkeyTile(t) && !t.fake);
 
       for (let n = 1; n <= 13; n++) {
-        const g = COLORS.map(c => nonOkeys.find(t => !t.fake && !usedIds.has(t.id) && t.num === n && t.color === c)).filter(Boolean);
-        if (g.length === 2) {
-          const ok = okeys.find(x => !usedIds.has(x.id));
-          if (ok) g.push(ok);
+        const sameNum = [];
+        for (const col of COLORS) {
+          const found = nonOkeys.find(t => t.num === n && t.color === col);
+          if (found) sameNum.push(found);
         }
-        if (g.length >= 3) {
-          melds.push({ tiles: g, pts: g.reduce((s, x) => s + tileValue(x), 0) });
-          g.forEach(x => usedIds.add(x.id));
-        }
-      }
-
-      for (const c of COLORS) {
-        const same = nonOkeys.filter(t => !t.fake && !usedIds.has(t.id) && t.color === c).sort((a, b) => a.num - b.num);
-        let run = [];
-        for (const t of same) {
-          if (!run.length) { run.push(t); continue; }
-          const gap = t.num - run[run.length - 1].num - 1;
-          if (gap === 0) run.push(t);
-          else if (gap > 0 && okeys.filter(ok => !usedIds.has(ok.id) && !run.some(r => r.id === ok.id)).length >= gap) {
-            const avail = okeys.filter(ok => !usedIds.has(ok.id) && !run.some(r => r.id === ok.id));
-            for (let k = 0; k < gap; k++) run.push(avail[k]);
-            run.push(t);
-          } else {
-            if (run.length >= 3) { melds.push({ tiles: [...run], pts: run.reduce((s, x) => s + tileValue(x), 0) }); run.forEach(x => usedIds.add(x.id)); }
-            run = [t];
+        if (sameNum.length >= 3) {
+          candidates.push({ tiles: sameNum.slice(0, 4), pts: sameNum.slice(0, 4).reduce((s, x) => s + tileValue(x), 0) });
+          if (sameNum.length === 4) {
+            candidates.push({ tiles: sameNum.slice(0, 3), pts: sameNum.slice(0, 3).reduce((s, x) => s + tileValue(x), 0) });
           }
         }
-        if (run.length >= 3) { melds.push({ tiles: [...run], pts: run.reduce((s, x) => s + tileValue(x), 0) }); run.forEach(x => usedIds.add(x.id)); }
+        if (sameNum.length === 2 && okeys.length >= 1) {
+          const m = [...sameNum, okeys[0]];
+          candidates.push({ tiles: m, pts: m.reduce((s, x) => s + tileValue(x), 0) });
+        }
+        if (sameNum.length === 3 && okeys.length >= 1) {
+          const m = [...sameNum, okeys[0]];
+          candidates.push({ tiles: m, pts: m.reduce((s, x) => s + tileValue(x), 0) });
+        }
       }
 
-      return { melds, pairs: detectAllPairs(pool.filter(t => !usedIds.has(t.id))).pairs };
+      for (const col of COLORS) {
+        const colTiles = nonOkeys.filter(t => t.color === col).sort((a, b) => a.num - b.num);
+        const byNum = new Map();
+        for (const t of colTiles) {
+          if (!byNum.has(t.num)) byNum.set(t.num, t);
+        }
+        const uniqueSorted = Array.from(byNum.values()).sort((a, b) => a.num - b.num);
+
+        for (let start = 0; start < uniqueSorted.length; start++) {
+          const runTiles = [uniqueSorted[start]];
+          let okeyUsed = 0;
+          for (let k = start + 1; k < uniqueSorted.length; k++) {
+            const prevNum = runTiles[runTiles.length - 1].num;
+            const gap = uniqueSorted[k].num - prevNum - 1;
+            if (gap === 0) {
+              runTiles.push(uniqueSorted[k]);
+              if (runTiles.length >= 3) {
+                candidates.push({ tiles: [...runTiles], pts: runTiles.reduce((s, x) => s + tileValue(x), 0) });
+              }
+            } else if (gap > 0 && okeyUsed + gap <= okeys.length) {
+              for (let g = 0; g < gap; g++) {
+                runTiles.push(okeys[okeyUsed++]);
+              }
+              runTiles.push(uniqueSorted[k]);
+              if (runTiles.length >= 3) {
+                candidates.push({ tiles: [...runTiles], pts: runTiles.reduce((s, x) => s + tileValue(x), 0) });
+              }
+            } else {
+              break;
+            }
+          }
+        }
+      }
+
+      return candidates;
+    }
+
+    function findBestMeldsForBot(tiles) {
+      const candidates = collectCandidateMelds(tiles);
+      let best = [];
+      let bestPts = 0;
+
+      function search(idx, current, usedIds, curPts) {
+        if (curPts > bestPts || (curPts === bestPts && current.length > best.length)) {
+          best = [...current];
+          bestPts = curPts;
+        }
+        for (let i = idx; i < candidates.length; i++) {
+          const cand = candidates[i];
+          if (cand.tiles.some(t => usedIds.has(t.id))) continue;
+          const nextUsed = new Set(usedIds);
+          cand.tiles.forEach(t => nextUsed.add(t.id));
+          current.push(cand);
+          search(i + 1, current, nextUsed, curPts + cand.pts);
+          current.pop();
+        }
+      }
+
+      search(0, [], new Set(), 0);
+      return best;
     }
 
     function openByPoints() {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      const { melds } = detectSetsAndPairs(p.hand);
+      const melds = findBestMeldsForBot(p.hand);
       const pts = melds.reduce((s, m) => s + m.pts, 0);
       const need = foldMode === "kat" ? reqPts : 102;
       if (gameKind === "101" && (!melds.length || pts < need)) {
@@ -2449,7 +2530,7 @@
     function openByPairs() {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      const { pairs } = detectAllPairs(p.hand);
+      const pairs = findBestPairsForBot(p.hand);
       const need = foldMode === "kat" ? reqPairs : 6;
       if (gameKind === "101" && pairs.length < need) {
         p.pen += RULE_PENALTY;
@@ -2521,6 +2602,7 @@
       roundOver = true;
       phase = "end";
       stopTurnClock();
+      updateTopTimeBar();
       clearBotTimers();
       const mult = (gameKind === "101" && foldMode === "kat") ? 2 : 1;
       const winTeam = winIdx !== null && players[winIdx] ? players[winIdx].team : null;
@@ -2550,27 +2632,35 @@
       renderAll();
       startTurnClock();
       if (turn !== 0) scheduleBotTurn(turn);
-      else setTicker(`Sıra: ${players[0].name} (${TURN_TIME_LIMIT}s)`);
+      else setTicker(`Sıra: ${players[0].name}`);
     }
 
     function scheduleBotTurn(botIdx) {
       clearBotTimers();
       const b = players[botIdx];
       if (!b?.active) { advanceTurn(); return; }
-      setTicker(`Sıra: ${b.name} (${TURN_TIME_LIMIT}s)`);
-      botTimer = setTimeout(() => completeBotTurn(botIdx), 1100);
+      setTicker(`Sıra: ${b.name}`);
+      botTimer = setTimeout(() => completeBotTurn(botIdx), 950);
     }
 
     function tryBotOpenAndAttach(bot) {
-      if (!bot || !bot.active || gameKind !== "101") return false;
+      if (!bot || !bot.active || gameKind !== "101") return { openedNow: false, attachedCount: 0, pts: 0, pairCount: 0 };
       let openedNow = false;
+      let attachedCount = 0;
+      let openedPts = 0;
+      let openedPairs = 0;
+
       if (!bot.opened && bot.hand.length > 1) {
-        const { melds, pairs } = detectSetsAndPairs(bot.hand);
+        const melds = findBestMeldsForBot(bot.hand);
         const pts = melds.reduce((s, m) => s + m.pts, 0);
+        const meldTileCount = melds.reduce((s, m) => s + m.tiles.length, 0);
         const needPts = foldMode === "kat" ? reqPts : 102;
+
+        const pairs = findBestPairsForBot(bot.hand);
+        const pairTileCount = pairs.reduce((s, pr) => s + pr.tiles.length, 0);
         const needPairs = foldMode === "kat" ? reqPairs : 6;
 
-        if (melds.length > 0 && pts >= needPts && melds.reduce((s, m) => s + m.tiles.length, 0) < bot.hand.length) {
+        if (melds.length > 0 && pts >= needPts && meldTileCount < bot.hand.length) {
           if (foldMode === "kat") reqPts = Math.max(reqPts, pts + 1);
           const used = new Set();
           melds.forEach(m => {
@@ -2580,7 +2670,8 @@
           bot.hand = bot.hand.filter(t => !used.has(t.id));
           bot.opened = "pts";
           openedNow = true;
-        } else if (pairs.length >= needPairs && pairs.reduce((s, pr) => s + pr.tiles.length, 0) < bot.hand.length) {
+          openedPts = pts;
+        } else if (pairs.length >= needPairs && pairTileCount < bot.hand.length) {
           if (foldMode === "kat") reqPairs = Math.max(reqPairs, pairs.length + 1);
           const used = new Set();
           pairs.forEach(pr => {
@@ -2590,22 +2681,31 @@
           bot.hand = bot.hand.filter(t => !used.has(t.id));
           bot.opened = "pairs";
           openedNow = true;
+          openedPairs = pairs.length;
         }
       }
 
       if (isTeamOpened(bot.idx) && bot.hand.length > 1) {
-        for (let i = bot.hand.length - 1; i >= 0; i--) {
-          const t = bot.hand[i];
-          const grp = groups.find(g => canAttach(t, g));
-          if (grp) {
-            grp.tiles.push(t);
-            if (grp.kind === "meld") grp.addedCount = (grp.addedCount || 0) + 1;
-            bot.hand.splice(i, 1);
-            openedNow = true;
+        let progressed = true;
+        while (progressed && bot.hand.length > 1) {
+          progressed = false;
+          for (let i = bot.hand.length - 1; i >= 0; i--) {
+            const t = bot.hand[i];
+            if (isOkeyTile(t)) continue;
+            const grp = groups.find(g => canAttach(t, g));
+            if (grp) {
+              grp.tiles.push(t);
+              if (grp.kind === "meld") grp.addedCount = (grp.addedCount || 0) + 1;
+              bot.hand.splice(i, 1);
+              attachedCount++;
+              progressed = true;
+              break;
+            }
           }
         }
       }
-      return openedNow;
+
+      return { openedNow, attachedCount, pts: openedPts, pairCount: openedPairs };
     }
 
     function completeBotTurn(botIdx) {
@@ -2616,26 +2716,50 @@
       if (!b?.active) { advanceTurn(); return; }
 
       if (phase === "draw") {
-        if (!deck.length) { concludeHand(null); return; }
-        addTileToRackAt(b, deck.pop());
+        const leftInfo = getAvailableLeftDiscardTile(botIdx);
+        let tookLeft = false;
+        if (leftInfo && leftInfo.tile && gameKind === "101" && !b.opened) {
+          const testHand = [...b.hand, leftInfo.tile];
+          const testMelds = findBestMeldsForBot(testHand);
+          const testPts = testMelds.reduce((s, m) => s + m.pts, 0);
+          const needPts = foldMode === "kat" ? reqPts : 102;
+          if (testPts >= needPts && testMelds.some(m => m.tiles.some(t => t.id === leftInfo.tile.id))) {
+            seatDiscards[leftInfo.seatIdx].pop();
+            addTileToRackAt(b, leftInfo.tile);
+            tookLeft = true;
+          }
+        }
+        if (!tookLeft) {
+          if (!deck.length) { concludeHand(null); return; }
+          addTileToRackAt(b, deck.pop());
+        }
         phase = "act";
       }
 
-      const didOpenOrAttach = tryBotOpenAndAttach(b);
-      if (didOpenOrAttach) {
-        appendChat(b.name, b.opened ? "El açtım!" : "Per işledim!");
+      const res = tryBotOpenAndAttach(b);
+      if (res.openedNow) {
+        const msg = b.opened === "pairs"
+          ? `${res.pairCount} çift ile el açtım!`
+          : `${res.pts} puan ile el açtım!`;
+        appendChat(b.name, msg);
+        setTicker(`${b.name}: ${msg}`);
+      } else if (res.attachedCount > 0) {
+        appendChat(b.name, `Masaya ${res.attachedCount} taş işledim.`);
+        setTicker(`${b.name} masaya ${res.attachedCount} taş işledi.`);
       }
 
       if (b.hand.length <= 1) {
         const last = removeTileById(b, b.hand[0]?.id);
         if (last) pushTileToSeatDiscard(botIdx, last);
         b.hand = [];
+        setTicker(`${b.name} eli bitirdi!`, true);
         concludeHand(botIdx);
         return;
       }
 
       const nonUsefulIdx = b.hand.findIndex(t => !isOkeyTile(t) && !t.fake && !groups.some(g => canAttach(t, g)));
-      const dropIdx = nonUsefulIdx !== -1 ? nonUsefulIdx : b.hand.length - 1;
+      const nonOkeyIdx = b.hand.findIndex(t => !isOkeyTile(t) && !t.fake);
+      const dropIdx = nonUsefulIdx !== -1 ? nonUsefulIdx : (nonOkeyIdx !== -1 ? nonOkeyIdx : b.hand.length - 1);
       const drop = removeTileById(b, b.hand[dropIdx].id);
       if (drop) pushTileToSeatDiscard(botIdx, drop);
       advanceTurn();
@@ -2644,7 +2768,7 @@
     function updateRackRulePill() {
       const pill = document.getElementById("rackRulePill");
       if (!pill || !players[0]) return;
-      const { melds } = detectSetsAndPairs(players[0].hand);
+      const melds = findBestMeldsForBot(players[0].hand);
       const pts = melds.reduce((s, m) => s + m.pts, 0);
       const need = foldMode === "kat" ? reqPts : 102;
       pill.classList.toggle("ready", gameKind === "101" ? pts >= need : melds.length > 0);
@@ -2658,7 +2782,7 @@
       document.getElementById("rackTurnBeacon")?.classList.toggle("my-turn", isMyTurn);
       document.getElementById("rackTurnLamp")?.classList.toggle("active", isMyTurn);
       const lbl = document.getElementById("rackTurnLabel");
-      if (lbl) lbl.textContent = roundOver ? "EL BİTTİ" : (isMyTurn ? `SIRA SENDE (${players[0].name})` : `SIRA: ${players[turn]?.name} (${remainingSec}s)`);
+      if (lbl) lbl.textContent = roundOver ? "EL BİTTİ" : (isMyTurn ? `SIRA SENDE (${players[0].name})` : `SIRA: ${players[turn]?.name}`);
       [
         { idx: 0, card: "southCard", lamp: "southLamp" },
         { idx: 1, card: "northCard", lamp: "northLamp" },
@@ -2770,6 +2894,7 @@
 
     function renderAll() {
       syncWalletHud();
+      updateTopTimeBar();
       renderBoardAndSeats();
       renderRack();
       renderButtons();
