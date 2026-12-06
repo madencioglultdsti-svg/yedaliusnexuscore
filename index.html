@@ -1,25 +1,26 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Yedalius NexusCore — 20 ücretsiz tarayıcı oyunu: Ludo, Carrom, Okey & 101, Tavla, Satranç, 2048, 3D oyunlar ve daha fazlası." />
-  <title>Yedalius NexusCore — 20 Oyunluk Küresel Oyun Dünyası</title>
+  <meta name="description" content="Yedalius NexusCore — Global 20-Game HTML5 Portal in 12 Languages. Play Okey & 101, Chess, Backgammon, Ludo, Carrom, 2048, 3D Arcade & more." />
+  <title>Yedalius NexusCore — Global 20-Game Portal</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --card: #131d33;
-      --border: #243354;
+      --bg: #050811;
+      --surface: #0d1425;
+      --card: #121c33;
+      --border: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent2: #22c55e;
       --gold: #f59e0b;
+      --green: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #172544, var(--bg) 68%);
+      background: radial-gradient(circle at 50% 0%, #16294a, var(--bg) 70%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -28,59 +29,71 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(7, 11, 20, 0.92);
-      backdrop-filter: blur(10px);
+      z-index: 30;
+      background: rgba(5, 8, 17, 0.9);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 18px;
     }
     .nav-wrap {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .logo {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       text-decoration: none;
       color: var(--text);
     }
     .logo span { color: var(--accent); }
-    .search-box {
-      flex: 1;
-      max-width: 360px;
-      min-width: 210px;
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .search-box input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
+    .pill {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill b { color: var(--gold); }
+    select.lang-sel {
       background: var(--surface);
       color: var(--text);
-      font-size: 0.92rem;
-      outline: none;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
-    .search-box input:focus { border-color: var(--accent); }
     .container {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 18px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
     .ad-slot {
       width: 100%;
-      min-height: 84px;
-      background: rgba(15, 23, 42, 0.75);
+      min-height: 86px;
+      background: rgba(13, 20, 37, 0.78);
       border: 1px dashed #334155;
       border-radius: 14px;
       display: flex;
@@ -91,51 +104,65 @@
       padding: 10px;
       text-align: center;
     }
-    .hero {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(34, 197, 94, 0.08));
+    .engagement-bar {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(245, 158, 11, 0.12));
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px;
+      padding: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .hero h1 { font-size: 1.55rem; font-weight: 800; }
-    .hero p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; max-width: 640px; line-height: 1.5; }
-    .hero-badge {
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-    .cats {
+    .eng-actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
+    .action-btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .action-btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #050811; border: none; }
+    .action-btn.blue { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; }
     .cat-btn {
       padding: 8px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      font-weight: 700;
-      font-size: 0.85rem;
+      font-weight: 800;
+      font-size: 0.84rem;
       cursor: pointer;
     }
-    .cat-btn.active {
-      background: var(--accent);
-      color: #06101d;
-      border-color: var(--accent);
+    .cat-btn.active { background: var(--accent); color: #050811; border-color: var(--accent); }
+    .search-input {
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-width: 240px;
+      outline: none;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
       gap: 16px;
     }
     .card {
@@ -147,20 +174,24 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .tag {
+    .badge {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       padding: 4px 9px;
       border-radius: 999px;
-      background: #1e293b;
-      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
     }
-    .dim { font-size: 0.72rem; font-weight: 800; color: var(--gold); }
-    .card h2 { font-size: 1.05rem; font-weight: 800; }
+    .best-tag { font-size: 0.75rem; font-weight: 800; color: var(--gold); }
+    .card h2 { font-size: 1.06rem; font-weight: 900; }
     .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
     .play-btn {
       display: block;
@@ -168,19 +199,18 @@
       text-decoration: none;
       padding: 10px 12px;
       border-radius: 10px;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 0.88rem;
       background: linear-gradient(135deg, #38bdf8, #2563eb);
       color: #ffffff;
     }
-    .play-btn:hover { opacity: 0.94; }
     footer {
       border-top: 1px solid var(--border);
-      padding: 18px 20px;
+      padding: 18px;
       text-align: center;
       color: var(--muted);
       font-size: 0.82rem;
-      background: rgba(7, 11, 20, 0.8);
+      background: rgba(5, 8, 17, 0.85);
     }
   </style>
 </head>
@@ -188,70 +218,120 @@
   <header>
     <div class="nav-wrap">
       <a class="logo" href="index.html">YEDALIUS<span>NEXUSCORE</span></a>
-      <div class="search-box">
-        <input id="searchInput" type="text" placeholder="20 oyun içinde ara (Ludo, Okey, 2048, 3D...)" oninput="renderGames()" />
+      <div class="hud-bar">
+        <div class="pill"><span id="lblCoins">Coins</span>: <b id="valCoins">250</b></div>
+        <div class="pill"><span id="lblLevel">Level</span>: <b id="valLevel">1</b></div>
+        <select id="langSelect" class="lang-sel" aria-label="Language"></select>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- ADSTERRA ÜST BANNER ALANI -->
+    <!-- ADSTERRA TOP BANNER -->
     <div id="ad-top" class="ad-slot">
-      Reklam Alanı (Üst Banner) — Adsterra / AdSense kodu bağlandığında burada görünür
+      Adsterra Top Banner Slot (728x90 / Responsive)
     </div>
 
-    <section class="hero">
+    <section class="engagement-bar">
       <div>
-        <h1>20 Oyunluk Küresel Oyun Dünyası</h1>
-        <p>İndirme gerektirmeden tarayıcıda anında oynanan masa oyunları, bulmacalar, refleks oyunları ve 3D deneyimler.</p>
+        <h1 style="font-size:1.38rem;font-weight:900;">Yedalius NexusCore — Global Arena</h1>
+        <p id="toastMsg" style="color:var(--muted);font-size:0.88rem;margin-top:4px;">ID: <b id="playerIdTag" style="color:var(--accent);">YN-00000</b></p>
       </div>
-      <div class="hero-badge">20 / 20 Oyun Hazır</div>
+      <div class="eng-actions">
+        <button id="dailyBtn" class="action-btn gold" onclick="handleDaily()">Claim +100</button>
+        <button id="adRewardBtn" class="action-btn blue" onclick="handleWatchAd()">Watch Ad (+150)</button>
+        <button id="inviteBtn" class="action-btn" onclick="handleInvite()">Invite Friend</button>
+      </div>
     </section>
 
-    <div class="cats" id="catBar">
-      <button class="cat-btn active" data-cat="all" onclick="setCat('all', this)">Tümü (20)</button>
-      <button class="cat-btn" data-cat="masa" onclick="setCat('masa', this)">Masa &amp; Klasik</button>
-      <button class="cat-btn" data-cat="bulmaca" onclick="setCat('bulmaca', this)">Zekâ &amp; Bulmaca</button>
-      <button class="cat-btn" data-cat="aksiyon" onclick="setCat('aksiyon', this)">Aksiyon &amp; 3D</button>
+    <div class="toolbar">
+      <div class="cats" id="catBar">
+        <button class="cat-btn active" data-cat="all" onclick="setCat('all', this)">All</button>
+        <button class="cat-btn" data-cat="board" onclick="setCat('board', this)">Board &amp; Classic</button>
+        <button class="cat-btn" data-cat="puzzle" onclick="setCat('puzzle', this)">Brain &amp; Puzzle</button>
+        <button class="cat-btn" data-cat="action" onclick="setCat('action', this)">Action &amp; 3D</button>
+      </div>
+      <input id="searchInput" class="search-input" type="text" placeholder="Search 20 games..." oninput="renderGames()" />
     </div>
 
     <section class="grid" id="gameGrid"></section>
 
-    <!-- ADSTERRA ALT BANNER ALANI -->
+    <!-- ADSTERRA BOTTOM BANNER -->
     <div id="ad-bottom" class="ad-slot">
-      Reklam Alanı (Alt Banner) — Adsterra / AdSense kodu bağlandığında burada görünür
+      Adsterra Bottom Banner Slot (728x90 / Responsive)
     </div>
   </main>
 
   <footer>
-    yedaliusnexuscore.com — Ücretsiz Tarayıcı Oyun Portalı
+    yedaliusnexuscore.com · Universal HTML5 Game Portal
   </footer>
 
   <script>
-    const games = [
-      { title: "Ludo Royale", cat: "masa", dim: "2D", file: "ludo-royale.html", desc: "Zar at, piyonları ilerlet ve rakibi yakala. Bot veya 2 oyuncu modu." },
-      { title: "Carrom Strike", cat: "masa", dim: "2D", file: "carrom-strike.html", desc: "Forveti geriye çekip beyaz taşları köşe deliklerine sok." },
-      { title: "Türk Okey & 101 Okey", cat: "masa", dim: "2D", file: "turk-okey.html", desc: "Klasik Okey ve 101 Okey modlarıyla per/seri oluştur ve eli bitir." },
-      { title: "Klasik Tavla", cat: "masa", dim: "2D", file: "klasik-tavla.html", desc: "Zar ve hane stratejisiyle taşlarını ilerletip topla." },
-      { title: "Satranç Ustası", cat: "masa", dim: "2D", file: "satranc-ustasi.html", desc: "Bota karşı taktiksel hamlelerle şahı hedefle." },
-      { title: "Domino Arena", cat: "masa", dim: "2D", file: "domino-arena.html", desc: "Açık uçtaki sayılarla eşleşen taşları oynayıp elini bitir." },
-      { title: "2048 Neon", cat: "bulmaca", dim: "2D", file: "2048-neon.html", desc: "Aynı sayıları birleştirerek 2048 ve ötesine ulaş." },
-      { title: "Blok / Tuğla Kırma", cat: "bulmaca", dim: "2D", file: "tugla-kirma.html", desc: "Topu sektir ve tüm blokları kırarak bölümleri geç." },
-      { title: "Sudoku Hızlı", cat: "bulmaca", dim: "2D", file: "sudoku-hizli.html", desc: "Sayı mantığıyla 9x9 tahtayı hatasız tamamla." },
-      { title: "Hafıza Kartları", cat: "bulmaca", dim: "2D", file: "hafiza-kartlari.html", desc: "Kartların yerini hatırla ve 8 çifti en az hamlede bul." },
-      { title: "Renk Eşleştirme", cat: "bulmaca", dim: "2D", file: "renk-eslestirme.html", desc: "30 saniyede yazı rengine odaklanıp en yüksek puanı yap." },
-      { title: "Mayın Tarlası", cat: "bulmaca", dim: "2D", file: "mayin-tarlasi.html", desc: "İpuçlarını okuyarak mayınlara basmadan tüm kareleri aç." },
-      { title: "3D Tünel Koşusu", cat: "aksiyon", dim: "3D", file: "3d-tunel-kosusu.html", desc: "Perspektif tünelde yaklaşan engellerden kaçarak ilerle." },
-      { title: "3D Şerit Yarışı", cat: "aksiyon", dim: "3D", file: "3d-serit-yarisi.html", desc: "Üç şeritli yolda trafik arasında şerit değiştirerek puan topla." },
-      { title: "3D Kule Atlama", cat: "aksiyon", dim: "3D", file: "3d-kule-atlama.html", desc: "Dönen kuledeki boşluklardan in, kırmızı dilimlere dikkat et." },
-      { title: "3D Uzay Nişancısı", cat: "aksiyon", dim: "3D", file: "3d-uzay-nisancisi.html", desc: "Derinlikten yaklaşan hedefleri nişan alıp vur." },
-      { title: "Yılan Evolüsyon", cat: "aksiyon", dim: "2D", file: "yilan-evolusyon.html", desc: "Yemleri topla, büyüyüp hızlanan yılanla rekor kır." },
-      { title: "Gökyüzü Kanatları", cat: "aksiyon", dim: "2D", file: "gokyuzu-kanatlari.html", desc: "Tek dokunuş veya Space ile sütunların arasından süzül." },
-      { title: "Uzay Savunması", cat: "aksiyon", dim: "2D", file: "uzay-savunmasi.html", desc: "Geminle savunma hattını koru ve inen meteorları vur." },
-      { title: "Refleks Hız Testi", cat: "aksiyon", dim: "2D", file: "refleks-testi.html", desc: "Yeşil ışığı gördüğün an tepki ver ve milisaniye rekorunu ölç." }
+    const GAMES = [
+      { id: "turk-okey", title: "Okey & 101 Rummy", cat: "board", dim: "PRO", file: "turk-okey.html", desc: "4-player table, rack sorting, indicator & joker tiles, Classic & 101 modes." },
+      { id: "satranc-ustasi", title: "Grandmaster Chess", cat: "board", dim: "AI", file: "satranc-ustasi.html", desc: "Tactical chess engine with castling, promotion, move history & smart AI." },
+      { id: "klasik-tavla", title: "Royal Backgammon", cat: "board", dim: "24-PT", file: "klasik-tavla.html", desc: "Full 24-point board, double dice, hitting blots & bearing off." },
+      { id: "ludo-royale", title: "Ludo Royale", cat: "board", dim: "2D", file: "ludo-royale.html", desc: "Roll dice, capture rivals & race all 4 tokens home." },
+      { id: "carrom-strike", title: "Carrom Strike", cat: "board", dim: "PHYSICS", file: "carrom-strike.html", desc: "Precision striker physics, red queen bonus & combo pockets." },
+      { id: "domino-arena", title: "Domino Arena", cat: "board", dim: "2D", file: "domino-arena.html", desc: "Match open chain ends & outsmart the bot." },
+      { id: "2048-neon", title: "2048 Neon", cat: "puzzle", dim: "UNDO", file: "2048-neon.html", desc: "Merge glowing tiles to 2048+ with Undo & synth audio." },
+      { id: "tugla-kirma", title: "Brick Breaker", cat: "puzzle", dim: "2D", file: "tugla-kirma.html", desc: "Smash neon brick walls with multi-stage levels." },
+      { id: "sudoku-hizli", title: "Speed Sudoku", cat: "puzzle", dim: "9x9", file: "sudoku-hizli.html", desc: "Logic-driven 9x9 number puzzle with instant validation." },
+      { id: "hafiza-kartlari", title: "Memory Match", cat: "puzzle", dim: "2D", file: "hafiza-kartlari.html", desc: "Flip cards, chain combos & beat your best move count." },
+      { id: "renk-eslestirme", title: "Color Reflex", cat: "puzzle", dim: "STROOP", file: "renk-eslestirme.html", desc: "30-second Stroop focus test with streak multipliers." },
+      { id: "mayin-tarlasi", title: "Minesweeper Pro", cat: "puzzle", dim: "2D", file: "mayin-tarlasi.html", desc: "Flag mines & clear the grid with logical deduction." },
+      { id: "3d-tunel-kosusu", title: "3D Tunnel Runner", cat: "action", dim: "3D", file: "3d-tunel-kosusu.html", desc: "High-speed perspective tunnel dodging with escalating velocity." },
+      { id: "3d-serit-yarisi", title: "3D Lane Racer", cat: "action", dim: "3D", file: "3d-serit-yarisi.html", desc: "Weave through 3-lane oncoming traffic at top speed." },
+      { id: "3d-kule-atlama", title: "3D Helix Tower", cat: "action", dim: "3D", file: "3d-kule-atlama.html", desc: "Rotate the 3D tower, drop through gaps & avoid hazard zones." },
+      { id: "3d-uzay-nisancisi", title: "3D Star Shooter", cat: "action", dim: "3D", file: "3d-uzay-nisancisi.html", desc: "Lock onto incoming deep-space targets before breach." },
+      { id: "yilan-evolusyon", title: "Snake Evolution", cat: "action", dim: "POWERUPS", file: "yilan-evolusyon.html", desc: "Shield & Magnet power-ups, 5x eat combos & particle bursts." },
+      { id: "gokyuzu-kanatlari", title: "Sky Wings", cat: "action", dim: "2D", file: "gokyuzu-kanatlari.html", desc: "One-tap aerial precision flight through narrow pillars." },
+      { id: "uzay-savunmasi", title: "Space Defense", cat: "action", dim: "2D", file: "uzay-savunmasi.html", desc: "Defend the orbital line against incoming meteor waves." },
+      { id: "refleks-testi", title: "Reaction Speed", cat: "action", dim: "MS", file: "refleks-testi.html", desc: "Measure your millisecond neural response time." }
     ];
 
     let activeCat = "all";
+
+    function syncUI() {
+      const p = NexusCore.getProfile();
+      document.getElementById("lblCoins").textContent = NexusCore.t("coins");
+      document.getElementById("lblLevel").textContent = NexusCore.t("level");
+      document.getElementById("valCoins").textContent = p.coins;
+      document.getElementById("valLevel").textContent = NexusCore.getLevel();
+      document.getElementById("playerIdTag").textContent = p.playerId;
+
+      const dBtn = document.getElementById("dailyBtn");
+      dBtn.textContent = NexusCore.canClaimDaily() ? NexusCore.t("claim") : NexusCore.t("claimed");
+      dBtn.disabled = !NexusCore.canClaimDaily();
+      dBtn.style.opacity = NexusCore.canClaimDaily() ? "1" : "0.6";
+
+      document.getElementById("adRewardBtn").textContent = NexusCore.t("watchAd");
+      document.getElementById("inviteBtn").textContent = NexusCore.t("invite");
+      document.getElementById("searchInput").placeholder = NexusCore.t("search");
+
+      const catBtns = document.querySelectorAll(".cat-btn");
+      catBtns[0].textContent = `${NexusCore.t("all")} (20)`;
+      catBtns[1].textContent = NexusCore.t("board");
+      catBtns[2].textContent = NexusCore.t("puzzle");
+      catBtns[3].textContent = NexusCore.t("action");
+
+      renderGames();
+    }
+
+    function handleDaily() {
+      if (NexusCore.claimDaily()) syncUI();
+    }
+
+    function handleWatchAd() {
+      NexusCore.triggerRewardedAd(() => syncUI());
+    }
+
+    function handleInvite() {
+      const url = NexusCore.getInviteUrl();
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      document.getElementById("toastMsg").innerHTML = `<b style="color:#22c55e;">${NexusCore.t("copied")}</b> (${url})`;
+      NexusCore.beep(660, 0.1, "sine", 0.08);
+    }
 
     function setCat(cat, btn) {
       activeCat = cat;
@@ -262,30 +342,39 @@
 
     function renderGames() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const grid = document.getElementById("gameGrid");
+      const bestMap = NexusCore.getProfile().bestScores || {};
+      const playLabel = NexusCore.t("play");
+      const bestLabel = NexusCore.t("best");
 
-      const filtered = games.filter(g => {
+      const filtered = GAMES.filter(g => {
         const matchCat = activeCat === "all" || g.cat === activeCat;
         const matchQ = !q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.dim.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
 
-      grid.innerHTML = filtered.map(g => `
-        <article class="card">
-          <div>
-            <div class="card-top">
-              <span class="tag">${g.cat.toUpperCase()}</span>
-              <span class="dim">${g.dim}</span>
+      document.getElementById("gameGrid").innerHTML = filtered.map(g => {
+        const bestVal = bestMap[g.id] || 0;
+        return `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="badge">${g.dim}</span>
+                <span class="best-tag">${bestLabel}: ${bestVal}</span>
+              </div>
+              <h2 style="margin-top:10px;">${g.title}</h2>
+              <p style="margin-top:6px;">${g.desc}</p>
             </div>
-            <h2 style="margin-top:10px;">${g.title}</h2>
-            <p style="margin-top:6px;">${g.desc}</p>
-          </div>
-          <a class="play-btn" href="${g.file}">Hemen Oyna</a>
-        </article>
-      `).join("");
+            <a class="play-btn" href="${g.file}">${playLabel}</a>
+          </article>
+        `;
+      }).join("");
     }
 
-    renderGames();
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", syncUI);
+    window.addEventListener("ync:profilechange", syncUI);
+    syncUI();
   </script>
 </body>
 </html>
+
