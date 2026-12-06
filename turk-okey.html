@@ -454,8 +454,8 @@
 
     .wing-tile-box.draw-ready {
       border-color: #4ade80;
-      background: rgba(34, 197, 94, 0.18);
-      box-shadow: 0 0 11px rgba(74, 222, 128, 0.75);
+      background: rgba(34, 197, 94, 0.22);
+      box-shadow: 0 0 13px rgba(74, 222, 128, 0.85);
     }
 
     .wing-tile-box.drop-zone-ready {
@@ -1328,7 +1328,7 @@
         </svg>
         <div>
           <div class="lobby-brand">YDA101OKEY</div>
-          <div style="font-size:0.74rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · ↺ Saat Yönünün Tersi Akış, 30s Tur & Renk Körü Desteği</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · ↺ Saat Yönünün Tersi Akış, Koltuk Bazlı Atık & 30s Tur</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
@@ -1459,8 +1459,8 @@
         <div
           id="wingTopLeft"
           class="wing-tile-box"
-          title="Biter taşını yan oyuncuya atarak bitir"
-          onclick="onSideTargetClick(2)"
+          title="N9B2V6 (Batı) Atık Taşı"
+          onclick="onLeftWingClick()"
           ondragover="onSideTargetDragOver(event, 'wingTopLeft')"
           ondragleave="onSideTargetDragLeave('wingTopLeft')"
           ondrop="onSideTargetDrop(event, 2, 'wingTopLeft')"
@@ -1488,8 +1488,8 @@
         <div
           id="wingBotLeft"
           class="wing-tile-box"
-          title="Biter taşını yan oyuncuya atarak bitir"
-          onclick="onSideTargetClick(2)"
+          title="Solundaki Oyuncunun (N9B2V6) Attığı Taş · Tıklayarak Al"
+          onclick="onLeftWingClick()"
           ondragover="onSideTargetDragOver(event, 'wingBotLeft')"
           ondragleave="onSideTargetDragLeave('wingBotLeft')"
           ondrop="onSideTargetDrop(event, 2, 'wingBotLeft')"
@@ -1572,7 +1572,7 @@
               id="discBox"
               class="wing-tile-box"
               style="width:32px;height:42px;"
-              title="Sıra çekmedeyse yerden taş al · Sıra atmadaysa taş bırak/at"
+              title="Kendi Atık Alanın · Sıra atmadaysa seçili taşı buraya bırak/at"
               onclick="onDiscardBoxClick()"
               ondragover="onDiscardDragOver(event)"
               ondragleave="onDiscardDragLeave()"
@@ -1593,7 +1593,7 @@
           </div>
 
           <div class="cmd-strip">
-            <button id="btnTakeDiscard" class="cmd-b b" onclick="takeDiscardTile()">Yerden Al</button>
+            <button id="btnTakeDiscard" class="cmd-b b" onclick="takeDiscardTile()">Solundan Al</button>
             <button id="btnTakeOkey" class="cmd-b p" onclick="takeOkeyFromBoard()">Masadan Okey Al</button>
             <button id="btnOpenPts" class="cmd-b y" onclick="openByPoints()">Seri Aç</button>
             <button id="btnOpenPairs" class="cmd-b y" onclick="openByPairs()">Çift Aç</button>
@@ -1608,7 +1608,7 @@
         <div
           id="wingTopRight"
           class="wing-tile-box"
-          title="Biter taşını yan oyuncuya atarak bitir"
+          title="T5Q8W1 (Doğu) Atık Taşı"
           onclick="onSideTargetClick(3)"
           ondragover="onSideTargetDragOver(event, 'wingTopRight')"
           ondragleave="onSideTargetDragLeave('wingTopRight')"
@@ -1637,7 +1637,7 @@
         <div
           id="wingBotRight"
           class="wing-tile-box"
-          title="Biter taşını yan oyuncuya atarak bitir"
+          title="T5Q8W1 (Doğu) Son Attığı Taş"
           onclick="onSideTargetClick(3)"
           ondragover="onSideTargetDragOver(event, 'wingBotRight')"
           ondragleave="onSideTargetDragLeave('wingBotRight')"
@@ -1792,6 +1792,7 @@
     const PLAYER_CODES = ["K7X4M9", "P3R8L2", "N9B2V6", "T5Q8W1"];
     const TEAM_MAP = { 0: 0, 2: 0, 1: 1, 3: 1 };
     const PARTNER_MAP = { 0: 2, 2: 0, 1: 3, 3: 1 };
+    const CCW_ORDER = [0, 3, 1, 2];
     const RULE_PENALTY = 101;
     const LEFTOVER_OKEY_PENALTY = 101;
     const PARTNER_CLEAR_COST = 50;
@@ -1848,7 +1849,8 @@
 
     let players = [];
     let deck = [];
-    let discards = [];
+    let seatDiscards = { 0: [], 1: [], 2: [], 3: [] };
+    let lastDiscardSeatIdx = null;
     let indicator = null;
     let okeySpec = null;
     let turn = 0;
@@ -1873,6 +1875,7 @@
     let chatLogs = [];
 
     let takenDiscardTileId = null;
+    let takenFromSeatIdx = null;
     let mustUseTakenDiscardToOpen = false;
     let tookFromDiscardThisTurn = false;
 
@@ -1889,6 +1892,25 @@
         return `PLY-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
       }
     })();
+
+    function getLeftPlayerIdx(seatIdx) {
+      const pos = CCW_ORDER.indexOf(seatIdx);
+      return CCW_ORDER[(pos + 1) % 4];
+    }
+
+    function getAvailableLeftDiscardTile(forSeatIdx = 0) {
+      const leftIdx = getLeftPlayerIdx(forSeatIdx);
+      const pile = seatDiscards[leftIdx] || [];
+      if (!pile.length) return null;
+      return { seatIdx: leftIdx, tile: pile[pile.length - 1] };
+    }
+
+    function pushTileToSeatDiscard(seatIdx, tile) {
+      if (!tile) return;
+      if (!seatDiscards[seatIdx]) seatDiscards[seatIdx] = [];
+      seatDiscards[seatIdx].push(tile);
+      lastDiscardSeatIdx = seatIdx;
+    }
 
     function clearBotTimers() {
       if (botTimer) { clearTimeout(botTimer); botTimer = null; }
@@ -2348,7 +2370,7 @@
       renderChatMessages();
       appendChat(
         "Sistem",
-        `YDA101OKEY Masa #${activeTableCode} hazır · ↺ Saat yönünün tersine döner · Tur süresi: ${TURN_TIME_LIMIT}s.`
+        `YDA101OKEY Masa #${activeTableCode} hazır · ↺ Saat yönünün tersine döner · Her oyuncu kendi köşesine atar.`
       );
       setupHand(true);
     }
@@ -2410,6 +2432,7 @@
             addTileToRack(players[0], deck.pop());
           }
           takenDiscardTileId = null;
+          takenFromSeatIdx = null;
           mustUseTakenDiscardToOpen = false;
           tookFromDiscardThisTurn = false;
           phase = "act";
@@ -2605,13 +2628,15 @@
       syncWalletHud();
 
       deck = buildDeck();
-      discards = [];
+      seatDiscards = { 0: [], 1: [], 2: [], 3: [] };
+      lastDiscardSeatIdx = null;
       groups = [];
       selectedId = null;
       draggedTileId = null;
       lastFinishTargetElId = null;
       lastHandSummary = null;
       takenDiscardTileId = null;
+      takenFromSeatIdx = null;
       mustUseTakenDiscardToOpen = false;
       tookFromDiscardThisTurn = false;
       reqPts = 102;
@@ -2794,33 +2819,54 @@
 
     function takeDiscardTile() {
       if (roundOver || turn !== 0 || phase !== "draw") {
-        setTicker("Yerden taş sadece sıra taş çekmedeyken (phase: draw) alınabilir.");
+        setTicker("Solundaki oyuncudan taş sadece sıra taş çekmedeyken (phase: draw) alınabilir.");
         return;
       }
-      if (!discards.length) {
-        setTicker("Yerde alınabilecek taş yok.");
+      const info = getAvailableLeftDiscardTile(0);
+      if (!info || !info.tile) {
+        setTicker("Solundaki oyuncunun (N9B2V6) atık alanında alınabilecek taş yok.");
         return;
       }
 
-      const topTile = discards.pop();
+      const leftPile = seatDiscards[info.seatIdx];
+      const topTile = leftPile.pop();
+      const leftPlayerName = players[info.seatIdx]?.name || "Solundaki Oyuncu";
+
       addTileToRack(players[0], topTile);
       selectedId = topTile.id;
       phase = "act";
       tookFromDiscardThisTurn = true;
+      takenFromSeatIdx = info.seatIdx;
 
+      const cbTag = colorBlindMode ? ` (${COLOR_LABELS[topTile.color] || ""})` : "";
       if (gameKind === "101" && !isTeamOpened(0)) {
         takenDiscardTileId = topTile.id;
         mustUseTakenDiscardToOpen = true;
         const need = foldMode === "kat" ? reqPts : 102;
-        setTicker(`Yerden taş alındı (${topTile.num} ${topTile.color}) · Bu taşla ${need}+ puanı doldurup açmalısın!`);
+        setTicker(`${leftPlayerName} taşından alındı (${topTile.num}${cbTag}) · Bu taşla ${need}+ puanı doldurup açmalısın!`);
       } else {
         takenDiscardTileId = topTile.id;
         mustUseTakenDiscardToOpen = false;
-        setTicker(`Yerden taş alındı (${topTile.num} ${topTile.color}) · Şimdi bir taş at.`);
+        setTicker(`${leftPlayerName} taşından alındı (${topTile.num}${cbTag}) · Şimdi bir taş at.`);
       }
 
       playTone(660, 0.06);
       renderAll();
+    }
+
+    function onLeftWingClick() {
+      if (roundOver || turn !== 0) return;
+      if (phase === "draw") {
+        takeDiscardTile();
+        return;
+      }
+      if (phase === "act" && selectedId) {
+        handleDiscardOrFinishTile(selectedId, {
+          viaOkeyTarget: true,
+          targetLabel: `${players[2]?.name || "Batı"} bölgesine`,
+          targetElId: "wingBotLeft"
+        });
+      }
     }
 
     function penalizeFailedDiscardOpen(reasonMsg) {
@@ -2832,14 +2878,16 @@
         const idx = p.hand.findIndex(t => t.id === takenDiscardTileId);
         if (idx !== -1) {
           const [returned] = p.hand.splice(idx, 1);
-          discards.push(returned);
+          const returnSeat = takenFromSeatIdx !== null ? takenFromSeatIdx : getLeftPlayerIdx(0);
+          pushTileToSeatDiscard(returnSeat, returned);
         }
         takenDiscardTileId = null;
+        takenFromSeatIdx = null;
         mustUseTakenDiscardToOpen = false;
       }
 
       selectedId = null;
-      setTicker(`${reasonMsg} (+${RULE_PENALTY} ceza · yerden alınan taş iade edildi).`);
+      setTicker(`${reasonMsg} (+${RULE_PENALTY} ceza · alınan taş iade edildi).`);
       renderAll();
     }
 
@@ -2871,6 +2919,7 @@
           melds.forEach(m => groups.push({ kind: "meld", tiles: m.tiles, addedCount: 0, ownerIdx: player.idx }));
           player.opened = "pts";
           takenDiscardTileId = null;
+          takenFromSeatIdx = null;
           mustUseTakenDiscardToOpen = false;
           return true;
         }
@@ -2889,28 +2938,29 @@
 
       if (!opts.fromTimeout && gameKind === "101" && !p.opened && mustUseTakenDiscardToOpen && takenDiscardTileId !== null) {
         if (targetTile.id === takenDiscardTileId) {
-          penalizeFailedDiscardOpen("Yerden aldığın taşla puan doldurup açmadan taşı geri attın");
+          penalizeFailedDiscardOpen("Solundan aldığın taşla puan doldurup açmadan taşı geri attın");
           return;
         }
       }
 
       if (!opts.fromTimeout && gameKind === "101" && isTeamOpenedByPairs(0) && tookFromDiscardThisTurn && takenDiscardTileId !== null) {
         if (targetTile.id === takenDiscardTileId) {
-          penalizeFailedDiscardOpen("Çift açan takımda yerden aldığın taşı geri attın");
+          penalizeFailedDiscardOpen("Çift açan takımda aldığın taşı geri attın");
           return;
         }
       }
 
       const isOkey = isOkeyTile(targetTile);
       const canFinishNow = canPlayerFinishWithTile(p, targetTile);
-      const targetDesc = opts.targetLabel || "yan oyuncuya";
+      const targetDesc = opts.targetLabel || "kendi atık köşene";
 
       if (canFinishNow) {
         removeTileById(p, targetTile.id);
-        discards.push(targetTile);
+        pushTileToSeatDiscard(0, targetTile);
         p.hand = [];
         selectedId = null;
         takenDiscardTileId = null;
+        takenFromSeatIdx = null;
         mustUseTakenDiscardToOpen = false;
         tookFromDiscardThisTurn = false;
         if (opts.targetElId) lastFinishTargetElId = opts.targetElId;
@@ -2936,9 +2986,10 @@
       }
 
       removeTileById(p, targetTile.id);
-      discards.push(targetTile);
+      pushTileToSeatDiscard(0, targetTile);
       selectedId = null;
       takenDiscardTileId = null;
+      takenFromSeatIdx = null;
       mustUseTakenDiscardToOpen = false;
       tookFromDiscardThisTurn = false;
       advanceTurn();
@@ -3098,18 +3149,14 @@
       clearAllDropHighlights();
       draggedTileId = null;
       if (turn === 0 && phase === "act" && sourceId) {
-        handleDiscardOrFinishTile(sourceId, { viaOkeyTarget: false, targetLabel: "atma alanına", targetElId: "discBox" });
+        handleDiscardOrFinishTile(sourceId, { viaOkeyTarget: false, targetLabel: "kendi atık köşene", targetElId: "discBox" });
       }
     }
 
     function onDiscardBoxClick() {
       if (roundOver || turn !== 0) return;
-      if (phase === "draw") {
-        takeDiscardTile();
-        return;
-      }
       if (phase === "act" && selectedId) {
-        handleDiscardOrFinishTile(selectedId, { viaOkeyTarget: false, targetLabel: "atma alanına", targetElId: "discBox" });
+        handleDiscardOrFinishTile(selectedId, { viaOkeyTarget: false, targetLabel: "kendi atık köşene", targetElId: "discBox" });
       }
     }
 
@@ -3347,6 +3394,7 @@
       }
       addTileToRack(players[0], deck.pop());
       takenDiscardTileId = null;
+      takenFromSeatIdx = null;
       mustUseTakenDiscardToOpen = false;
       tookFromDiscardThisTurn = false;
       phase = "act";
@@ -3456,7 +3504,7 @@
 
         if (!melds.length || pts < need) {
           if (mustUseTakenDiscardToOpen && takenDiscardTileId !== null) {
-            penalizeFailedDiscardOpen(`Yerden taş aldın ama puan eksik (${pts}/${need})`);
+            penalizeFailedDiscardOpen(`Solundan taş aldın ama puan eksik (${pts}/${need})`);
             return;
           }
           p.pen += RULE_PENALTY;
@@ -3469,7 +3517,7 @@
         if (mustUseTakenDiscardToOpen && takenDiscardTileId !== null) {
           const usedDiscardInMeld = melds.some(m => m.tiles.some(t => t.id === takenDiscardTileId));
           if (!usedDiscardInMeld) {
-            penalizeFailedDiscardOpen("Yerden aldığın taşı açılış perinde kullanmadın");
+            penalizeFailedDiscardOpen("Solundan aldığın taşı açılış perinde kullanmadın");
             return;
           }
         }
@@ -3480,6 +3528,7 @@
           partner.opened = "partner-pts";
         }
         takenDiscardTileId = null;
+        takenFromSeatIdx = null;
         mustUseTakenDiscardToOpen = false;
       } else if (!melds.length) {
         p.pen += RULE_PENALTY;
@@ -3518,7 +3567,7 @@
         const need = foldMode === "kat" ? reqPairs : 6;
         if (pairs.length < need) {
           if (mustUseTakenDiscardToOpen && takenDiscardTileId !== null) {
-            penalizeFailedDiscardOpen(`Yerden taş aldın ama çift sayısı eksik (${pairs.length}/${need})`);
+            penalizeFailedDiscardOpen(`Solundan taş aldın ama çift sayısı eksik (${pairs.length}/${need})`);
             return;
           }
           p.pen += RULE_PENALTY;
@@ -3533,6 +3582,7 @@
           partner.opened = "partner-pairs";
         }
         takenDiscardTileId = null;
+        takenFromSeatIdx = null;
         mustUseTakenDiscardToOpen = false;
       } else if (!pairs.length) {
         p.pen += RULE_PENALTY;
@@ -3670,13 +3720,13 @@
       clearBotTimers();
       groups.forEach(g => { g.addedCount = 0; });
       takenDiscardTileId = null;
+      takenFromSeatIdx = null;
       mustUseTakenDiscardToOpen = false;
       tookFromDiscardThisTurn = false;
 
-      const ccwOrder = [0, 3, 1, 2];
-      const curPos = ccwOrder.indexOf(turn);
+      const curPos = CCW_ORDER.indexOf(turn);
       for (let step = 1; step <= 4; step++) {
-        const cand = ccwOrder[(curPos + step) % 4];
+        const cand = CCW_ORDER[(curPos + step) % 4];
         if (players[cand] && players[cand].active) {
           turn = cand;
           break;
@@ -3689,7 +3739,9 @@
       if (turn !== 0) {
         scheduleBotTurn(turn);
       } else {
-        setTicker(`↺ Sıra sende (${players[0].name}) · Desteden taş çek veya yerden taşı al (${TURN_TIME_LIMIT}s).`);
+        const leftInfo = getAvailableLeftDiscardTile(0);
+        const leftName = players[leftInfo?.seatIdx ?? 2]?.name || "Batı";
+        setTicker(`↺ Sıra sende (${players[0].name}) · Desteden çek veya solundaki ${leftName} taşını al (${TURN_TIME_LIMIT}s).`);
       }
     }
 
@@ -3835,7 +3887,7 @@
         const lastTile = rem[0];
         const isOk = isOkeyTile(lastTile);
         const dropped = removeTileById(b, lastTile.id);
-        if (dropped) discards.push(dropped);
+        if (dropped) pushTileToSeatDiscard(botIdx, dropped);
         concludeHand(botIdx, { elden: false, okeyFinish: isOk });
         return;
       }
@@ -3847,7 +3899,7 @@
         || rem[0];
 
       const dropped = removeTileById(b, pick.id);
-      if (dropped) discards.push(dropped);
+      if (dropped) pushTileToSeatDiscard(botIdx, dropped);
       advanceTurn();
     }
 
@@ -3879,7 +3931,7 @@
 
       if (hintEl) {
         if (mustUseTakenDiscardToOpen && takenDiscardTileId !== null) {
-          hintEl.textContent = "· Yerden alınan taşla açılış barajını doldurmalısın!";
+          hintEl.textContent = "· Solundan alınan taşla açılış barajını doldurmalısın!";
         } else {
           hintEl.textContent = "";
         }
@@ -3972,10 +4024,30 @@
 
       document.getElementById("indBox").innerHTML = renderTileHtml(indicator, true);
 
-      const lastDisc = discards[discards.length - 1];
+      const myLastDisc = (seatDiscards[0] || [])[(seatDiscards[0] || []).length - 1] || null;
       const discBox = document.getElementById("discBox");
-      discBox.innerHTML = lastDisc ? renderTileHtml(lastDisc, true) : "";
-      discBox.classList.toggle("draw-ready", !roundOver && turn === 0 && phase === "draw" && Boolean(lastDisc));
+      discBox.innerHTML = myLastDisc ? renderTileHtml(myLastDisc, true) : "";
+      discBox.classList.remove("draw-ready");
+
+      const leftInfo = getAvailableLeftDiscardTile(0);
+      const leftLastDisc = leftInfo ? leftInfo.tile : null;
+      const westPrevDisc = (seatDiscards[2] || []).length > 1 ? seatDiscards[2][seatDiscards[2].length - 2] : null;
+      const eastList = seatDiscards[3] || [];
+      const eastLastDisc = eastList[eastList.length - 1] || null;
+      const eastPrevDisc = eastList.length > 1 ? eastList[eastList.length - 2] : null;
+
+      const wingTopLeft = document.getElementById("wingTopLeft");
+      const wingBotLeft = document.getElementById("wingBotLeft");
+      const wingTopRight = document.getElementById("wingTopRight");
+      const wingBotRight = document.getElementById("wingBotRight");
+
+      wingTopLeft.innerHTML = westPrevDisc ? renderTileHtml(westPrevDisc, true) : "";
+      wingBotLeft.innerHTML = leftLastDisc ? renderTileHtml(leftLastDisc, true) : "";
+      wingTopRight.innerHTML = eastPrevDisc ? renderTileHtml(eastPrevDisc, true) : "";
+      wingBotRight.innerHTML = eastLastDisc ? renderTileHtml(eastLastDisc, true) : "";
+
+      const canTakeLeft = !roundOver && turn === 0 && phase === "draw" && Boolean(leftLastDisc);
+      wingBotLeft.classList.toggle("draw-ready", canTakeLeft);
 
       const leftArr = [];
       const rightArr = [];
@@ -4007,11 +4079,6 @@
 
       document.getElementById("eastCard").classList.toggle("reserved-seat", east.reserved);
       document.getElementById("eastCard").classList.toggle("closed-seat", !east.active);
-
-      document.getElementById("wingTopLeft").innerHTML = discards[0] ? renderTileHtml(discards[0], true) : "";
-      document.getElementById("wingBotLeft").innerHTML = discards[1] ? renderTileHtml(discards[1], true) : "";
-      document.getElementById("wingTopRight").innerHTML = discards[2] ? renderTileHtml(discards[2], true) : "";
-      document.getElementById("wingBotRight").innerHTML = lastDisc ? renderTileHtml(lastDisc, true) : "";
 
       ["wingTopLeft", "wingBotLeft", "westCard", "northCard", "indTargetWrap", "wingTopRight", "wingBotRight", "eastCard", "discBox"].forEach(id => {
         const el = document.getElementById(id);
@@ -4049,8 +4116,9 @@
       const is101 = gameKind === "101";
       const partner = players[getPartnerIdx(0)];
       const canSwapOkey = my && phase === "act" && is101 && isTeamOpened(0) && Boolean(findBoardOkeySwapCandidate(players[0].hand));
+      const leftInfo = getAvailableLeftDiscardTile(0);
 
-      document.getElementById("btnTakeDiscard").disabled = !(my && phase === "draw" && discards.length > 0);
+      document.getElementById("btnTakeDiscard").disabled = !(my && phase === "draw" && leftInfo && leftInfo.tile);
       document.getElementById("btnTakeOkey").disabled = !canSwapOkey;
       document.getElementById("btnOpenPts").disabled = !(my && phase === "act");
       document.getElementById("btnOpenPairs").disabled = !(my && phase === "act");
