@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Yedalius NexusCore — Global 20-Game HTML5 Portal in 12 Languages. Play Okey & 101, Chess, Backgammon, Ludo, Carrom, 2048, 3D Arcade & more." />
+  <meta name="description" content="Yedalius NexusCore — Global 20-Game HTML5 Portal in 12 Languages." />
   <title>Yedalius NexusCore — Global 20-Game Portal</title>
   <script src="nexus-core.js"></script>
   <style>
@@ -16,7 +16,6 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --gold: #f59e0b;
-      --green: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -27,190 +26,112 @@
       flex-direction: column;
     }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(5, 8, 17, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(5, 8, 17, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 18px;
     }
     .nav-wrap {
-      max-width: 1220px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      max-width: 1240px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .logo {
-      font-size: 1.18rem;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      text-decoration: none;
-      color: var(--text);
-    }
+    .logo { font-size: 1.16rem; font-weight: 900; text-decoration: none; color: var(--text); }
     .logo span { color: var(--accent); }
-    .hud-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .hud-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 0.82rem; font-weight: 800;
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
     }
     .pill b { color: var(--gold); }
+    .pill-av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
     select.lang-sel {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
+      background: var(--surface); color: var(--text); border: 1px solid var(--accent);
+      border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
     }
     .container {
-      width: 100%;
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 18px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px;
+      flex: 1; display: flex; flex-direction: column; gap: 16px;
     }
+    .profile-box {
+      background: var(--surface); border: 1px solid var(--accent); border-radius: 16px;
+      padding: 14px 16px; display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .profile-box.open { display: flex; }
+    .p-edit-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .p-edit-left img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+    .p-edit-left input[type="text"] {
+      background: #060a14; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 11px; border-radius: 9px; font-weight: 800; font-size: 0.85rem;
+    }
+    .av-choices { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .av-choices img { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .av-choices img:hover { border-color: var(--accent); }
     .ad-slot {
-      width: 100%;
-      min-height: 86px;
-      background: rgba(13, 20, 37, 0.78);
-      border: 1px dashed #334155;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      padding: 10px;
-      text-align: center;
+      width: 100%; min-height: 84px; background: rgba(13, 20, 37, 0.78);
+      border: 1px dashed #334155; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 0.82rem; padding: 10px; text-align: center;
     }
     .engagement-bar {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(245, 158, 11, 0.12));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
     }
-    .eng-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .eng-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .action-btn {
-      padding: 10px 14px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: #1e293b;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
+      padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.84rem; cursor: pointer;
     }
     .action-btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #050811; border: none; }
     .action-btn.blue { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; }
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .cats { display: flex; gap: 8px; flex-wrap: wrap; }
     .cat-btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-weight: 800; font-size: 0.84rem; cursor: pointer;
     }
-    .cat-btn.active { background: var(--accent); color: #050811; border-color: var(--accent); }
+    .cat-btn.active { background: var(--accent); color: #050811; border: none; }
     .search-input {
-      padding: 9px 14px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      min-width: 240px;
-      outline: none;
+      padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); min-width: 240px; outline: none;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 16px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-    }
+    .badge { font-size: 0.72rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: rgba(56, 189, 248, 0.14); color: var(--accent); }
     .best-tag { font-size: 0.75rem; font-weight: 800; color: var(--gold); }
-    .card h2 { font-size: 1.06rem; font-weight: 900; }
-    .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+    .card h2 { font-size: 1.04rem; font-weight: 900; }
+    .card p { font-size: 0.83rem; color: var(--muted); line-height: 1.45; }
+    .card-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .play-btn {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-weight: 900;
-      font-size: 0.88rem;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #ffffff;
+      display: block; text-align: center; text-decoration: none; padding: 10px 12px;
+      border-radius: 10px; font-weight: 900; font-size: 0.88rem;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #ffffff;
     }
+    .rules-btn {
+      padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+    .rules-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(6px);
+      z-index: 999; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      max-width: 480px; width: 100%; background: #0f172a; border: 1.5px solid var(--accent);
+      border-radius: 18px; padding: 20px; color: var(--text); display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-card h3 { font-size: 1.15rem; font-weight: 900; color: var(--gold); }
+    .modal-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; color: #e2e8f0; line-height: 1.45; }
     footer {
-      border-top: 1px solid var(--border);
-      padding: 18px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      background: rgba(5, 8, 17, 0.85);
+      border-top: 1px solid var(--border); padding: 18px; text-align: center;
+      color: var(--muted); font-size: 0.82rem; background: rgba(5, 8, 17, 0.85);
     }
   </style>
 </head>
@@ -219,22 +140,38 @@
     <div class="nav-wrap">
       <a class="logo" href="index.html">YEDALIUS<span>NEXUSCORE</span></a>
       <div class="hud-bar">
-        <div class="pill"><span id="lblCoins">Coins</span>: <b id="valCoins">250</b></div>
+        <div class="pill" onclick="toggleProfileBox()">
+          <img id="hdrAvatar" class="pill-av" src="" alt="Avatar" />
+          <span id="hdrNick">Player</span>
+        </div>
+        <div class="pill"><span id="lblCoins">Coins</span>: <b id="valCoins">300</b></div>
         <div class="pill"><span id="lblLevel">Level</span>: <b id="valLevel">1</b></div>
+        <div class="pill"><span id="lblWinRate">Win Rate</span>: <b id="valWinRate">%0</b></div>
         <select id="langSelect" class="lang-sel" aria-label="Language"></select>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- ADSTERRA TOP BANNER -->
-    <div id="ad-top" class="ad-slot">
-      Adsterra Top Banner Slot (728x90 / Responsive)
-    </div>
+    <section id="profileBox" class="profile-box">
+      <div class="p-edit-left">
+        <img id="editAvatarImg" src="" alt="Profile Photo" />
+        <input id="editNickInput" type="text" maxlength="20" placeholder="Takma Ad / İsim" />
+        <button class="action-btn gold" onclick="saveProfileCard()">Kaydet</button>
+        <label class="action-btn blue" style="cursor:pointer;">
+          📷 <span id="lblUploadPhoto">Fotoğraf Yükle</span>
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadProfilePhoto(event)" />
+        </label>
+        <button class="action-btn" onclick="openMyStatsModal()">📊 İstatistik Kartı</button>
+      </div>
+      <div id="presetAvatars" class="av-choices"></div>
+    </section>
+
+    <div id="ad-top" class="ad-slot">Adsterra Top Banner Slot (728x90 / Responsive)</div>
 
     <section class="engagement-bar">
       <div>
-        <h1 style="font-size:1.38rem;font-weight:900;">Yedalius NexusCore — Global Arena</h1>
+        <h1 style="font-size:1.36rem;font-weight:900;">Yedalius NexusCore — Global 20-Game Salon</h1>
         <p id="toastMsg" style="color:var(--muted);font-size:0.88rem;margin-top:4px;">ID: <b id="playerIdTag" style="color:var(--accent);">YN-00000</b></p>
       </div>
       <div class="eng-actions">
@@ -246,7 +183,7 @@
 
     <div class="toolbar">
       <div class="cats" id="catBar">
-        <button class="cat-btn active" data-cat="all" onclick="setCat('all', this)">All</button>
+        <button class="cat-btn active" data-cat="all" onclick="setCat('all', this)">All (20)</button>
         <button class="cat-btn" data-cat="board" onclick="setCat('board', this)">Board &amp; Classic</button>
         <button class="cat-btn" data-cat="puzzle" onclick="setCat('puzzle', this)">Brain &amp; Puzzle</button>
         <button class="cat-btn" data-cat="action" onclick="setCat('action', this)">Action &amp; 3D</button>
@@ -256,48 +193,192 @@
 
     <section class="grid" id="gameGrid"></section>
 
-    <!-- ADSTERRA BOTTOM BANNER -->
-    <div id="ad-bottom" class="ad-slot">
-      Adsterra Bottom Banner Slot (728x90 / Responsive)
-    </div>
+    <div id="ad-bottom" class="ad-slot">Adsterra Bottom Banner Slot (728x90 / Responsive)</div>
   </main>
 
-  <footer>
-    yedaliusnexuscore.com · Universal HTML5 Game Portal
-  </footer>
+  <div id="rulesModal" class="modal-backdrop" onclick="if(event.target===this)closeRules()">
+    <div class="modal-card">
+      <h3 id="rulesTitle">Oyun Kuralları</h3>
+      <ul id="rulesList"></ul>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button class="rules-btn" onclick="closeRules()">Kapat</button>
+        <a id="rulesPlayLink" class="play-btn" style="padding:10px 16px;" href="#">Oyuna Gir</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>yedaliusnexuscore.com · Universal HTML5 Game Portal</footer>
 
   <script>
     const GAMES = [
-      { id: "turk-okey", title: "Okey & 101 Rummy", cat: "board", dim: "PRO", file: "turk-okey.html", desc: "4-player table, rack sorting, indicator & joker tiles, Classic & 101 modes." },
-      { id: "satranc-ustasi", title: "Grandmaster Chess", cat: "board", dim: "AI", file: "satranc-ustasi.html", desc: "Tactical chess engine with castling, promotion, move history & smart AI." },
-      { id: "klasik-tavla", title: "Royal Backgammon", cat: "board", dim: "24-PT", file: "klasik-tavla.html", desc: "Full 24-point board, double dice, hitting blots & bearing off." },
-      { id: "ludo-royale", title: "Ludo Royale", cat: "board", dim: "2D", file: "ludo-royale.html", desc: "Roll dice, capture rivals & race all 4 tokens home." },
-      { id: "carrom-strike", title: "Carrom Strike", cat: "board", dim: "PHYSICS", file: "carrom-strike.html", desc: "Precision striker physics, red queen bonus & combo pockets." },
-      { id: "domino-arena", title: "Domino Arena", cat: "board", dim: "2D", file: "domino-arena.html", desc: "Match open chain ends & outsmart the bot." },
-      { id: "2048-neon", title: "2048 Neon", cat: "puzzle", dim: "UNDO", file: "2048-neon.html", desc: "Merge glowing tiles to 2048+ with Undo & synth audio." },
-      { id: "tugla-kirma", title: "Brick Breaker", cat: "puzzle", dim: "2D", file: "tugla-kirma.html", desc: "Smash neon brick walls with multi-stage levels." },
-      { id: "sudoku-hizli", title: "Speed Sudoku", cat: "puzzle", dim: "9x9", file: "sudoku-hizli.html", desc: "Logic-driven 9x9 number puzzle with instant validation." },
-      { id: "hafiza-kartlari", title: "Memory Match", cat: "puzzle", dim: "2D", file: "hafiza-kartlari.html", desc: "Flip cards, chain combos & beat your best move count." },
-      { id: "renk-eslestirme", title: "Color Reflex", cat: "puzzle", dim: "STROOP", file: "renk-eslestirme.html", desc: "30-second Stroop focus test with streak multipliers." },
-      { id: "mayin-tarlasi", title: "Minesweeper Pro", cat: "puzzle", dim: "2D", file: "mayin-tarlasi.html", desc: "Flag mines & clear the grid with logical deduction." },
-      { id: "3d-tunel-kosusu", title: "3D Tunnel Runner", cat: "action", dim: "3D", file: "3d-tunel-kosusu.html", desc: "High-speed perspective tunnel dodging with escalating velocity." },
-      { id: "3d-serit-yarisi", title: "3D Lane Racer", cat: "action", dim: "3D", file: "3d-serit-yarisi.html", desc: "Weave through 3-lane oncoming traffic at top speed." },
-      { id: "3d-kule-atlama", title: "3D Helix Tower", cat: "action", dim: "3D", file: "3d-kule-atlama.html", desc: "Rotate the 3D tower, drop through gaps & avoid hazard zones." },
-      { id: "3d-uzay-nisancisi", title: "3D Star Shooter", cat: "action", dim: "3D", file: "3d-uzay-nisancisi.html", desc: "Lock onto incoming deep-space targets before breach." },
-      { id: "yilan-evolusyon", title: "Snake Evolution", cat: "action", dim: "POWERUPS", file: "yilan-evolusyon.html", desc: "Shield & Magnet power-ups, 5x eat combos & particle bursts." },
-      { id: "gokyuzu-kanatlari", title: "Sky Wings", cat: "action", dim: "2D", file: "gokyuzu-kanatlari.html", desc: "One-tap aerial precision flight through narrow pillars." },
-      { id: "uzay-savunmasi", title: "Space Defense", cat: "action", dim: "2D", file: "uzay-savunmasi.html", desc: "Defend the orbital line against incoming meteor waves." },
-      { id: "refleks-testi", title: "Reaction Speed", cat: "action", dim: "MS", file: "refleks-testi.html", desc: "Measure your millisecond neural response time." }
+      {
+        id: "yuzbir-okey", title: "101 Okey Salon", cat: "board", dim: "101 SALON", file: "yuzbir-okey.html",
+        desc: "4-player salon table, player photo cards, 101+ meld opening, lay-off & AI seats.",
+        rules: ["106 taş, gösterge ve okey belirlenir; dağıtan 22, diğerleri 21 taş alır.", "Desteden çek veya yerden al; en az 3 taşlık seri/per ile 101+ puana ulaşınca per aç.", "Açılış yaptıktan sonra açık perlere işlek taş ekleyebilir ve tüm taşları bitirerek eli kazanabilirsin."]
+      },
+      {
+        id: "turk-okey", title: "Türk Okey & 101", cat: "board", dim: "CLASSIC & 101", file: "turk-okey.html",
+        desc: "106 tiles, indicator & joker, top-down 4 seats, rack sorting & AI fill.",
+        rules: ["Klasik Okey ve 101 Okey modları arasında üst panelden geçiş yapabilirsin.", "Taş çekme, atılan taşı alma, taş atma ve renk/sayı sıralama ile ıstakanı yönet.", "4 koltuğun tamamında oyuncu kartları ve başarı istatistikleri görünür."]
+      },
+      {
+        id: "satranc-ustasi", title: "Grandmaster Chess", cat: "board", dim: "AI CHESS", file: "satranc-ustasi.html",
+        desc: "Full rules with castling, en passant, promotion, move log & AI levels.",
+        rules: ["Tüm taşların yasal hareketleri, şah çekme, şah mat ve pat kuralları aktiftir.", "Rok, geçerken alma (en passant) ve piyon terfisi desteklenir.", "Kolay/Orta/Usta AI seviyeleri, hamle geri alma ve hamle geçmişi bulunur."]
+      },
+      {
+        id: "klasik-tavla", title: "Royal Backgammon", cat: "board", dim: "24-PT", file: "klasik-tavla.html",
+        desc: "24 points, double dice, hitting blots, bar entry, bearing off & AI.",
+        rules: ["İki zar at; çift zarda 4 hamle hakkı kazanırsın.", "Tek taşı kırma ve kırık taşı önce oyuna sokma zorunluluğu vardır.", "15 taşı ev alanına toplayıp dışarı çıkaran ilk oyuncu kazanır."]
+      },
+      {
+        id: "ludo-royale", title: "Ludo Royale", cat: "board", dim: "4-SEAT", file: "ludo-royale.html",
+        desc: "Roll 6 to enter, capture rivals, safe zones & AI seat completion.",
+        rules: ["6 atarak taşını piste çıkar; rakiplerin taşını kırıp başlangıca gönder.", "Güvenli karelerde taşlar korunur; boş koltuklar AI rakiplerle tamamlanır.", "4 taşını da bitiş çizgisine ulaştıran ilk oyuncu galip gelir."]
+      },
+      {
+        id: "domino-arena", title: "Domino Arena", cat: "board", dim: "DOMINO", file: "domino-arena.html",
+        desc: "Match open chain ends, draw or pass, win rounds & track stats.",
+        rules: ["Zincirin iki açık ucundaki sayıya uyan taşını yerleştir.", "Uygun taşın yoksa desteden çek veya pas geç.", "Taşlarını ilk bitiren veya kilitlenmede en düşük puana sahip olan kazanır."]
+      },
+      {
+        id: "2048-neon", title: "2048 Neon", cat: "puzzle", dim: "UNDO", file: "2048-neon.html",
+        desc: "Merge glowing tiles to 2048+ with Undo, synth audio & best score.",
+        rules: ["Yön tuşları veya kaydırma ile aynı sayıdaki taşları birleştir.", "2048 taşına ulaştıktan sonra yüksek skor için devam edebilirsin.", "Tek hamle geri alma (Undo) ve rekor kaydı aktiftir."]
+      },
+      {
+        id: "tugla-kirma", title: "Brick Breaker", cat: "puzzle", dim: "LEVELS", file: "tugla-kirma.html",
+        desc: "Smash brick walls with paddle physics, power-ups & stage progression.",
+        rules: ["Palet ile topu sektirerek tüm tuğlaları kır ve bölümleri geç.", "Artan hız ve güçlendirmelerle kombo puanı katla.", "Tüm canlar bitmeden duvarı temizleyip yeni seviyeye ulaş."]
+      },
+      {
+        id: "sudoku-hizli", title: "Speed Sudoku", cat: "puzzle", dim: "9x9", file: "sudoku-hizli.html",
+        desc: "Logic 9x9 number puzzle with difficulty modes, hints & error check.",
+        rules: ["Her satır, sütun ve 3x3 kutuda 1-9 rakamlarını tekrarsız yerleştir.", "Kolay, Orta ve Zor seviyelerde mantık bulmacalarını çöz.", "İpucu ve hata kontrolü ile en kısa sürede tabloyu tamamla."]
+      },
+      {
+        id: "hafiza-kartlari", title: "Memory Match", cat: "puzzle", dim: "COMBO", file: "hafiza-kartlari.html",
+        desc: "Flip cards, chain streaks & beat your best move count.",
+        rules: ["Kapalı kartları açarak aynı sembol çiftlerini eşleştir.", "Ardışık doğru eşleşmelerde kombo bonusu kazan.", "Daha az hamleyle tüm çiftleri bularak rekor kır."]
+      },
+      {
+        id: "renk-eslestirme", title: "Color Reflex", cat: "puzzle", dim: "STROOP", file: "renk-eslestirme.html",
+        desc: "Fast Stroop color-word decision test with streak multipliers.",
+        rules: ["Yazının anlamı yerine mürekkep/hedef rengine göre hızlı karar ver.", "Süre dolmadan doğru seçimler yaparak seri çarpanını artır.", "Hatalı seçim seriyi sıfırlar; rekor puanı hedefle."]
+      },
+      {
+        id: "mayin-tarlasi", title: "Minesweeper Pro", cat: "puzzle", dim: "PRO", file: "mayin-tarlasi.html",
+        desc: "Safe first click, flag mode, difficulty tiers & clear record.",
+        rules: ["İlk tıklama her zaman güvenlidir ve çevresindeki sayılar komşu mayınları gösterir.", "Şüpheli karelere bayrak koyarak mayınları işaretle.", "Mayınlara basmadan tüm güvenli kareleri açarak turu kazan."]
+      },
+      {
+        id: "3d-tunel-kosusu", title: "3D Tunnel Runner", cat: "action", dim: "3D", file: "3d-tunel-kosusu.html",
+        desc: "Perspective tunnel dodging with escalating speed & distance record.",
+        rules: ["Tünel içinde ilerlerken engellerden sağa/sola manevra yaparak kaç.", "Zamanla artan hıza uyum sağla ve mesafe/skor çarpanını yükselt.", "En uzun mesafeye ulaşarak rekorunu güncelle."]
+      },
+      {
+        id: "3d-serit-yarisi", title: "3D Lane Racer", cat: "action", dim: "3D", file: "3d-serit-yarisi.html",
+        desc: "Weave through multi-lane oncoming traffic at top speed.",
+        rules: ["Şeritler arasında hızlı geçiş yaparak trafik araçlarını solla.", "Hız arttıkça kazandığın puan katlanır.", "Çarpmadan en yüksek skora ulaşmaya çalış."]
+      },
+      {
+        id: "3d-kule-atlama", title: "3D Helix Tower", cat: "action", dim: "3D", file: "3d-kule-atlama.html",
+        desc: "Rotate the 3D tower, drop through gaps & avoid hazard segments.",
+        rules: ["Kule platformlarını çevirerek topu boşluklardan alt katlara indir.", "Tehlikeli kırmızı/yasaklı dilimlere temas etmekten kaçın.", "Tek düşüşte birden fazla kat geçerek kombo puan kazan."]
+      },
+      {
+        id: "3d-uzay-nisancisi", title: "3D Star Shooter", cat: "action", dim: "3D", file: "3d-uzay-nisancisi.html",
+        desc: "Lock onto incoming deep-space targets before breach.",
+        rules: ["Derinlikten yaklaşan hedefleri nişan alıp savunma hattına ulaşmadan vur.", "Ardışık isabetlerle kombo çarpanını büyüt.", "Dalgalar ilerledikçe hızlanan hedeflere karşı rekor skor yap."]
+      },
+      {
+        id: "yilan-evolusyon", title: "Snake Evolution", cat: "action", dim: "POWERUPS", file: "yilan-evolusyon.html",
+        desc: "Shield & magnet power-ups, 5x combos, speed tiers & best score.",
+        rules: ["Yem toplayarak büyü ve kalkan/mıknatıs güçlendirmelerini kap.", "Duvarlara ve kendi gövdenin kuyruğuna çarpmadan ilerle.", "Kombo serileriyle en yüksek puanı elde et."]
+      },
+      {
+        id: "gokyuzu-kanatlari", title: "Sky Wings", cat: "action", dim: "ARCADE", file: "gokyuzu-kanatlari.html",
+        desc: "One-tap aerial precision flight through narrow pillars.",
+        rules: ["Tek dokunuş veya tuşla irtifanı koruyarak sütun aralıklarından geç.", "Her güvenli geçiş +1 puan ve seri ivmesi kazandırır.", "Sütunlara veya zemine çarpmadan en uzun uçuşu gerçekleştir."]
+      },
+      {
+        id: "uzay-savunmasi", title: "Space Defense", cat: "action", dim: "WAVES", file: "uzay-savunmasi.html",
+        desc: "Defend the orbital line against incoming meteor waves.",
+        rules: ["Savunma hattına inen meteor ve hedefleri vurarak yok et.", "Her dalgada artan yoğunluğa karşı kalkanını koru.", "Dalga ve skor rekorunu kır."]
+      },
+      {
+        id: "refleks-testi", title: "Reaction Speed", cat: "action", dim: "MS", file: "refleks-testi.html",
+        desc: "Measure your millisecond neural response time & best streak.",
+        rules: ["Sinyal rengi değiştiği anda mümkün olan en kısa sürede tıkla/bas.", "Sinyal gelmeden erken basmak hatalı sayılır.", "Ortalama ve en iyi milisaniye tepki süreni kaydet."]
+      }
     ];
 
     let activeCat = "all";
 
+    function initAvatars() {
+      const wrap = document.getElementById("presetAvatars");
+      wrap.innerHTML = NexusCore.PRESET_AVATARS.map((src, idx) =>
+        `<img src="${src}" alt="Avatar ${idx + 1}" onclick="pickPreset(${idx})" />`
+      ).join("");
+    }
+
+    function toggleProfileBox() {
+      const box = document.getElementById("profileBox");
+      box.classList.toggle("open");
+      const p = NexusCore.getProfile();
+      document.getElementById("editAvatarImg").src = p.avatar;
+      document.getElementById("editNickInput").value = p.nickname;
+    }
+
+    function saveProfileCard() {
+      NexusCore.updateIdentity({ nickname: document.getElementById("editNickInput").value });
+      syncUI();
+    }
+
+    function uploadProfilePhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      NexusCore.uploadAvatarFile(file, (url) => {
+        document.getElementById("editAvatarImg").src = url;
+        syncUI();
+      });
+    }
+
+    function pickPreset(idx) {
+      const src = NexusCore.PRESET_AVATARS[idx];
+      NexusCore.updateIdentity({ avatar: src });
+      document.getElementById("editAvatarImg").src = src;
+      syncUI();
+    }
+
+    function openMyStatsModal() {
+      NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData());
+    }
+
+    function openRules(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      document.getElementById("rulesTitle").textContent = `${g.title} — Kurallar`;
+      document.getElementById("rulesList").innerHTML = g.rules.map(r => `<li>${r}</li>`).join("");
+      document.getElementById("rulesPlayLink").href = g.file;
+      document.getElementById("rulesModal").classList.add("open");
+    }
+
+    function closeRules() {
+      document.getElementById("rulesModal").classList.remove("open");
+    }
+
     function syncUI() {
       const p = NexusCore.getProfile();
+      document.getElementById("hdrAvatar").src = p.avatar;
+      document.getElementById("hdrNick").textContent = p.nickname;
       document.getElementById("lblCoins").textContent = NexusCore.t("coins");
       document.getElementById("lblLevel").textContent = NexusCore.t("level");
+      document.getElementById("lblWinRate").textContent = NexusCore.t("winRate");
+      document.getElementById("lblUploadPhoto").textContent = NexusCore.t("uploadPhoto");
+      document.getElementById("editNickInput").placeholder = NexusCore.t("nickPlaceholder");
       document.getElementById("valCoins").textContent = p.coins;
       document.getElementById("valLevel").textContent = NexusCore.getLevel();
+      document.getElementById("valWinRate").textContent = `%${NexusCore.getWinRate()}`;
       document.getElementById("playerIdTag").textContent = p.playerId;
 
       const dBtn = document.getElementById("dailyBtn");
@@ -327,7 +408,7 @@
     }
 
     function handleInvite() {
-      const url = NexusCore.getInviteUrl();
+      const url = NexusCore.getInviteUrl("index.html");
       if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
       document.getElementById("toastMsg").innerHTML = `<b style="color:#22c55e;">${NexusCore.t("copied")}</b> (${url})`;
       NexusCore.beep(660, 0.1, "sine", 0.08);
@@ -364,12 +445,16 @@
               <h2 style="margin-top:10px;">${g.title}</h2>
               <p style="margin-top:6px;">${g.desc}</p>
             </div>
-            <a class="play-btn" href="${g.file}">${playLabel}</a>
+            <div class="card-actions">
+              <a class="play-btn" href="${g.file}">${playLabel}</a>
+              <button class="rules-btn" onclick="openRules('${g.id}')">Kurallar</button>
+            </div>
           </article>
         `;
       }).join("");
     }
 
+    initAvatars();
     NexusCore.renderLangSelect(document.getElementById("langSelect"));
     window.addEventListener("ync:langchange", syncUI);
     window.addEventListener("ync:profilechange", syncUI);
@@ -377,4 +462,3 @@
   </script>
 </body>
 </html>
-
