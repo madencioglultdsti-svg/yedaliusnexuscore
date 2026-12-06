@@ -696,7 +696,7 @@
       color: #ffffff;
     }
 
-    /* Bölmeleri Kaldırılmış Parlak Turuncu Istaka + Ortada YDA101OKEY Logosu */
+    /* Bölmeleri Kaldırılmış Parlak Turuncu Istaka + Serbest Noktaya Bırakma Tuvali */
     .rack-stage {
       width: 100%;
       max-width: 1060px;
@@ -745,18 +745,19 @@
 
     .bright-orange-rack {
       position: relative;
+      height: 132px;
       background: linear-gradient(180deg, #ff9d1c 0%, #f57c00 48%, #c25100 100%);
       border-radius: 10px;
-      padding: 6px 10px;
       border: 1.5px solid #ffd166;
       box-shadow:
         inset 0 2px 4px rgba(255, 255, 255, 0.6),
         inset 0 -3px 6px rgba(124, 45, 0, 0.55),
         0 10px 22px rgba(0, 0, 0, 0.75);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
       overflow: hidden;
+    }
+
+    .bright-orange-rack.free-drop-active {
+      outline: 2px dashed #fef08a;
     }
 
     .rack-center-logo {
@@ -776,40 +777,24 @@
       white-space: nowrap;
     }
 
-    .rack-shelf-row {
+    .rack-free-canvas {
       position: relative;
       z-index: 2;
-      min-height: 56px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, rgba(255, 193, 72, 0.32), rgba(194, 81, 0, 0.36));
-      box-shadow: inset 0 2px 4px rgba(120, 40, 0, 0.42);
-      padding: 2px 6px;
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      flex-wrap: wrap;
-      transition: outline 0.1s ease, background 0.1s ease;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
     }
 
-    .rack-shelf-row.drag-over-shelf {
-      outline: 2px dashed #fef08a;
-      background: linear-gradient(180deg, rgba(255, 230, 128, 0.42), rgba(194, 81, 0, 0.42));
-    }
-
-    .rack-cluster {
-      display: inline-flex;
-      align-items: center;
-      gap: 0;
-      margin-right: 5px;
-    }
-
-    .rack-cluster .tile-obj {
-      border-color: #64748b;
-      border-radius: 4px;
-    }
-
-    .rack-cluster .tile-obj + .tile-obj {
-      margin-left: -1px;
+    .drop-ghost-pin {
+      position: absolute;
+      width: 39px;
+      height: 52px;
+      border-radius: 5px;
+      border: 2px dashed #ffffff;
+      background: rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+      z-index: 1;
+      display: none;
     }
 
     .tile-obj {
@@ -825,15 +810,19 @@
       justify-content: space-between;
       padding: 4px 2px 5px;
       cursor: grab;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      transition: box-shadow 0.1s ease;
+    }
+
+    .tile-obj.free-placed {
+      position: absolute;
+      z-index: 3;
     }
 
     .tile-obj:active { cursor: grabbing; }
-    .tile-obj.dragging { opacity: 0.45; transform: scale(0.95); }
-    .tile-obj.drop-target-before { box-shadow: -3px 0 0 #38bdf8, 0 3px 0 #94a3b8; }
-    .tile-obj.drop-target-after { box-shadow: 3px 0 0 #38bdf8, 0 3px 0 #94a3b8; }
+    .tile-obj.dragging { opacity: 0.45; z-index: 10; }
 
     .tile-obj.sm {
+      position: static;
       width: 30px;
       height: 41px;
       border-radius: 4px;
@@ -843,9 +832,8 @@
     }
 
     .tile-obj.picked {
-      transform: translateY(-5px);
-      z-index: 4;
-      box-shadow: 0 7px 0 #94a3b8, 0 0 0 2px #38bdf8, 0 10px 14px rgba(56, 189, 248, 0.45);
+      z-index: 6;
+      box-shadow: 0 7px 0 #94a3b8, 0 0 0 2px #38bdf8, 0 10px 14px rgba(56, 189, 248, 0.5);
     }
 
     .tile-obj.okey-ring {
@@ -1232,7 +1220,7 @@
       </button>
     </div>
 
-    <!-- Bölmeleri Kaldırılmış Parlak Turuncu Istaka + Ortada YDA101OKEY Logosu -->
+    <!-- Bölmeleri Kaldırılmış Parlak Turuncu Istaka + İstediğin Noktaya Bırakma Tuvali -->
     <div class="rack-stage">
       <button class="sort-wing-btn" onclick="sortPairs()">
         <span class="mini-card-icon">5 5</span>
@@ -1240,24 +1228,19 @@
         <span>DİZ</span>
       </button>
 
-      <div class="bright-orange-rack">
+      <div id="orangeRackBox" class="bright-orange-rack">
         <div class="rack-center-logo">YDA101OKEY</div>
         <div
-          id="rackShelfTop"
-          class="rack-shelf-row"
-          onclick="appendSelectedToShelf(0)"
-          ondragover="onShelfDragOver(event, 0)"
-          ondragleave="onShelfDragLeave(event)"
-          ondrop="onShelfDrop(event, 0)"
-        ></div>
-        <div
-          id="rackShelfBot"
-          class="rack-shelf-row"
-          onclick="appendSelectedToShelf(1)"
-          ondragover="onShelfDragOver(event, 1)"
-          ondragleave="onShelfDragLeave(event)"
-          ondrop="onShelfDrop(event, 1)"
-        ></div>
+          id="rackFreeCanvas"
+          class="rack-free-canvas"
+          onclick="placeSelectedAtClickPoint(event)"
+          ondragover="onRackCanvasDragOver(event)"
+          ondragleave="onRackCanvasDragLeave(event)"
+          ondrop="onRackCanvasDrop(event)"
+        >
+          <div id="dropGhostPin" class="drop-ghost-pin"></div>
+          <div id="rackTilesLayer"></div>
+        </div>
       </div>
 
       <button class="sort-wing-btn" onclick="sortSeries()">
@@ -1326,8 +1309,9 @@
     const COLORS = ["red", "blue", "black", "yellow"];
     const PLAYER_CODES = ["K7X4M9", "P3R8L2", "N9B2V6", "T5Q8W1"];
     const RULE_PENALTY = 101;
-    const MAX_PER_SHELF = 13;
     const TURN_TIME_LIMIT = 45;
+    const TILE_W = 39;
+    const TILE_H = 52;
 
     const TABLE_TIERS = {
       bronze: { label: "Bronz Masa", entry: 50, rewardCredits: 120, rewardPoints: 100 },
@@ -1359,6 +1343,8 @@
     let phase = "act";
     let selectedId = null;
     let draggedTileId = null;
+    let dragOffsetX = TILE_W / 2;
+    let dragOffsetY = TILE_H / 2;
     let groups = [];
     let reqPts = 102;
     let reqPairs = 6;
@@ -1480,7 +1466,7 @@
 
       chatLogs = [];
       renderChatMessages();
-      appendChat("Sistem", `Masa açıldı (${foldMode === "kat" ? "Katlamalı" : "Katlamasız"} · ${gameKind === "duz" ? "Düz Okey" : "YDA101OKEY"}). Taş atma süresi: 45s.`);
+      appendChat("Sistem", `Masa açıldı (${foldMode === "kat" ? "Katlamalı" : "Katlamasız"} · ${gameKind === "duz" ? "Düz Okey" : "YDA101OKEY"}). Taşları ıstakada istediğin noktaya bırakabilirsin.`);
       setupHand(true);
     }
 
@@ -1535,9 +1521,8 @@
           phase = "act";
         }
         const p = players[0];
-        const all = getHand(p);
-        if (all.length) {
-          const dropCandidate = selectedId ? all.find(t => t.id === selectedId) || all[all.length - 1] : all[all.length - 1];
+        if (p.hand.length) {
+          const dropCandidate = selectedId ? p.hand.find(t => t.id === selectedId) || p.hand[p.hand.length - 1] : p.hand[p.hand.length - 1];
           removeTileById(p, dropCandidate.id);
           discards.push(dropCandidate);
           selectedId = null;
@@ -1640,7 +1625,7 @@
     }
 
     function startNextRound() {
-      if (!roundOver && players.length && getHand(players[0]).length > 0) {
+      if (!roundOver && players.length && players[0].hand.length > 0) {
         if (!confirm("Mevcut el sıfırlansın mı?")) return;
       }
       if (roundOver && curRound < maxRounds) {
@@ -1680,6 +1665,16 @@
       return t.num;
     }
 
+    function defaultSlotPos(index) {
+      const perRow = 13;
+      const col = index % perRow;
+      const row = Math.min(1, Math.floor(index / perRow));
+      return {
+        x: 12 + col * 44,
+        y: 10 + row * 60
+      };
+    }
+
     function setupHand(resetPenalties) {
       if (botTimer) { clearTimeout(botTimer); botTimer = null; }
       stopTurnClock();
@@ -1712,16 +1707,20 @@
 
       players = PLAYER_CODES.map((code, idx) => {
         const dealCount = idx === 0 ? baseDeal + 1 : baseDeal;
-        const shelves = [[], []];
+        const hand = [];
         for (let k = 0; k < dealCount; k++) {
-          const rowIdx = k < MAX_PER_SHELF ? 0 : 1;
-          shelves[rowIdx].push(deck.pop());
+          const tile = deck.pop();
+          if (idx === 0) {
+            const pos = defaultSlotPos(k);
+            tile.posX = pos.x;
+            tile.posY = pos.y;
+          }
+          hand.push(tile);
         }
         return {
           idx,
           name: code,
-          shelves,
-          shelfClusters: [null, null],
+          hand,
           opened: gameKind === "duz" ? "duz" : null,
           pen: 0
         };
@@ -1737,42 +1736,35 @@
     }
 
     function getHand(p) {
-      return [...p.shelves[0], ...p.shelves[1]];
+      return p ? p.hand : [];
     }
 
-    function clearShelfClusters(p) {
-      if (p) p.shelfClusters = [null, null];
-    }
-
-    function rebalanceShelves(p) {
-      if (!p) return;
-      const combined = [...p.shelves[0], ...p.shelves[1]];
-      p.shelves[0] = combined.slice(0, MAX_PER_SHELF);
-      p.shelves[1] = combined.slice(MAX_PER_SHELF);
-    }
-
-    function locateTile(p, id) {
-      const i0 = p.shelves[0].findIndex(t => t.id === id);
-      if (i0 !== -1) return { row: 0, idx: i0 };
-      const i1 = p.shelves[1].findIndex(t => t.id === id);
-      if (i1 !== -1) return { row: 1, idx: i1 };
-      return null;
+    function clampCoordsToCanvas(rawX, rawY) {
+      const canvas = document.getElementById("rackFreeCanvas");
+      const w = canvas ? canvas.clientWidth : 880;
+      const h = canvas ? canvas.clientHeight : 132;
+      const maxX = Math.max(4, w - TILE_W - 4);
+      const maxY = Math.max(4, h - TILE_H - 4);
+      return {
+        x: Math.round(Math.max(4, Math.min(maxX, rawX))),
+        y: Math.round(Math.max(4, Math.min(maxY, rawY)))
+      };
     }
 
     function removeTileById(p, id) {
-      const loc = locateTile(p, id);
-      if (!loc) return null;
-      const [removed] = p.shelves[loc.row].splice(loc.idx, 1);
-      rebalanceShelves(p);
-      clearShelfClusters(p);
+      if (!p) return null;
+      const idx = p.hand.findIndex(t => t.id === id);
+      if (idx === -1) return null;
+      const [removed] = p.hand.splice(idx, 1);
       return removed || null;
     }
 
     function addTileToRack(p, tile) {
-      if (!tile) return;
-      if (p.shelves[0].length < MAX_PER_SHELF) p.shelves[0].push(tile);
-      else p.shelves[1].push(tile);
-      clearShelfClusters(p);
+      if (!p || !tile) return;
+      const pos = defaultSlotPos(p.hand.length);
+      tile.posX = pos.x;
+      tile.posY = pos.y;
+      p.hand.push(tile);
     }
 
     function validRun(tiles) {
@@ -1832,13 +1824,23 @@
       return groups.some(g => canAttach(tile, g));
     }
 
-    function clearDropIndicators() {
-      document.querySelectorAll(".drop-target-before, .drop-target-after").forEach(el => {
-        el.classList.remove("drop-target-before", "drop-target-after");
-      });
-      document.querySelectorAll(".drag-over-shelf").forEach(el => {
-        el.classList.remove("drag-over-shelf");
-      });
+    /* İstediğin Noktaya Bırakma (Drag & Drop + Tıklama ile Yerleştirme) */
+    function updateGhostPin(clientX, clientY) {
+      const canvas = document.getElementById("rackFreeCanvas");
+      const ghost = document.getElementById("dropGhostPin");
+      if (!canvas || !ghost) return;
+      const rect = canvas.getBoundingClientRect();
+      const pos = clampCoordsToCanvas(clientX - rect.left - dragOffsetX, clientY - rect.top - dragOffsetY);
+      ghost.style.display = "block";
+      ghost.style.left = `${pos.x}px`;
+      ghost.style.top = `${pos.y}px`;
+    }
+
+    function hideGhostPin() {
+      const ghost = document.getElementById("dropGhostPin");
+      const rack = document.getElementById("orangeRackBox");
+      if (ghost) ghost.style.display = "none";
+      if (rack) rack.classList.remove("free-drop-active");
     }
 
     function onTileDragStart(id, ev) {
@@ -1848,110 +1850,85 @@
       }
       draggedTileId = id;
       selectedId = id;
+
+      const el = ev && ev.currentTarget;
+      if (el && ev) {
+        const rect = el.getBoundingClientRect();
+        dragOffsetX = Math.max(0, Math.min(TILE_W, ev.clientX - rect.left));
+        dragOffsetY = Math.max(0, Math.min(TILE_H, ev.clientY - rect.top));
+        el.classList.add("dragging");
+      }
+
       if (ev && ev.dataTransfer) {
         ev.dataTransfer.effectAllowed = "move";
         ev.dataTransfer.setData("text/plain", String(id));
       }
-      if (ev && ev.currentTarget) {
-        ev.currentTarget.classList.add("dragging");
+    }
+
+    function onRackCanvasDragOver(ev) {
+      if (roundOver || !draggedTileId) return;
+      ev.preventDefault();
+      if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
+      const rack = document.getElementById("orangeRackBox");
+      if (rack) rack.classList.add("free-drop-active");
+      updateGhostPin(ev.clientX, ev.clientY);
+    }
+
+    function onRackCanvasDragLeave(ev) {
+      const canvas = document.getElementById("rackFreeCanvas");
+      if (canvas && ev.relatedTarget && !canvas.contains(ev.relatedTarget)) {
+        hideGhostPin();
       }
     }
 
-    function onTileDragOver(targetId, ev) {
-      if (roundOver || !draggedTileId || draggedTileId === targetId) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
-
-      clearDropIndicators();
-      const el = ev.currentTarget;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const after = ev.clientX > rect.left + rect.width / 2;
-      el.classList.add(after ? "drop-target-after" : "drop-target-before");
-    }
-
-    function onTileDrop(targetId, ev) {
+    function onRackCanvasDrop(ev) {
       if (roundOver) return;
       ev.preventDefault();
       ev.stopPropagation();
 
       const sourceId = draggedTileId || Number(ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : 0);
-      const el = ev.currentTarget;
-      let insertAfter = false;
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        insertAfter = ev.clientX > rect.left + rect.width / 2;
-      }
-
-      clearDropIndicators();
+      const canvas = document.getElementById("rackFreeCanvas");
+      hideGhostPin();
       draggedTileId = null;
 
-      if (!sourceId || sourceId === targetId) return;
+      if (!sourceId || !canvas) return;
       const p = players[0];
-      const srcLoc = locateTile(p, sourceId);
-      const tgtLoc = locateTile(p, targetId);
-      if (!srcLoc || !tgtLoc) return;
+      const tile = p.hand.find(t => t.id === sourceId);
+      if (!tile) return;
 
-      const [movedTile] = p.shelves[srcLoc.row].splice(srcLoc.idx, 1);
-      const updatedTgt = locateTile(p, targetId);
-      if (!updatedTgt) {
-        p.shelves[srcLoc.row].splice(srcLoc.idx, 0, movedTile);
-        return;
-      }
+      const rect = canvas.getBoundingClientRect();
+      const pos = clampCoordsToCanvas(ev.clientX - rect.left - dragOffsetX, ev.clientY - rect.top - dragOffsetY);
+      tile.posX = pos.x;
+      tile.posY = pos.y;
 
-      const insertIdx = updatedTgt.idx + (insertAfter ? 1 : 0);
-      p.shelves[updatedTgt.row].splice(insertIdx, 0, movedTile);
-      rebalanceShelves(p);
-      clearShelfClusters(p);
-      selectedId = null;
       playTone(550, 0.04);
       renderRack();
     }
 
-    function onShelfDragOver(rowIdx, ev) {
-      if (roundOver || !draggedTileId) return;
-      ev.preventDefault();
-      if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
-      const shelfEl = ev.currentTarget;
-      if (shelfEl && !shelfEl.classList.contains("drag-over-shelf")) {
-        shelfEl.classList.add("drag-over-shelf");
-      }
-    }
-
-    function onShelfDragLeave(ev) {
-      if (ev && ev.currentTarget) {
-        ev.currentTarget.classList.remove("drag-over-shelf");
-      }
-    }
-
-    function onShelfDrop(rowIdx, ev) {
-      if (roundOver) return;
-      ev.preventDefault();
-      const sourceId = draggedTileId || Number(ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : 0);
-      clearDropIndicators();
-      draggedTileId = null;
-
-      if (!sourceId) return;
-      const p = players[0];
-      const srcLoc = locateTile(p, sourceId);
-      if (!srcLoc) return;
-
-      const [movedTile] = p.shelves[srcLoc.row].splice(srcLoc.idx, 1);
-      p.shelves[rowIdx].push(movedTile);
-      rebalanceShelves(p);
-      clearShelfClusters(p);
-      selectedId = null;
-      playTone(520, 0.04);
-      renderRack();
-    }
-
     function onTileDragEnd(ev) {
-      clearDropIndicators();
+      hideGhostPin();
       draggedTileId = null;
       if (ev && ev.currentTarget) {
         ev.currentTarget.classList.remove("dragging");
       }
+    }
+
+    function placeSelectedAtClickPoint(ev) {
+      if (roundOver || !selectedId) return;
+      if (ev.target && ev.target.closest(".tile-obj")) return;
+
+      const p = players[0];
+      const tile = p.hand.find(t => t.id === selectedId);
+      const canvas = document.getElementById("rackFreeCanvas");
+      if (!tile || !canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const pos = clampCoordsToCanvas(ev.clientX - rect.left - TILE_W / 2, ev.clientY - rect.top - TILE_H / 2);
+      tile.posX = pos.x;
+      tile.posY = pos.y;
+      selectedId = null;
+      playTone(530, 0.04);
+      renderRack();
     }
 
     function renderTileHtml(t, small = false) {
@@ -1965,19 +1942,29 @@
       const rotStyle = !small && assisted && ok ? "transform:rotate(180deg);" : "";
       const showTarget = !small && isPicked && (isUseful(t) || ok);
 
-      const dndAttrs = small
-        ? ""
-        : `draggable="true"
-           ondragstart="onTileDragStart(${t.id}, event)"
-           ondragover="onTileDragOver(${t.id}, event)"
-           ondrop="onTileDrop(${t.id}, event)"
-           ondragend="onTileDragEnd(event)"`;
+      if (small) {
+        return `
+          <div class="tile-obj sm ${ok ? "okey-ring" : ""}">
+            <span class="t-num ${clsColor}">${faceVal}</span>
+            <span class="t-hole"></span>
+          </div>
+        `;
+      }
+
+      const pos = clampCoordsToCanvas(
+        typeof t.posX === "number" ? t.posX : 12,
+        typeof t.posY === "number" ? t.posY : 10
+      );
+      t.posX = pos.x;
+      t.posY = pos.y;
 
       return `
         <div
-          class="tile-obj ${small ? "sm" : ""} ${isPicked ? "picked" : ""} ${isDragging ? "dragging" : ""} ${ok ? "okey-ring" : ""} ${hintClass}"
-          style="${rotStyle}"
-          ${dndAttrs}
+          class="tile-obj free-placed ${isPicked ? "picked" : ""} ${isDragging ? "dragging" : ""} ${ok ? "okey-ring" : ""} ${hintClass}"
+          style="left:${pos.x}px;top:${pos.y}px;${rotStyle}"
+          draggable="true"
+          ondragstart="onTileDragStart(${t.id}, event)"
+          ondragend="onTileDragEnd(event)"
           onclick="selectTile(${t.id}, event)"
         >
           <span class="t-num ${clsColor}">${faceVal}</span>
@@ -1989,86 +1976,46 @@
     function selectTile(id, ev) {
       if (ev) ev.stopPropagation();
       if (roundOver) return;
-      const p = players[0];
-      if (selectedId && selectedId !== id) {
-        const locA = locateTile(p, selectedId);
-        const locB = locateTile(p, id);
-        if (locA && locB) {
-          const [tileA] = p.shelves[locA.row].splice(locA.idx, 1);
-          const locBNow = locateTile(p, id);
-          p.shelves[locBNow.row].splice(locBNow.idx, 0, tileA);
-          rebalanceShelves(p);
-          clearShelfClusters(p);
-          selectedId = null;
-          playTone(540, 0.04);
-          renderRack();
-          return;
-        }
-      }
       selectedId = selectedId === id ? null : id;
       playTone(520, 0.04, "sine", 0.03);
-      renderRack();
-    }
-
-    function appendSelectedToShelf(targetRow) {
-      if (roundOver || !selectedId) return;
-      const p = players[0];
-      const moved = removeTileById(p, selectedId);
-      if (!moved) return;
-      p.shelves[targetRow].push(moved);
-      rebalanceShelves(p);
-      selectedId = null;
-      playTone(490, 0.04);
       renderRack();
     }
 
     function swapSelected() {
       if (roundOver || !selectedId) return;
       const p = players[0];
-      const loc = locateTile(p, selectedId);
-      if (!loc) return;
-      const rowArr = p.shelves[loc.row];
-      if (loc.idx < rowArr.length - 1) {
-        [rowArr[loc.idx], rowArr[loc.idx + 1]] = [rowArr[loc.idx + 1], rowArr[loc.idx]];
-      } else {
-        const [t] = rowArr.splice(loc.idx, 1);
-        const otherRow = loc.row === 0 ? 1 : 0;
-        p.shelves[otherRow].push(t);
-      }
-      rebalanceShelves(p);
-      clearShelfClusters(p);
+      const tile = p.hand.find(t => t.id === selectedId);
+      if (!tile) return;
+      const next = clampCoordsToCanvas((tile.posX || 12) + TILE_W + 4, tile.posY || 10);
+      tile.posX = next.x;
+      tile.posY = next.y;
       playTone(460, 0.04);
       renderRack();
     }
 
-    function packClustersOntoShelves(p, clusterList, looseTiles) {
-      const topTiles = [];
-      const botTiles = [];
-      const topClusters = [];
-      const botClusters = [];
+    function applyClusterCoordinates(p, clusterList, looseTiles) {
+      let curX = 12;
+      let curY = 10;
+      const canvas = document.getElementById("rackFreeCanvas");
+      const maxWidth = (canvas && canvas.clientWidth ? canvas.clientWidth : 880) - 16;
 
-      clusterList.forEach(grp => {
-        if (topTiles.length + grp.length <= MAX_PER_SHELF) {
-          topTiles.push(...grp);
-          topClusters.push(grp);
-        } else {
-          botTiles.push(...grp);
-          botClusters.push(grp);
+      const placeGroup = (tiles, tightAdjacent) => {
+        const groupWidth = tiles.length * TILE_W + (tightAdjacent ? 0 : (tiles.length - 1) * 4);
+        if (curX + groupWidth > maxWidth) {
+          curX = 12;
+          curY = Math.min(72, curY + 60);
         }
-      });
+        tiles.forEach((t, idx) => {
+          const clamped = clampCoordsToCanvas(curX, curY);
+          t.posX = clamped.x;
+          t.posY = clamped.y;
+          curX += TILE_W + (tightAdjacent ? -1 : 4);
+          if (idx === tiles.length - 1) curX += 10;
+        });
+      };
 
-      looseTiles.forEach(t => {
-        if (topTiles.length < MAX_PER_SHELF) {
-          topTiles.push(t);
-          topClusters.push([t]);
-        } else {
-          botTiles.push(t);
-          botClusters.push([t]);
-        }
-      });
-
-      p.shelves = [topTiles, botTiles];
-      p.shelfClusters = [topClusters, botClusters];
+      clusterList.forEach(grp => placeGroup(grp, true));
+      looseTiles.forEach(t => placeGroup([t], false));
     }
 
     function sortSeries() {
@@ -2088,8 +2035,7 @@
           return a.num - b.num;
         });
 
-      const meldGroups = melds.map(m => m.tiles);
-      packClustersOntoShelves(p, meldGroups, loose);
+      applyClusterCoordinates(p, melds.map(m => m.tiles), loose);
       selectedId = null;
       playTone(620, 0.05);
       renderRack();
@@ -2106,8 +2052,7 @@
         .filter(t => !usedIds.has(t.id))
         .sort((a, b) => (a.num !== b.num ? a.num - b.num : a.color.localeCompare(b.color)));
 
-      const pairGroups = pairs.map(pr => pr.tiles);
-      packClustersOntoShelves(p, pairGroups, loose);
+      applyClusterCoordinates(p, pairs.map(pr => pr.tiles), loose);
       selectedId = null;
       playTone(620, 0.05);
       renderRack();
@@ -2150,9 +2095,8 @@
     function dropTile() {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      const all = getHand(p);
-      if (!all.length) return;
-      const targetTile = selectedId ? all.find(t => t.id === selectedId) || all[all.length - 1] : all[all.length - 1];
+      if (!p.hand.length) return;
+      const targetTile = selectedId ? p.hand.find(t => t.id === selectedId) || p.hand[p.hand.length - 1] : p.hand[p.hand.length - 1];
 
       if (gameKind === "101" && p.opened && (isOkeyTile(targetTile) || isUseful(targetTile))) {
         p.pen += RULE_PENALTY;
@@ -2253,7 +2197,7 @@
     function openByPoints() {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      const { melds } = detectSetsAndPairs(getHand(p));
+      const { melds } = detectSetsAndPairs(p.hand);
 
       if (gameKind === "101") {
         if (p.opened === "pairs") {
@@ -2287,10 +2231,7 @@
         groups.push({ kind: "meld", tiles: m.tiles, addedCount: 0 });
         m.tiles.forEach(t => used.add(t.id));
       });
-      p.shelves[0] = p.shelves[0].filter(t => !used.has(t.id));
-      p.shelves[1] = p.shelves[1].filter(t => !used.has(t.id));
-      rebalanceShelves(p);
-      clearShelfClusters(p);
+      p.hand = p.hand.filter(t => !used.has(t.id));
       selectedId = null;
       playTone(780, 0.12);
       setTicker("Seri perler yere açıldı.");
@@ -2300,7 +2241,7 @@
     function openByPairs() {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      const { pairs } = detectAllPairs(getHand(p));
+      const { pairs } = detectAllPairs(p.hand);
 
       if (gameKind === "101") {
         if (p.opened === "pts") {
@@ -2333,10 +2274,7 @@
         groups.push({ kind: "pair", tiles: pr.tiles, addedCount: 0 });
         pr.tiles.forEach(t => used.add(t.id));
       });
-      p.shelves[0] = p.shelves[0].filter(t => !used.has(t.id));
-      p.shelves[1] = p.shelves[1].filter(t => !used.has(t.id));
-      rebalanceShelves(p);
-      clearShelfClusters(p);
+      p.hand = p.hand.filter(t => !used.has(t.id));
       selectedId = null;
       playTone(780, 0.12);
       setTicker(`${pairs.length} çift yere açıldı.`);
@@ -2347,9 +2285,8 @@
       if (roundOver || turn !== 0 || phase !== "act" || !selectedId || !players[0].opened) return;
       const g = groups[gIdx];
       const p = players[0];
-      const loc = locateTile(p, selectedId);
-      if (!loc) return;
-      const tile = p.shelves[loc.row][loc.idx];
+      const tile = p.hand.find(t => t.id === selectedId);
+      if (!tile) return;
       if (!canAttach(tile, g)) {
         p.pen += RULE_PENALTY;
         playTone(220, 0.15, "sawtooth", 0.07);
@@ -2359,9 +2296,7 @@
       }
       g.tiles.push(tile);
       if (g.kind === "meld") g.addedCount = (g.addedCount || 0) + 1;
-      p.shelves[loc.row].splice(loc.idx, 1);
-      rebalanceShelves(p);
-      clearShelfClusters(p);
+      removeTileById(p, tile.id);
       selectedId = null;
       playTone(680, 0.07);
       setTicker("Taş işlendi.");
@@ -2372,21 +2307,17 @@
       if (!assisted || roundOver || turn !== 0 || phase !== "act" || !players[0].opened) return;
       const p = players[0];
       let cnt = 0;
-      for (const row of [0, 1]) {
-        for (let i = p.shelves[row].length - 1; i >= 0; i--) {
-          const t = p.shelves[row][i];
-          const target = groups.find(g => canAttach(t, g));
-          if (target) {
-            target.tiles.push(t);
-            if (target.kind === "meld") target.addedCount = (target.addedCount || 0) + 1;
-            p.shelves[row].splice(i, 1);
-            cnt++;
-          }
+      for (let i = p.hand.length - 1; i >= 0; i--) {
+        const t = p.hand[i];
+        const target = groups.find(g => canAttach(t, g));
+        if (target) {
+          target.tiles.push(t);
+          if (target.kind === "meld") target.addedCount = (target.addedCount || 0) + 1;
+          p.hand.splice(i, 1);
+          cnt++;
         }
       }
       if (!cnt) { setTicker("Uygun taş bulunamadı."); return; }
-      rebalanceShelves(p);
-      clearShelfClusters(p);
       selectedId = null;
       playTone(720, 0.09);
       setTicker(`${cnt} taş işlendi.`);
@@ -2396,7 +2327,7 @@
     function finishHand(elden) {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      const rem = getHand(p);
+      const rem = p.hand;
 
       if (gameKind === "duz") {
         if (rem.length > 1) {
@@ -2407,8 +2338,7 @@
           return;
         }
         if (rem.length === 1) discards.push(rem[0]);
-        p.shelves = [[], []];
-        clearShelfClusters(p);
+        p.hand = [];
         concludeHand(0, { elden: false });
         return;
       }
@@ -2431,8 +2361,7 @@
         const last = rem.length > total ? rem[rem.length - 1] : null;
         if (last) discards.push(last);
         melds.forEach(m => groups.push({ kind: "meld", tiles: m.tiles, addedCount: 0 }));
-        p.shelves = [[], []];
-        clearShelfClusters(p);
+        p.hand = [];
         p.opened = "pts";
         concludeHand(0, { elden: true });
         return;
@@ -2446,8 +2375,7 @@
         return;
       }
       if (rem.length === 1) discards.push(rem[0]);
-      p.shelves = [[], []];
-      clearShelfClusters(p);
+      p.hand = [];
       concludeHand(0, { elden: false });
     }
 
@@ -2465,7 +2393,7 @@
         } else if (gameKind === "101" && !pl.opened) {
           pl.pen += 202 * mult;
         } else {
-          const left = getHand(pl).reduce((s, t) => s + tileValue(t), 0);
+          const left = pl.hand.reduce((s, t) => s + tileValue(t), 0);
           pl.pen += Math.max(10, left) * mult;
         }
       });
@@ -2521,7 +2449,7 @@
       }
       addTileToRack(b, deck.pop());
 
-      const rem = getHand(b);
+      const rem = b.hand;
       if (rem.length <= 1) {
         if (rem.length === 1) {
           const dropped = removeTileById(b, rem[0].id);
@@ -2539,7 +2467,7 @@
     function updateRackRulePill() {
       const pill = document.getElementById("rackRulePill");
       if (!pill || !players[0]) return;
-      const hand = getHand(players[0]);
+      const hand = players[0].hand;
 
       if (sortDisplayMode === "pairs") {
         const { pairs } = detectAllPairs(hand);
@@ -2606,7 +2534,7 @@
       const north = players[1];
       document.getElementById("northCard").classList.toggle("turn-glow", !roundOver && turn === 1);
       const northStatus = gameKind === "101" ? (north.opened ? "Açık" : "Kapalı") : "Aktif";
-      document.getElementById("northInfo").textContent = `${getHand(north).length} taş · ${northStatus} · Ceza: ${north.pen}`;
+      document.getElementById("northInfo").textContent = `${north.hand.length} taş · ${northStatus} · Ceza: ${north.pen}`;
 
       document.getElementById("westCard").classList.toggle("turn-glow", !roundOver && turn === 2);
       document.getElementById("eastCard").classList.toggle("turn-glow", !roundOver && turn === 3);
@@ -2623,21 +2551,10 @@
       document.getElementById("myPen").textContent = players[0].pen;
     }
 
-    function renderShelfRow(rowIdx) {
-      const p = players[0];
-      if (!p) return "";
-      const clusters = p.shelfClusters && p.shelfClusters[rowIdx];
-      if (clusters && clusters.length) {
-        return clusters
-          .map(grp => `<div class="rack-cluster">${grp.map(t => renderTileHtml(t, false)).join("")}</div>`)
-          .join("");
-      }
-      return p.shelves[rowIdx].map(t => renderTileHtml(t, false)).join("");
-    }
-
     function renderRack() {
-      document.getElementById("rackShelfTop").innerHTML = renderShelfRow(0);
-      document.getElementById("rackShelfBot").innerHTML = renderShelfRow(1);
+      const layer = document.getElementById("rackTilesLayer");
+      if (!layer || !players[0]) return;
+      layer.innerHTML = players[0].hand.map(t => renderTileHtml(t, false)).join("");
       updateRackRulePill();
     }
 
