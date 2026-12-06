@@ -4,121 +4,210 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>3D Tünel Koşusu — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14; --panel: #111827; --border: #243049;
+      --bg: #040711; --panel: #0f172a; --border: rgba(148,163,184,0.22);
       --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; touch-action: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
       color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 16px; gap: 12px;
+      align-items: center; padding: 10px; gap: 10px;
     }
-    header, .bar {
-      width: 100%; max-width: 540px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
+    header {
+      width: 100%; max-width: 740px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .stage {
+      width: 100%; max-width: 640px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
+    }
     canvas {
-      width: 100%; max-width: 540px; aspect-ratio: 4 / 3; background: #050811;
-      border: 3px solid var(--border); border-radius: 16px; display: block;
+      width: 100%; height: auto; aspect-ratio: 4 / 3; background: #03060f;
+      border-radius: 12px; border: 1px solid var(--border); display: block; touch-action: none;
     }
-    button.btn {
-      padding: 8px 14px; border-radius: 9px; border: none;
-      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; cursor: pointer;
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
-    .m-btns { display: flex; gap: 8px; }
+    .btn.go { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · 3D Tünel Koşusu</div>
-    <div>Puan: <span id="score" style="color:var(--gold);font-weight:800;">0</span></div>
-  </header>
-  <canvas id="game" width="540" height="405"></canvas>
-  <div class="bar">
-    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Sol/Sağ ok veya A/D ile engellerden kaçın.</span>
-    <div class="m-btns">
-      <button class="btn" onpointerdown="moveDir=-1" onpointerup="moveDir=0" onpointerleave="moveDir=0">◀ Sol</button>
-      <button class="btn" onpointerdown="moveDir=1" onpointerup="moveDir=0" onpointerleave="moveDir=0">Sağ ▶</button>
-      <button class="btn" onclick="resetGame()">Yeniden</button>
+    <div class="brand">
+      <span>3D TÜNEL KOŞUSU</span>
+      <a href="index.html">Portal</a>
     </div>
-  </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill"><span id="lblScore">Skor</span>: <b id="valScore">0</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="stage">
+    <canvas id="tunCanvas" width="600" height="450"></canvas>
+    <div class="bar">
+      <span id="statusTxt" style="font-size:0.82rem;color:var(--muted);">Sol/Sağ tuş veya dokunmatik ile engellerden kaç.</span>
+      <div style="display:flex;gap:7px;">
+        <button id="btnStart" class="btn go" onclick="askRestart()">Yeni Koşu</button>
+      </div>
+    </div>
+  </main>
+
   <script>
-    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height, CX = W / 2, CY = H / 2 + 20;
-    let px = 0, moveDir = 0, score = 0, over = false, obstacles = [], spawnTimer = 0, speed = 0.014;
+    const canvas = document.getElementById("tunCanvas");
+    const ctx = canvas.getContext("2d");
 
-    function resetGame() {
-      px = 0; moveDir = 0; score = 0; over = false; obstacles = []; spawnTimer = 0; speed = 0.014;
-      document.getElementById("score").textContent = 0;
-      document.getElementById("msg").textContent = "Sol/Sağ ok veya A/D ile engellerden kaçın.";
+    let score = 0, alive = true, playerX = 0, speed = 0.015, obstacles = [], spawnTick = 0, keys = {};
+
+    function askRestart() {
+      if (alive && score > 0 && !confirm("Mevcut koşu sıfırlanacak. Yeni koşu başlatılsın mı?")) return;
+      startRun();
     }
-    function spawnObs() {
+
+    function startRun() {
+      score = 0; alive = true; playerX = 0; speed = 0.015; obstacles = []; spawnTick = 0;
+      document.getElementById("statusTxt").textContent = "Tünelde ilerliyorsun! Kırmızı bloklardan kaç.";
+      updateHud();
+    }
+
+    function updateHud() {
+      const prof = NexusCore.getProfile();
+      document.getElementById("valScore").textContent = score;
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["3d-tunel-kosusu"]) || 0;
+    }
+
+    function spawnObstacle() {
       const lanes = [-0.62, 0, 0.62];
-      obstacles.push({ x: lanes[Math.floor(Math.random() * lanes.length)], z: 1.0, passed: false });
-    }
-    document.addEventListener("keydown", e => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") moveDir = -1;
-      if (e.code === "ArrowRight" || e.code === "KeyD") moveDir = 1;
-      if (over && e.code === "Space") resetGame();
-    });
-    document.addEventListener("keyup", e => {
-      if (["ArrowLeft", "KeyA", "ArrowRight", "KeyD"].includes(e.code)) moveDir = 0;
-    });
-
-    function update() {
-      if (over) return;
-      px = Math.max(-0.78, Math.min(0.78, px + moveDir * 0.032));
-      speed = Math.min(0.032, speed + 0.000008);
-      spawnTimer++;
-      if (spawnTimer >= 42) { spawnTimer = 0; spawnObs(); }
-
-      for (const o of obstacles) {
-        o.z -= speed;
-        if (!o.passed && o.z < 0.12) {
-          o.passed = true;
-          score += 10;
-          document.getElementById("score").textContent = score;
-        }
-        if (o.z < 0.22 && o.z > 0.06 && Math.abs(o.x - px) < 0.24) {
-          over = true;
-          document.getElementById("msg").textContent = `Çarptınız! Puan: ${score}. Yeniden başlamak için basın.`;
-        }
-      }
-      obstacles = obstacles.filter(o => o.z > 0.02);
+      const x = lanes[Math.floor(Math.random() * lanes.length)];
+      obstacles.push({ x, z: 1.0, w: 0.44, h: 0.36 });
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      for (let i = 1; i <= 8; i++) {
-        const z = i / 8;
-        const rw = (W * 0.85) * z, rh = (H * 0.78) * z;
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 + (1 - z) * 0.45})`;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(CX - rw / 2, CY - rh / 2, rw, rh);
+    function project(x, y, z) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const depth = Math.max(0.08, z);
+      const scale = 1 / depth;
+      return {
+        px: cx + x * 190 * scale,
+        py: cy + y * 150 * scale,
+        scale
+      };
+    }
+
+    function loop() {
+      if (alive) {
+        if (keys["ArrowLeft"]) playerX -= 0.032;
+        if (keys["ArrowRight"]) playerX += 0.032;
+        playerX = Math.max(-0.78, Math.min(0.78, playerX));
+
+        speed = Math.min(0.036, 0.015 + score * 0.000015);
+        spawnTick++;
+        if (spawnTick >= Math.max(18, Math.floor(38 - speed * 500))) {
+          spawnObstacle();
+          spawnTick = 0;
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const ob = obstacles[i];
+          ob.z -= speed;
+
+          if (ob.z <= 0.16 && ob.z >= 0.04) {
+            if (Math.abs(ob.x - playerX) < 0.34) {
+              alive = false;
+              NexusCore.beep(200, 0.22, "sawtooth", 0.09);
+              NexusCore.recordMatchResult("3d-tunel-kosusu", score >= 200, score);
+              document.getElementById("statusTxt").textContent = `Çarpıştın! Skor: ${score}. 'Yeni Koşu' ile tekrar dene.`;
+              updateHud();
+              break;
+            }
+          }
+
+          if (ob.z <= 0.02) {
+            obstacles.splice(i, 1);
+            score += 10;
+            NexusCore.recordScore("3d-tunel-kosusu", score, false);
+            updateHud();
+          }
+        }
       }
-      obstacles.slice().sort((a, b) => b.z - a.z).forEach(o => {
-        const scale = 1 - o.z;
-        const bw = 95 * scale, bh = 55 * scale;
-        const sx = CX + o.x * (W * 0.42) * scale - bw / 2;
-        const sy = CY + (H * 0.22) * scale - bh;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Perspective tunnel rings
+      for (let z = 1.0; z >= 0.14; z -= 0.14) {
+        const tl = project(-1, -1, z);
+        const br = project(1, 1, z);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 + (1 - z) * 0.45})`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(tl.px, tl.py, br.px - tl.px, br.py - tl.py);
+      }
+
+      // Obstacles back-to-front
+      const sorted = obstacles.slice().sort((a, b) => b.z - a.z);
+      for (const ob of sorted) {
+        const p = project(ob.x, 0.18, ob.z);
+        const w = ob.w * 210 * p.scale;
+        const h = ob.h * 180 * p.scale;
         ctx.fillStyle = "#ef4444";
-        ctx.fillRect(sx, sy, bw, bh);
-      });
-      const pScreenX = CX + px * (W * 0.36);
-      const pScreenY = H - 56;
+        ctx.beginPath();
+        ctx.roundRect(p.px - w / 2, p.py - h / 2, w, h, 6 * p.scale);
+        ctx.fill();
+      }
+
+      // Player craft
+      const pl = project(playerX, 0.28, 0.16);
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
-      ctx.roundRect(pScreenX - 22, pScreenY - 14, 44, 24, 6);
+      ctx.arc(pl.px, pl.py, 15, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      requestAnimationFrame(loop);
     }
 
-    function loop() { update(); draw(); requestAnimationFrame(loop); }
-    resetGame();
+    function steerByX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const norm = ((clientX - rect.left) / rect.width) * 2 - 1;
+      playerX = Math.max(-0.78, Math.min(0.78, norm * 0.85));
+    }
+
+    canvas.addEventListener("mousemove", (e) => steerByX(e.clientX));
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) steerByX(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener("keydown", (e) => { keys[e.key] = true; });
+    window.addEventListener("keyup", (e) => { keys[e.key] = false; });
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblScore").textContent = NexusCore.t("score");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnStart").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", updateHud);
+    applyLang();
+    startRun();
     loop();
   </script>
 </body>
