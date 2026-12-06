@@ -2,125 +2,257 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Domino Arena — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14; --panel: #111827; --border: #243049;
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
       --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
       color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 16px; gap: 12px;
+      align-items: center; padding: 10px; gap: 10px;
     }
-    header, .box {
-      width: 100%; max-width: 640px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px;
+    header {
+      width: 100%; max-width: 740px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    header { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
-    .brand span { color: var(--accent); }
-    .chain {
-      min-height: 84px; background: #0b1220; border: 1px dashed #334155; border-radius: 12px;
-      padding: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center;
-      margin: 10px 0;
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .arena {
+      width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
     }
-    .hand { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+    .chain-box {
+      min-height: 110px; background: #081224; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-wrap: nowrap;
+    }
     .tile {
-      background: #f8fafc; color: #070b14; border-radius: 8px; padding: 8px 10px;
-      font-weight: 900; font-size: 1rem; border: 2px solid #cbd5e1; cursor: pointer;
+      min-width: 58px; height: 32px; background: #f8fafc; color: #0f172a; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: space-around;
+      font-weight: 900; font-size: 0.85rem; padding: 0 6px; cursor: pointer; border: 2px solid #cbd5e1;
+      flex-shrink: 0;
     }
-    .tile.playable { border-color: var(--gold); box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); }
+    .tile .sep { width: 1.5px; height: 18px; background: #334155; }
+    .hand-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 44px; }
     .btn {
-      padding: 8px 14px; border-radius: 9px; border: none;
-      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; cursor: pointer;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
+    .msg { font-size: 0.82rem; color: var(--muted); min-height: 20px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Domino Arena</div>
-    <button class="btn" onclick="start()">Yeni El</button>
-  </header>
-  <div class="box">
-    <div style="font-size:0.84rem;color:var(--muted);">Bot Taşı: <span id="botCount" style="color:var(--gold);font-weight:800;">7</span></div>
-    <div id="chain" class="chain"></div>
-    <div id="status" style="font-size:0.88rem;color:var(--accent);font-weight:700;margin-bottom:8px;">Sıra sizde.</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:0.84rem;color:var(--muted);">Elinizdeki Taşlar:</span>
-      <button class="btn" onclick="drawTile()">Taş Çek</button>
+    <div class="brand">
+      <span>DOMİNO ARENA</span>
+      <a href="index.html">Portal</a>
     </div>
-    <div id="hand" class="hand"></div>
-  </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">Bot Taş: <b id="valBot">7</b></div>
+      <div class="pill"><span id="lblScore">Skor</span>: <b id="valScore">0</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="arena">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:0.82rem;font-weight:800;color:var(--accent);">Masa Zinciri</span>
+      <div style="display:flex;gap:7px;">
+        <button class="btn" onclick="drawOrPass()">Çek / Pas</button>
+        <button id="btnNew" class="btn go" onclick="askRestart()">Yeni El</button>
+      </div>
+    </div>
+
+    <div id="chainBox" class="chain-box"></div>
+
+    <div style="font-size:0.82rem;font-weight:800;color:var(--gold);">Senin Taşların (Uyumlu uca otomatik yerleşir)</div>
+    <div id="handBox" class="hand-row"></div>
+    <div id="statusLine" class="msg">Zincir uçlarındaki sayıyla eşleşen taşını seç.</div>
+  </main>
+
   <script>
-    let pool = [], player = [], bot = [], chain = [], leftEnd = null, rightEnd = null, over = false;
-    function start() {
-      over = false; chain = []; leftEnd = null; rightEnd = null;
-      pool = [];
-      for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) pool.push([a, b]);
-      pool.sort(() => Math.random() - 0.5);
-      player = pool.splice(0, 7);
-      bot = pool.splice(0, 7);
-      const first = player.pop();
-      chain.push(first); leftEnd = first[0]; rightEnd = first[1];
-      document.getElementById("status").textContent = "Eşleşen bir taş seçin veya taş çekin.";
+    let boneyard = [], playerHand = [], botHand = [], chain = [], score = 0, roundOver = false, passes = 0;
+
+    function askRestart() {
+      if (!roundOver && (chain.length > 0 || playerHand.length < 7) && !confirm("Mevcut domino eli sıfırlanacak. Yeni el başlatılsın mı?")) return;
+      startRound();
+    }
+
+    function startRound() {
+      const deck = [];
+      for (let a = 0; a <= 6; a++) {
+        for (let b = a; b <= 6; b++) deck.push([a, b]);
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      playerHand = deck.splice(0, 7);
+      botHand = deck.splice(0, 7);
+      boneyard = deck;
+      chain = [deck.pop()];
+      roundOver = false;
+      passes = 0;
+      document.getElementById("statusLine").textContent = "Sıra sende: zincir uçlarına uyan bir taş seç.";
       render();
     }
-    function canPlay(t) {
-      return leftEnd === null || t[0] === leftEnd || t[1] === leftEnd || t[0] === rightEnd || t[1] === rightEnd;
+
+    function ends() {
+      if (!chain.length) return { left: null, right: null };
+      return { left: chain[0][0], right: chain[chain.length - 1][1] };
     }
-    function placeOnChain(t) {
-      if (leftEnd === null) { leftEnd = t[0]; rightEnd = t[1]; chain.push(t); return; }
-      if (t[1] === leftEnd) { chain.unshift(t); leftEnd = t[0]; }
-      else if (t[0] === leftEnd) { chain.unshift([t[1], t[0]]); leftEnd = t[1]; }
-      else if (t[0] === rightEnd) { chain.push(t); rightEnd = t[1]; }
-      else if (t[1] === rightEnd) { chain.push([t[1], t[0]]); rightEnd = t[0]; }
+
+    function tryPlace(handArr, idx, tile) {
+      const { left, right } = ends();
+      if (tile[1] === left) {
+        chain.unshift([tile[1], tile[0]]);
+        handArr.splice(idx, 1);
+        return true;
+      }
+      if (tile[0] === left) {
+        chain.unshift([tile[0], tile[1]]);
+        handArr.splice(idx, 1);
+        return true;
+      }
+      if (tile[0] === right) {
+        chain.push([tile[0], tile[1]]);
+        handArr.splice(idx, 1);
+        return true;
+      }
+      if (tile[1] === right) {
+        chain.push([tile[1], tile[0]]);
+        handArr.splice(idx, 1);
+        return true;
+      }
+      return false;
     }
-    function playPlayer(idx) {
-      if (over) return;
-      const t = player[idx];
-      if (!canPlay(t)) return;
-      player.splice(idx, 1);
-      placeOnChain(t);
-      if (player.length === 0) { over = true; document.getElementById("status").textContent = "Tebrikler, oyunu kazandınız!"; render(); return; }
+
+    function playPlayerTile(idx) {
+      if (roundOver) return;
+      const tile = playerHand[idx];
+      if (!tile) return;
+      if (!tryPlace(playerHand, idx, tile)) {
+        NexusCore.beep(240, 0.08, "sawtooth", 0.06);
+        document.getElementById("statusLine").textContent = "Bu taş zincir uçlarına uymuyor!";
+        return;
+      }
+      passes = 0;
+      score += 15;
+      NexusCore.recordScore("domino-arena", score, false);
+      NexusCore.beep(640, 0.05, "triangle", 0.06);
+      if (checkEnd()) { render(); return; }
       botTurn();
-    }
-    function drawTile() {
-      if (over || !pool.length) return;
-      player.push(pool.pop());
       render();
     }
-    function botTurn() {
-      const idx = bot.findIndex(canPlay);
-      if (idx !== -1) {
-        const t = bot.splice(idx, 1)[0];
-        placeOnChain(t);
-        document.getElementById("status").textContent = `Bot [${t[0]}|${t[1]}] oynadı. Sıra sizde.`;
-        if (bot.length === 0) { over = true; document.getElementById("status").textContent = "Bot elini bitirdi, tekrar deneyin!"; }
-      } else if (pool.length) {
-        bot.push(pool.pop());
-        document.getElementById("status").textContent = "Bot taş çekti. Sıra sizde.";
+
+    function drawOrPass() {
+      if (roundOver) return;
+      const { left, right } = ends();
+      const hasPlayable = playerHand.some(t => t[0] === left || t[1] === left || t[0] === right || t[1] === right);
+      if (hasPlayable) {
+        document.getElementById("statusLine").textContent = "Elinde oynayabileceğin uygun taş var!";
+        return;
+      }
+      if (boneyard.length > 0) {
+        playerHand.push(boneyard.pop());
+        NexusCore.beep(520, 0.05, "sine", 0.05);
+        document.getElementById("statusLine").textContent = "Yedekten 1 taş çektin.";
       } else {
-        document.getElementById("status").textContent = "Bot pas geçti. Sıra sizde.";
+        passes++;
+        document.getElementById("statusLine").textContent = "Yedek bitti, pas geçtin.";
+        if (!checkEnd()) botTurn();
       }
       render();
     }
-    function render() {
-      document.getElementById("botCount").textContent = bot.length;
-      document.getElementById("chain").innerHTML = chain.map(t => `<span class="tile">${t[0]}|${t[1]}</span>`).join("");
-      const h = document.getElementById("hand");
-      h.innerHTML = "";
-      player.forEach((t, i) => {
-        const ok = canPlay(t);
-        const btn = document.createElement("button");
-        btn.className = "tile" + (ok ? " playable" : "");
-        btn.textContent = `${t[0]}|${t[1]}`;
-        btn.onclick = () => playPlayer(i);
-        h.appendChild(btn);
-      });
+
+    function botTurn() {
+      if (roundOver) return;
+      const { left, right } = ends();
+      const idx = botHand.findIndex(t => t[0] === left || t[1] === left || t[0] === right || t[1] === right);
+      if (idx !== -1) {
+        tryPlace(botHand, idx, botHand[idx]);
+        passes = 0;
+        document.getElementById("statusLine").textContent = "Rakip taş oynadı. Sıra sende!";
+      } else if (boneyard.length > 0) {
+        botHand.push(boneyard.pop());
+        document.getElementById("statusLine").textContent = "Rakip yedekten taş çekti. Sıra sende!";
+      } else {
+        passes++;
+        document.getElementById("statusLine").textContent = "Rakip pas geçti. Sıra sende!";
+      }
+      checkEnd();
     }
-    start();
+
+    function checkEnd() {
+      if (playerHand.length === 0) {
+        roundOver = true;
+        const pts = 120 + botHand.reduce((s, t) => s + t[0] + t[1], 0) * 5;
+        score += pts;
+        NexusCore.recordMatchResult("domino-arena", true, score);
+        document.getElementById("statusLine").textContent = `Tebrikler! Elini bitirdin (+${pts} puan & +120 Altın).`;
+        return true;
+      }
+      if (botHand.length === 0) {
+        roundOver = true;
+        NexusCore.recordMatchResult("domino-arena", false, score);
+        document.getElementById("statusLine").textContent = "Rakip elini bitirdi! 'Yeni El' ile tekrar deneyebilirsin.";
+        return true;
+      }
+      if (passes >= 2 && boneyard.length === 0) {
+        roundOver = true;
+        const pSum = playerHand.reduce((s, t) => s + t[0] + t[1], 0);
+        const bSum = botHand.reduce((s, t) => s + t[0] + t[1], 0);
+        const won = pSum <= bSum;
+        if (won) score += 80;
+        NexusCore.recordMatchResult("domino-arena", won, score);
+        document.getElementById("statusLine").textContent = won
+          ? `Oyun kilitlendi; daha az puanla kazandın! (+80 puan)`
+          : `Oyun kilitlendi; rakibin puanı daha düşüktü.`;
+        return true;
+      }
+      return false;
+    }
+
+    function render() {
+      const prof = NexusCore.getProfile();
+      document.getElementById("valBot").textContent = botHand.length;
+      document.getElementById("valScore").textContent = score;
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["domino-arena"]) || 0;
+
+      document.getElementById("chainBox").innerHTML = chain.map(t =>
+        `<div class="tile" style="cursor:default;"><span>${t[0]}</span><span class="sep"></span><span>${t[1]}</span></div>`
+      ).join("");
+
+      document.getElementById("handBox").innerHTML = playerHand.map((t, i) =>
+        `<div class="tile" onclick="playPlayerTile(${i})"><span>${t[0]}</span><span class="sep"></span><span>${t[1]}</span></div>`
+      ).join("");
+    }
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblScore").textContent = NexusCore.t("score");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", render);
+    applyLang();
+    startRound();
   </script>
 </body>
 </html>
