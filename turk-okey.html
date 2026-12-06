@@ -3,48 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>101 Okey Plus — Masa Görseli</title>
+  <title>Okey & 101 Masa — Kredi ve Puan</title>
   <style>
-    :root {
-      --bg-teal-1: #164e63;
-      --bg-teal-2: #0c2d3d;
-      --bg-teal-3: #071924;
-      --grid-bg: #112d42;
-      --grid-line: rgba(125, 211, 252, 0.12);
-      --gold: #fbbf24;
-      --accent: #38bdf8;
-      --green: #16a34a;
-      --red: #dc2626;
-      --blue: #1d4ed8;
-      --black: #0f172a;
-      --yellow: #eab308;
-      --wood-top: #e09f24;
-      --wood-mid: #b9770e;
-      --wood-bot: #7c4700;
-      --slot-bg: #5c3300;
-      --tile-top: #ffffff;
-      --tile-bot: #e6dfd3;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
       user-select: none;
     }
 
     body {
       min-height: 100vh;
-      background-color: var(--bg-teal-2);
+      background-color: #0d364a;
       background-image:
-        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.12), transparent 40%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 2px, transparent 2.5px),
-        radial-gradient(circle at 25px 25px, rgba(255, 255, 255, 0.03) 2px, transparent 2.5px),
-        linear-gradient(180deg, var(--bg-teal-1) 0%, var(--bg-teal-2) 55%, var(--bg-teal-3) 100%);
-      background-size: 100% 100%, 100% 100%, 50px 50px, 50px 50px, 100% 100%;
-      color: #f8fafc;
+        radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.22), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
+        linear-gradient(180deg, #175775 0%, #0b2d3e 65%, #071924 100%);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -52,174 +29,203 @@
       gap: 4px;
     }
 
-    /* Üst Bilgi & Bildirim Şeridi */
-    .top-strip {
+    /* Üst Bar */
+    .top-bar {
       width: 100%;
       max-width: 1240px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       min-height: 28px;
-      font-size: 0.76rem;
+      flex-wrap: wrap;
     }
 
-    .banner-msg {
-      background: linear-gradient(90deg, rgba(14, 116, 144, 0.9), rgba(8, 47, 73, 0.95));
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      border-radius: 999px;
-      padding: 3px 14px;
-      font-weight: 800;
-      color: #fef08a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 560px;
-    }
-
-    .top-controls {
+    .top-left-group {
       display: flex;
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
     }
 
-    .hud-tag {
-      background: rgba(6, 20, 31, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 7px;
-      padding: 2px 8px;
+    .wallet-badge {
+      background: linear-gradient(180deg, #1e293b, #080d16);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 6px;
+      padding: 2px 9px;
       font-size: 0.72rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .point-badge {
+      background: linear-gradient(180deg, #1e293b, #080d16);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+
+    .status-ticker {
+      background: rgba(6, 22, 33, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
       font-weight: 800;
+      color: #e0f2fe;
     }
 
-    .hud-tag b {
-      color: var(--gold);
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
 
-    select.mini-sel {
-      background: #071924;
+    .mini-ctrl {
+      background: linear-gradient(180deg, #1e293b, #0b1320);
       color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 0.72rem;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.69rem;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .shop-pill {
-      background: linear-gradient(180deg, #84cc16, #4d7c0f);
-      color: #fff;
-      border: 1px solid #d9f99d;
-      border-radius: 8px;
+    .ad-refill-btn {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
       padding: 2px 9px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
       cursor: pointer;
     }
 
-    /* Ana Masa Alanı */
-    .table-stage {
+    .new-hand-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #062033;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Ana Sahne */
+    .stage-grid {
       width: 100%;
       max-width: 1240px;
       display: grid;
-      grid-template-columns: 96px minmax(0, 1fr) 96px;
+      grid-template-columns: 82px minmax(0, 1fr) 82px;
       gap: 6px;
       align-items: center;
     }
 
-    @media (max-width: 900px) {
-      .table-stage {
+    @media (max-width: 880px) {
+      .stage-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    /* Sol ve Sağ Oyuncu Sütunları */
-    .side-col {
+    /* Sol & Sağ Oyuncu Sütunu */
+    .wing-col {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       height: 100%;
-      padding: 6px 0;
+      padding: 2px 0;
     }
 
-    .side-seat-row {
+    .wing-tile-box {
+      width: 38px;
+      height: 48px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(226, 232, 240, 0.45);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .wing-player {
       display: flex;
       align-items: center;
       gap: 4px;
     }
 
-    .side-plate {
-      width: 28px;
-      height: 158px;
-      border-radius: 7px;
-      background: linear-gradient(180deg, #1e293b, #090d16);
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    .name-card-v {
+      width: 26px;
+      height: 146px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #1e293b, #070b14);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 2px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      padding: 4px 2px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.6);
     }
 
-    .side-plate.active-turn {
+    .name-card-v.turn-glow {
       border-color: #a3e635;
-      box-shadow: 0 0 12px rgba(163, 230, 53, 0.75);
+      box-shadow: 0 0 12px rgba(163, 230, 53, 0.85);
     }
 
-    .avatar-mini {
-      width: 20px;
-      height: 20px;
-      border-radius: 4px;
+    .avatar-sq {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
       background: linear-gradient(135deg, #64748b, #334155);
       display: grid;
       place-items: center;
-      font-size: 0.72rem;
-    }
-
-    .vert-name {
-      writing-mode: vertical-rl;
       font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #e2e8f0;
     }
 
-    .side-icons {
+    .v-text {
+      writing-mode: vertical-rl;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      letter-spacing: 0.4px;
+    }
+
+    .wing-btns {
       display: flex;
       flex-direction: column;
       gap: 4px;
       align-items: center;
     }
 
-    .gift-badge {
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
-    .radio-badge {
-      width: 22px;
-      height: 22px;
+    .radio-ico {
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #475569, #0f172a);
-      border: 1.5px solid #94a3b8;
+      background: radial-gradient(circle at 35% 35%, #64748b, #0f172a);
+      border: 1.5px solid #cbd5e1;
       display: grid;
       place-items: center;
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       cursor: pointer;
     }
 
-    .radio-badge.live {
+    .radio-ico.on {
       background: radial-gradient(circle at 35% 35%, #4ade80, #15803d);
-      border-color: #bbf7d0;
+      border-color: #dcfce7;
     }
 
-    /* Orta Izgara Bölgesi */
-    .center-zone {
+    /* Orta Masa Bölgesi */
+    .center-area {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -227,59 +233,59 @@
       width: 100%;
     }
 
-    .top-player-bar {
+    .north-header {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(7, 25, 36, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 8px;
-      padding: 2px 10px;
+      background: linear-gradient(180deg, #1e293b, #090e18);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 7px;
+      padding: 2px 12px;
       font-size: 0.72rem;
       font-weight: 800;
     }
 
-    .top-player-bar.active-turn {
+    .north-header.turn-glow {
       border-color: #a3e635;
-      box-shadow: 0 0 10px rgba(163, 230, 53, 0.55);
+      box-shadow: 0 0 10px rgba(163, 230, 53, 0.7);
     }
 
-    .grid-and-right {
+    .board-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 82px 66px;
+      grid-template-columns: minmax(0, 1fr) 82px 84px;
       gap: 6px;
       width: 100%;
-      max-width: 960px;
+      max-width: 940px;
       align-items: stretch;
     }
 
     @media (max-width: 720px) {
-      .grid-and-right {
+      .board-row {
         grid-template-columns: minmax(0, 1fr) 74px;
       }
-      .draw-rail {
+      .tile-stack-col {
         display: none;
       }
     }
 
-    /* Çift Bölmeli 101 Plus Izgara Tahtası */
-    .split-grid-board {
+    /* Çift Bölmeli Izgara */
+    .grid-board {
       position: relative;
-      height: 256px;
-      background-color: var(--grid-bg);
+      height: 252px;
+      background-color: #102e44;
       background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
       background-size: 28px 34px;
-      border: 2px solid rgba(148, 163, 184, 0.35);
-      border-radius: 6px;
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+      border: 2px solid rgba(186, 230, 253, 0.35);
+      border-radius: 5px;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.7);
       display: grid;
       grid-template-columns: 1fr 1fr;
       overflow: hidden;
     }
 
-    .grid-half {
+    .board-pane {
       position: relative;
       padding: 6px 8px;
       display: flex;
@@ -288,50 +294,66 @@
       gap: 5px;
     }
 
-    .grid-half:first-child {
+    .board-pane:first-child {
       border-right: 1.5px solid rgba(226, 232, 240, 0.35);
     }
 
-    .watermark-101 {
+    .ribbon-watermark {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: space-around;
       pointer-events: none;
-      opacity: 0.14;
-      font-size: 2.3rem;
+      opacity: 0.13;
+      color: #bae6fd;
+    }
+
+    .ribbon-mark {
+      width: 118px;
+      height: 76px;
+      border: 3px solid currentColor;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       font-weight: 900;
-      letter-spacing: 2px;
-      color: #93c5fd;
+      line-height: 1;
     }
 
-    .wm-badge {
-      border: 2px solid currentColor;
-      border-radius: 8px;
-      padding: 2px 10px;
-      transform: rotate(-4deg);
+    .ribbon-mark span:first-child {
+      font-size: 2.1rem;
     }
 
-    .meld-group-box {
+    .ribbon-mark span:last-child {
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      background: currentColor;
+      color: #102e44;
+      padding: 1px 7px;
+      border-radius: 3px;
+      margin-top: 2px;
+    }
+
+    .placed-meld {
       position: relative;
       z-index: 2;
       display: inline-flex;
-      align-items: center;
       gap: 1px;
-      background: rgba(6, 18, 28, 0.35);
       padding: 2px;
-      border-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      background: rgba(3, 12, 20, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       cursor: pointer;
     }
 
-    .meld-group-box:hover {
-      border-color: var(--gold);
+    .placed-meld:hover {
+      border-color: #fde047;
     }
 
-    /* Sağ Durum, Gösterge ve Deste Paneli */
-    .status-col {
+    /* Sağ Bilgi & Gösterge Sütunu */
+    .side-meta-col {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -339,302 +361,307 @@
       gap: 4px;
     }
 
-    .mode-pill-btn {
+    .state-badge-btn {
       width: 100%;
-      padding: 4px 4px;
+      padding: 4px 3px;
       border-radius: 6px;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 900;
       text-align: center;
-      color: #fff;
-      background: linear-gradient(180deg, #1e40af, #172554);
-      border: 1px solid rgba(147, 197, 253, 0.45);
+      color: #ffffff;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 1px solid rgba(148, 163, 184, 0.45);
       cursor: pointer;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
     }
 
-    .mode-pill-btn.active-green {
+    .state-badge-btn.green-on {
       background: linear-gradient(180deg, #22c55e, #15803d);
       border-color: #bbf7d0;
     }
 
-    .gosterge-box {
+    .ind-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      margin-top: 2px;
     }
 
-    .gosterge-title {
-      font-size: 0.62rem;
+    .ind-cap {
+      font-size: 0.6rem;
       font-weight: 800;
       color: #cbd5e1;
     }
 
-    .draw-rail {
-      background: rgba(14, 41, 61, 0.72);
-      border: 1px solid rgba(125, 211, 252, 0.25);
-      border-radius: 6px;
+    /* Sağ Dikey Taş Kulesi */
+    .tile-stack-col {
+      background: rgba(13, 41, 62, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 5px;
+      padding: 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 4px;
-      gap: 6px;
+      gap: 4px;
     }
 
-    /* Alt Oyuncu & Eylem Çubuğu */
-    .bottom-meta-bar {
+    .stack-tower {
+      width: 36px;
+      height: 158px;
+      border-radius: 5px;
+      background: rgba(6, 20, 31, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 3px;
+      gap: 2px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .tower-layer {
+      width: 28px;
+      height: 7px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ffffff, #dfd6c5);
+      border: 1px solid #94a3b8;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .tower-badge {
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    /* Alt Oyuncu Satırı ve İşlem Butonları */
+    .south-bar {
       width: 100%;
-      max-width: 960px;
+      max-width: 940px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .player-nametag {
+    .south-identity {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: linear-gradient(180deg, #1e293b, #090d16);
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      flex-wrap: wrap;
+    }
+
+    .south-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #1e293b, #070b14);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
       border-radius: 7px;
-      padding: 3px 10px;
-      font-size: 0.74rem;
+      padding: 2px 10px;
+      font-size: 0.72rem;
       font-weight: 800;
     }
 
-    .player-nametag.active-turn {
+    .south-card.turn-glow {
       border-color: #a3e635;
-      box-shadow: 0 0 10px rgba(163, 230, 53, 0.6);
+      box-shadow: 0 0 10px rgba(163, 230, 53, 0.7);
     }
 
-    .baraj-badge {
+    .score-pill-blue {
       background: linear-gradient(180deg, #3b82f6, #1d4ed8);
       border: 1.5px solid #bfdbfe;
       border-radius: 8px;
       padding: 2px 10px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
-      color: #fff;
+      color: #ffffff;
     }
 
-    .action-strip {
+    .cmd-strip {
       display: flex;
       align-items: center;
       gap: 4px;
       flex-wrap: wrap;
     }
 
-    .act-btn {
-      padding: 4px 8px;
+    .cmd-b {
+      padding: 3px 7px;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #f8fafc;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .act-btn:hover:not(:disabled) {
-      border-color: var(--gold);
-    }
-
-    .act-btn:disabled {
-      opacity: 0.38;
+    .cmd-b:disabled {
+      opacity: 0.35;
       cursor: not-allowed;
     }
 
-    .act-btn.green {
-      background: linear-gradient(180deg, #22c55e, #15803d);
-      color: #052e16;
-      border: none;
-    }
+    .cmd-b.g { background: linear-gradient(180deg, #22c55e, #15803d); color: #052e16; border: none; }
+    .cmd-b.y { background: linear-gradient(180deg, #facc15, #ca8a04); color: #1c1917; border: none; }
+    .cmd-b.b { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #082f49; border: none; }
+    .cmd-b.r { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #ffffff; border: none; }
 
-    .act-btn.gold {
-      background: linear-gradient(180deg, #facc15, #ca8a04);
-      color: #1c1917;
-      border: none;
-    }
-
-    .act-btn.sky {
-      background: linear-gradient(180deg, #38bdf8, #0284c7);
-      color: #082f49;
-      border: none;
-    }
-
-    .act-btn.red {
-      background: linear-gradient(180deg, #ef4444, #b91c1c);
-      color: #fff;
-      border: none;
-    }
-
-    /* Ahşap Istaka ve Yan Diz Butonları */
-    .rack-wrapper {
+    /* Ahşap Istaka & Yan Diz Butonları */
+    .rack-stage {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1060px;
       display: grid;
-      grid-template-columns: 58px minmax(0, 1fr) 58px;
+      grid-template-columns: 60px minmax(0, 1fr) 60px;
       gap: 5px;
       align-items: stretch;
     }
 
     @media (max-width: 720px) {
-      .rack-wrapper {
+      .rack-stage {
         grid-template-columns: 1fr;
       }
-      .side-sort-btn {
+      .sort-wing-btn {
         flex-direction: row !important;
         height: 36px !important;
       }
     }
 
-    .side-sort-btn {
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    .sort-wing-btn {
+      background: linear-gradient(180deg, #2563eb, #172554);
       border: 1.5px solid #93c5fd;
       border-radius: 10px;
-      color: #fff;
+      color: #ffffff;
       font-weight: 900;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
       cursor: pointer;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.65);
     }
 
-    .side-sort-btn:hover {
-      filter: brightness(1.08);
+    .mini-card-icon {
+      display: inline-flex;
+      gap: 1px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      background: #ffffff;
+      color: #dc2626;
+      padding: 1px 3px;
+      border-radius: 2px;
     }
 
-    .wood-rack {
-      background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 48%, var(--wood-bot) 100%);
-      border-radius: 12px;
+    .rack-body {
+      background: linear-gradient(180deg, #e7a928 0%, #c68112 48%, #854d04 100%);
+      border-radius: 10px;
       padding: 6px 8px;
-      border: 1.5px solid #fde68a;
-      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 10px 22px rgba(0, 0, 0, 0.7);
+      border: 1.5px solid #fef08a;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 10px 22px rgba(0, 0, 0, 0.75);
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
 
-    .rack-row {
+    .rack-line {
       display: grid;
       grid-template-columns: repeat(13, minmax(0, 1fr));
       gap: 4px;
     }
 
     @media (max-width: 760px) {
-      .rack-row {
+      .rack-line {
         grid-template-columns: repeat(7, minmax(0, 1fr));
       }
     }
 
-    .rack-slot {
-      height: 54px;
-      border-radius: 5px;
-      background: var(--slot-bg);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72);
+    .rack-cell {
+      height: 56px;
+      border-radius: 4px;
+      background: #613503;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Klasik Okey Taşı */
-    .okey-tile {
-      width: 38px;
-      height: 50px;
+    /* Okey Taşı */
+    .tile-obj {
+      width: 39px;
+      height: 52px;
       border-radius: 5px;
-      background: linear-gradient(180deg, var(--tile-top) 0%, var(--tile-bot) 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f1ece1 75%, #dfd6c5 100%);
       border: 1px solid #cbd5e1;
-      box-shadow: 0 3px 0 #94a3b8, 0 5px 9px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 3px 0 #94a3b8, 0 5px 8px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 3px 2px 4px;
+      padding: 4px 2px 5px;
       cursor: pointer;
       transition: transform 0.1s ease;
     }
 
-    .okey-tile.sm {
-      width: 28px;
-      height: 38px;
+    .tile-obj.sm {
+      width: 30px;
+      height: 41px;
       border-radius: 4px;
-      padding: 2px 1px 3px;
-      box-shadow: 0 2px 0 #94a3b8, 0 3px 6px rgba(0, 0, 0, 0.45);
+      padding: 3px 1px 4px;
+      box-shadow: 0 2px 0 #94a3b8, 0 3px 5px rgba(0, 0, 0, 0.5);
     }
 
-    .okey-tile.picked {
+    .tile-obj.picked {
       transform: translateY(-5px);
-      box-shadow: 0 7px 0 #94a3b8, 0 0 0 2px #38bdf8, 0 10px 14px rgba(56, 189, 248, 0.4);
+      box-shadow: 0 7px 0 #94a3b8, 0 0 0 2px #38bdf8, 0 10px 14px rgba(56, 189, 248, 0.45);
     }
 
-    .okey-tile.okey-mark {
-      box-shadow: 0 3px 0 #94a3b8, 0 0 0 2px #fbbf24, 0 0 10px rgba(251, 191, 36, 0.7);
+    .tile-obj.okey-ring {
+      box-shadow: 0 3px 0 #94a3b8, 0 0 0 2px #facc15, 0 0 10px rgba(250, 204, 21, 0.75);
     }
 
-    .okey-tile.isler-mark {
+    .tile-obj.isler-ring {
       box-shadow: 0 3px 0 #94a3b8, 0 0 0 2px #22c55e;
     }
 
-    .tile-num {
-      font-size: 1.02rem;
+    .t-num {
+      font-size: 1.16rem;
       font-weight: 900;
       line-height: 1.05;
     }
 
-    .okey-tile.sm .tile-num {
-      font-size: 0.74rem;
+    .tile-obj.sm .t-num {
+      font-size: 0.88rem;
     }
 
-    .tile-pip-row {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-    }
-
-    .tile-sub {
-      font-size: 0.44rem;
-      font-weight: 900;
-      line-height: 1;
-      opacity: 0.85;
-    }
-
-    .okey-tile.sm .tile-sub {
-      display: none;
-    }
-
-    .tile-dimple {
-      width: 9px;
-      height: 9px;
+    .t-hole {
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #cbd5e1, #94a3b8);
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
-    .okey-tile.sm .tile-dimple {
-      width: 6px;
-      height: 6px;
+    .tile-obj.sm .t-hole {
+      width: 8px;
+      height: 8px;
     }
 
-    .target-dot {
-      width: 11px;
-      height: 11px;
+    .t-target {
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       border: 2px solid #dc2626;
       display: grid;
       place-items: center;
     }
 
-    .target-dot::after {
+    .t-target::after {
       content: "";
       width: 4px;
       height: 4px;
@@ -642,178 +669,280 @@
       background: #dc2626;
     }
 
-    .c-red { color: var(--red); }
-    .c-blue { color: var(--blue); }
-    .c-black { color: var(--black); }
-    .c-yellow { color: #ca8a04; }
+    .c-red { color: #dc2626; }
+    .c-blue { color: #1d4ed8; }
+    .c-black { color: #0f172a; }
+    .c-yellow { color: #eab308; }
+
+    /* Adsterra / AdSense Reklam Yuvası & Modal */
+    .ad-banner-slot {
+      width: 100%;
+      max-width: 1060px;
+      min-height: 44px;
+      background: rgba(6, 22, 33, 0.78);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.68rem;
+      color: #cbd5e1;
+    }
+
+    .ad-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 15, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .ad-modal-backdrop.open {
+      display: flex;
+    }
+
+    .ad-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, #132c3d, #091722);
+      border: 1.5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .ad-network-box {
+      min-height: 110px;
+      border-radius: 8px;
+      background: rgba(5, 16, 25, 0.85);
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: #fef08a;
+    }
   </style>
 </head>
 <body>
-  <!-- Üst Şerit -->
-  <div class="top-strip">
-    <div id="bannerMsg" class="banner-msg">101 Okey Plus masası hazır · 22 taşla başladın</div>
+  <div class="top-bar">
+    <div class="top-left-group">
+      <div class="wallet-badge">Kredi: <span id="hudCredits">300</span></div>
+      <div class="point-badge">Puan: <span id="hudPoints">0</span></div>
+      <div id="statusTicker" class="status-ticker">Masa hazırlanıyor...</div>
+    </div>
 
-    <div class="top-controls">
-      <div class="hud-tag">Çip: <b id="chipVal">0</b></div>
-      <div class="hud-tag">Galibiyet: <b id="winVal">0</b></div>
+    <div class="top-right-group">
+      <select id="tableTierSel" class="mini-ctrl" onchange="setTableTier(this.value)">
+        <option value="bronze" selected>Bronz Masa (Giriş 50 · Ödül +120)</option>
+        <option value="silver">Gümüş Masa (Giriş 150 · Ödül +360)</option>
+        <option value="gold">Altın Masa (Giriş 300 · Ödül +720)</option>
+      </select>
 
-      <select id="foldSel" class="mini-sel" onchange="setFoldMode(this.value)">
+      <select id="gameKindSel" class="mini-ctrl" onchange="setGameKind(this.value)">
+        <option value="101" selected>101 Okey</option>
+        <option value="duz">Düz Okey</option>
+      </select>
+
+      <select id="foldSel" class="mini-ctrl" onchange="setFold(this.value)">
         <option value="std" selected>Katlamasız</option>
         <option value="kat">Katlamalı</option>
       </select>
 
-      <select id="roundSel" class="mini-sel" onchange="setRounds(this.value)">
+      <select id="roundSel" class="mini-ctrl" onchange="setRounds(this.value)">
         <option value="1" selected>1 El</option>
         <option value="2">2 El</option>
         <option value="3">3 El</option>
         <option value="4">4 El</option>
       </select>
 
-      <select id="assistSel" class="mini-sel" onchange="assisted = this.value === 'on'; renderAll();">
+      <select id="assistSel" class="mini-ctrl" onchange="assisted = this.value === 'on'; renderAll();">
         <option value="on" selected>Yardımlı</option>
         <option value="off">Yardımsız</option>
       </select>
 
-      <select id="soundSel" class="mini-sel" onchange="soundEnabled = this.value === 'on'">
+      <select id="soundSel" class="mini-ctrl" onchange="soundEnabled = this.value === 'on'">
         <option value="on" selected>🔊 Ses</option>
         <option value="off">🔇 Sessiz</option>
       </select>
 
-      <button class="shop-pill" onclick="startNextRound()">SATIN AL / YENİ EL</button>
+      <button class="ad-refill-btn" onclick="openAdRefillModal()">Reklam İzle (+250 Kredi)</button>
+      <button class="new-hand-btn" onclick="startNextRound()">YENİ EL</button>
     </div>
   </div>
 
-  <!-- Masa Sahnesi -->
-  <div class="table-stage">
-    <!-- Sol Oyuncu (Batı) -->
-    <div class="side-col">
-      <div id="thrownWestSlot"></div>
+  <div class="stage-grid">
+    <!-- Sol Oyuncu -->
+    <div class="wing-col">
+      <div id="wingTopLeft" class="wing-tile-box" onclick="takeThrown()"></div>
 
-      <div class="side-seat-row">
-        <div id="seatWestPlate" class="side-plate">
-          <div class="avatar-mini">👤</div>
-          <span class="vert-name">M71536243</span>
+      <div class="wing-player">
+        <div id="westCard" class="name-card-v">
+          <div class="avatar-sq">👤</div>
+          <span id="westNameTxt" class="v-text">N9B2V6</span>
         </div>
-        <div class="side-icons">
-          <span class="gift-badge" title="Hediye">🎁</span>
-          <button id="radioWest" class="radio-badge" onclick="toggleRadio('radioWest')">📻</button>
+        <div class="wing-btns">
+          <button id="radW" class="radio-ico" onclick="toggleRad('radW')">📻</button>
         </div>
       </div>
 
-      <div id="takenWestSlot"></div>
+      <div id="wingBotLeft" class="wing-tile-box" onclick="takeThrown()"></div>
     </div>
 
     <!-- Orta Alan -->
-    <div class="center-zone">
-      <div id="seatNorthBar" class="top-player-bar">
-        <span>👤 Kuzey</span>
-        <span id="northMeta">21 taş · Kapalı · 0</span>
+    <div class="center-area">
+      <div id="northCard" class="north-header">
+        <span>👤 <b id="northNameTxt">P3R8L2</b></span>
+        <span id="northInfo">21 taş · Kapalı · Ceza: 0</span>
       </div>
 
-      <div class="grid-and-right">
-        <!-- İki Bölmeli Izgara -->
-        <div class="split-grid-board">
-          <div class="watermark-101">
-            <div class="wm-badge">101<br />PLUS</div>
-            <div class="wm-badge">101<br />PLUS</div>
+      <div class="board-row">
+        <div class="grid-board">
+          <div class="ribbon-watermark">
+            <div class="ribbon-mark"><span id="wmTopL">101</span><span id="wmBotL">OKEY</span></div>
+            <div class="ribbon-mark"><span id="wmTopR">101</span><span id="wmBotR">OKEY</span></div>
           </div>
-          <div id="gridLeft" class="grid-half"></div>
-          <div id="gridRight" class="grid-half"></div>
+          <div id="paneL" class="board-pane"></div>
+          <div id="paneR" class="board-pane"></div>
         </div>
 
-        <!-- Sağ Durum ve Gösterge Paneli -->
-        <div class="status-col">
-          <button class="mode-pill-btn" onclick="cyclePlayStyle()">Tek</button>
-          <button id="assistPillBtn" class="mode-pill-btn active-green" onclick="toggleAssist()">Yardımlı</button>
-          <button id="foldPillBtn" class="mode-pill-btn" onclick="toggleFold()">Katlamasız</button>
-          <button id="roundPillBtn" class="mode-pill-btn" onclick="cycleRoundQuick()">1 El</button>
+        <div class="side-meta-col">
+          <button id="badgeKind" class="state-badge-btn" onclick="toggleGameKindBtn()">101 Okey</button>
+          <button id="badgeAssist" class="state-badge-btn green-on" onclick="toggleAssistBtn()">Yardımlı</button>
+          <button id="badgeFold" class="state-badge-btn" onclick="toggleFoldBtn()">Katlamasız</button>
+          <button id="badgeRound" class="state-badge-btn" onclick="cycleRoundBtn()">1 El</button>
 
-          <div class="gosterge-box">
-            <span class="gosterge-title">Gösterge</span>
-            <div id="gostergeTileSlot"></div>
+          <div class="ind-wrap">
+            <span class="ind-cap">Gösterge</span>
+            <div id="indBox"></div>
           </div>
-
-          <div id="discardSlot"></div>
         </div>
 
-        <!-- Sağ Dikey Deste / İşlem Şeridi -->
-        <div class="draw-rail">
-          <button class="act-btn green" style="width:100%;padding:5px 2px;" onclick="drawTile()" title="Çek">ÇEK<br /><b id="deckCountTxt">52</b></button>
-          <button class="act-btn gold" style="width:100%;padding:5px 2px;" onclick="quickAttach()" title="Hızlı İşle">İŞLE</button>
-          <button class="act-btn red" style="width:100%;padding:5px 2px;" onclick="dropTile()" title="Taş At">AT</button>
+        <div class="tile-stack-col">
+          <div class="stack-tower" onclick="drawTile()" title="Deste">
+            <div id="towerLayers" style="display:flex;flex-direction:column-reverse;gap:2px;width:100%;align-items:center;"></div>
+          </div>
+          <span id="deckNum" class="tower-badge">0</span>
+          <div id="discBox" class="wing-tile-box" style="width:32px;height:42px;" onclick="takeThrown()"></div>
         </div>
       </div>
 
-      <!-- Alt Oyuncu Bilgisi ve Eylem Butonları -->
-      <div class="bottom-meta-bar">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button id="radioSouth" class="radio-badge" onclick="toggleRadio('radioSouth')">📻</button>
-          <div id="seatSouthTag" class="player-nametag active-turn">
-            <span>👤 M71536864</span>
-            <span>🎁</span>
+      <div class="south-bar">
+        <div class="south-identity">
+          <button id="radS" class="radio-ico" onclick="toggleRad('radS')">📻</button>
+          <div id="southCard" class="south-card turn-glow">
+            <span>👤 <b id="southNameTxt">K7X4M9</b></span>
           </div>
-          <div id="barajVal" class="baraj-badge">120</div>
-          <div id="penSummary" class="hud-tag">Ceza: <b id="myPenTxt">0</b></div>
+          <div id="barajBox" class="score-pill-blue">102+</div>
+          <div class="status-ticker">Ceza: <b id="myPen">0</b></div>
         </div>
 
-        <div class="action-strip">
-          <button id="btnDraw" class="act-btn green" onclick="drawTile()">Çek</button>
-          <button id="btnTake" class="act-btn" onclick="takeThrown()">Soldan Al</button>
-          <button id="btnOpenPts" class="act-btn gold" onclick="openByPoints()">Seri Aç</button>
-          <button id="btnOpenPairs" class="act-btn gold" onclick="openByPairs()">Çift Aç</button>
-          <button id="btnAttach" class="act-btn green" onclick="quickAttach()">Hızlı İşle</button>
-          <button id="btnFinish" class="act-btn sky" onclick="finishHand(false)">Bitir</button>
-          <button id="btnElden" class="act-btn sky" onclick="finishHand(true)">Elden Bit</button>
-          <button id="btnDrop" class="act-btn red" onclick="dropTile()">At</button>
-          <button class="act-btn" onclick="swapSelected()">Kaydır</button>
+        <div class="cmd-strip">
+          <button id="btnDraw" class="cmd-b g" onclick="drawTile()">Çek</button>
+          <button id="btnTake" class="cmd-b" onclick="takeThrown()">Soldan Al</button>
+          <button id="btnOpenPts" class="cmd-b y" onclick="openByPoints()">Seri Aç</button>
+          <button id="btnOpenPairs" class="cmd-b y" onclick="openByPairs()">Çift Aç</button>
+          <button id="btnAttach" class="cmd-b g" onclick="quickAttach()">Hızlı İşle</button>
+          <button id="btnFinish" class="cmd-b b" onclick="finishHand(false)">Bitir</button>
+          <button id="btnElden" class="cmd-b b" onclick="finishHand(true)">Elden Bit</button>
+          <button id="btnDrop" class="cmd-b r" onclick="dropTile()">At</button>
+          <button class="cmd-b" onclick="swapSelected()">Kaydır</button>
         </div>
       </div>
     </div>
 
-    <!-- Sağ Oyuncu (Doğu) -->
-    <div class="side-col">
-      <div id="thrownEastSlot"></div>
+    <!-- Sağ Oyuncu -->
+    <div class="wing-col">
+      <div id="wingTopRight" class="wing-tile-box" onclick="takeThrown()"></div>
 
-      <div class="side-seat-row">
-        <div class="side-icons">
-          <button id="radioEast" class="radio-badge" onclick="toggleRadio('radioEast')">📻</button>
-          <span class="gift-badge" title="Hediye">🎁</span>
+      <div class="wing-player">
+        <div class="wing-btns">
+          <button id="radE" class="radio-ico" onclick="toggleRad('radE')">📻</button>
         </div>
-        <div id="seatEastPlate" class="side-plate">
-          <div class="avatar-mini">👤</div>
-          <span class="vert-name">M71536605</span>
+        <div id="eastCard" class="name-card-v">
+          <div class="avatar-sq">👤</div>
+          <span id="eastNameTxt" class="v-text">T5Q8W1</span>
         </div>
       </div>
 
-      <div id="takenEastSlot"></div>
+      <div id="wingBotRight" class="wing-tile-box" onclick="takeThrown()"></div>
     </div>
   </div>
 
-  <!-- Alt Ahşap Istaka ve Yan Diz Butonları -->
-  <div class="rack-wrapper">
-    <button class="side-sort-btn" onclick="sortPairs()">
-      <span>🃏</span>
+  <!-- Alt Ahşap Istaka -->
+  <div class="rack-stage">
+    <button class="sort-wing-btn" onclick="sortPairs()">
+      <span class="mini-card-icon">5 5</span>
       <span>ÇİFT</span>
       <span>DİZ</span>
     </button>
 
-    <div class="wood-rack">
-      <div id="rackRowTop" class="rack-row"></div>
-      <div id="rackRowBot" class="rack-row"></div>
+    <div class="rack-body">
+      <div id="rackTop" class="rack-line"></div>
+      <div id="rackBot" class="rack-line"></div>
     </div>
 
-    <button class="side-sort-btn" onclick="sortSeries()">
-      <span>🎴</span>
+    <button class="sort-wing-btn" onclick="sortSeries()">
+      <span class="mini-card-icon">1 2 3</span>
       <span>SERİ</span>
       <span>DİZ</span>
     </button>
   </div>
 
-  <script>
-    const PROFILE_KEY = "ync_arcade_profile_v1";
-    const COLORS = ["red", "blue", "black", "yellow"];
-    const COLOR_SHORT = { red: "KRM", blue: "MAV", black: "SYH", yellow: "SAR" };
+  <!-- Adsterra / AdSense Reklam Bağlantı Alanı -->
+  <div id="adSlotContainer" class="ad-banner-slot">
+    <span id="adProviderLabel">Reklam Yuvası (Adsterra / AdSense Bağlantısına Hazır)</span>
+    <span id="tableRewardInfo">Masa Ödülü: +120 Kredi · +100 Puan</span>
+  </div>
 
+  <!-- Reklam İzleyerek Kredi Yenileme Penceresi -->
+  <div id="adModal" class="ad-modal-backdrop">
+    <div class="ad-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.9rem;color:#fde047;">Kredi Yenileme (+250 Kredi)</strong>
+        <button class="cmd-b r" onclick="closeAdModal()">Kapat</button>
+      </div>
+
+      <div id="adNetworkMount" class="ad-network-box">
+        <div>Sponsor / Reklam Gösterimi</div>
+        <div id="adCountdownTxt" style="font-weight:900;color:#38bdf8;">Kredi yükleniyor... (3s)</div>
+      </div>
+
+      <button id="claimAdCreditBtn" class="cmd-b g" style="padding:7px;font-size:0.78rem;" disabled onclick="claimAdCredits()">
+        Krediyi Al (+250 Kredi)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const WALLET_KEY = "okey_plus_wallet_v1";
+    const COLORS = ["red", "blue", "black", "yellow"];
+    const PLAYER_CODES = ["K7X4M9", "P3R8L2", "N9B2V6", "T5Q8W1"];
+
+    const TABLE_TIERS = {
+      bronze: { label: "Bronz Masa", entry: 50, rewardCredits: 120, rewardPoints: 100 },
+      silver: { label: "Gümüş Masa", entry: 150, rewardCredits: 360, rewardPoints: 250 },
+      gold:   { label: "Altın Masa", entry: 300, rewardCredits: 720, rewardPoints: 500 }
+    };
+
+    // İsteğe bağlı reklam ağı kancası:
+    // Sayfaya Adsterra veya Google AdSense script'i eklediğinde window.AD_NETWORK_HOOK tanımlayabilirsin.
+    // Örnek: window.AD_NETWORK_HOOK = (mountEl, onReady) => { ... onReady(); };
+
+    let tableTier = "bronze";
+    let gameKind = "101";
     let foldMode = "std";
     let maxRounds = 1;
     let curRound = 1;
@@ -833,26 +962,30 @@
     let reqPairs = 6;
     let roundOver = false;
     let botTimer = null;
+    let adInterval = null;
 
-    function readProfile() {
+    function loadWallet() {
       try {
-        const raw = localStorage.getItem(PROFILE_KEY);
+        const raw = localStorage.getItem(WALLET_KEY);
         if (raw) {
-          const d = JSON.parse(raw);
-          return { gold: Number(d.gold || 0), wins: Number(d.wins || 0), bestScores: d.bestScores || {} };
+          const parsed = JSON.parse(raw);
+          return {
+            credits: typeof parsed.credits === "number" ? parsed.credits : 300,
+            points: typeof parsed.points === "number" ? parsed.points : 0
+          };
         }
       } catch (_) {}
-      return { gold: 0, wins: 0, bestScores: {} };
+      return { credits: 300, points: 0 };
     }
 
-    function writeProfile(p) {
-      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (_) {}
+    function saveWallet(w) {
+      try { localStorage.setItem(WALLET_KEY, JSON.stringify(w)); } catch (_) {}
     }
 
-    function syncHud() {
-      const p = readProfile();
-      document.getElementById("chipVal").textContent = p.gold;
-      document.getElementById("winVal").textContent = p.wins;
+    function syncWalletHud() {
+      const w = loadWallet();
+      document.getElementById("hudCredits").textContent = w.credits;
+      document.getElementById("hudPoints").textContent = w.points;
     }
 
     function playTone(freq, dur = 0.05, kind = "triangle", vol = 0.04) {
@@ -873,48 +1006,107 @@
       } catch (_) {}
     }
 
-    function setBanner(msg) {
-      document.getElementById("bannerMsg").textContent = msg;
+    function setTicker(msg) {
+      document.getElementById("statusTicker").textContent = msg;
     }
 
-    function toggleRadio(id) {
-      document.getElementById(id).classList.toggle("live");
+    function toggleRad(id) {
+      document.getElementById(id).classList.toggle("on");
     }
 
-    function cyclePlayStyle() {
-      // Görsel mod rozeti geçişi
-      playTone(540, 0.04);
+    function setTableTier(tier) {
+      tableTier = TABLE_TIERS[tier] ? tier : "bronze";
+      document.getElementById("tableTierSel").value = tableTier;
+      curRound = 1;
+      setupHand(true);
     }
 
-    function toggleAssist() {
+    function toggleGameKindBtn() {
+      setGameKind(gameKind === "101" ? "duz" : "101");
+    }
+
+    function setGameKind(kind) {
+      gameKind = kind === "duz" ? "duz" : "101";
+      document.getElementById("gameKindSel").value = gameKind;
+      curRound = 1;
+      setupHand(true);
+    }
+
+    function toggleAssistBtn() {
       assisted = !assisted;
       document.getElementById("assistSel").value = assisted ? "on" : "off";
       renderAll();
     }
 
-    function toggleFold() {
-      setFoldMode(foldMode === "std" ? "kat" : "std");
+    function toggleFoldBtn() {
+      setFold(foldMode === "std" ? "kat" : "std");
     }
 
-    function setFoldMode(mode) {
-      foldMode = mode;
+    function setFold(mode) {
+      foldMode = mode === "kat" ? "kat" : "std";
       document.getElementById("foldSel").value = mode;
-      document.getElementById("foldPillBtn").textContent = mode === "kat" ? "Katlamalı" : "Katlamasız";
       curRound = 1;
       setupHand(true);
     }
 
-    function cycleRoundQuick() {
-      const next = curRound >= 4 ? 1 : curRound + 1;
-      setRounds(next);
+    function cycleRoundBtn() {
+      setRounds(curRound >= 4 ? 1 : curRound + 1);
     }
 
     function setRounds(n) {
       maxRounds = Math.min(4, Math.max(1, Number(n) || 1));
       document.getElementById("roundSel").value = String(maxRounds);
-      document.getElementById("roundPillBtn").textContent = `${maxRounds} El`;
       curRound = 1;
       setupHand(true);
+    }
+
+    function openAdRefillModal() {
+      const modal = document.getElementById("adModal");
+      const claimBtn = document.getElementById("claimAdCreditBtn");
+      const countdownEl = document.getElementById("adCountdownTxt");
+      const mountEl = document.getElementById("adNetworkMount");
+
+      if (adInterval) { clearInterval(adInterval); adInterval = null; }
+      claimBtn.disabled = true;
+      modal.classList.add("open");
+
+      if (typeof window.AD_NETWORK_HOOK === "function") {
+        countdownEl.textContent = "Reklam ağı yükleniyor...";
+        window.AD_NETWORK_HOOK(mountEl, () => {
+          countdownEl.textContent = "Reklam tamamlandı · Kredi hazır";
+          claimBtn.disabled = false;
+        });
+        return;
+      }
+
+      let sec = 3;
+      countdownEl.textContent = `Reklam süresi: ${sec}s`;
+      adInterval = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) {
+          clearInterval(adInterval);
+          adInterval = null;
+          countdownEl.textContent = "Reklam tamamlandı · +250 Kredi alabilirsin";
+          claimBtn.disabled = false;
+        } else {
+          countdownEl.textContent = `Reklam süresi: ${sec}s`;
+        }
+      }, 1000);
+    }
+
+    function closeAdModal() {
+      if (adInterval) { clearInterval(adInterval); adInterval = null; }
+      document.getElementById("adModal").classList.remove("open");
+    }
+
+    function claimAdCredits() {
+      const w = loadWallet();
+      w.credits += 250;
+      saveWallet(w);
+      syncWalletHud();
+      playTone(820, 0.14);
+      closeAdModal();
+      setTicker("Reklam izlendi · +250 Kredi hesabına eklendi.");
     }
 
     function startNextRound() {
@@ -960,6 +1152,18 @@
 
     function setupHand(resetPenalties) {
       if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+
+      const tier = TABLE_TIERS[tableTier];
+      const w = loadWallet();
+      if (w.credits < tier.entry) {
+        setTicker(`Yetersiz kredi (${w.credits}). ${tier.label} girişi ${tier.entry} kredi · Reklam İzle ile yenile.`);
+        syncWalletHud();
+        return;
+      }
+      w.credits -= tier.entry;
+      saveWallet(w);
+      syncWalletHud();
+
       deck = buildDeck();
       discards = [];
       groups = [];
@@ -972,17 +1176,20 @@
       okeySpec = { color: indicator.color, num: indicator.num === 13 ? 1 : indicator.num + 1 };
 
       const oldPens = resetPenalties || !players.length ? [0, 0, 0, 0] : players.map(x => x.pen);
-      const labels = ["M71536864", "Kuzey", "M71536243", "M71536605"];
-      players = labels.map((name, idx) => {
-        const dealCount = idx === 0 ? 22 : 21;
+      const baseDeal = gameKind === "duz" ? 14 : 21;
+
+      players = PLAYER_CODES.map((code, idx) => {
+        const dealCount = idx === 0 ? baseDeal + 1 : baseDeal;
         const slots = Array(26).fill(null);
         for (let k = 0; k < dealCount; k++) slots[k] = deck.pop();
-        return { idx, name, slots, opened: null, pen: oldPens[idx] || 0 };
+        return { idx, name: code, slots, opened: gameKind === "duz" ? "duz" : null, pen: oldPens[idx] || 0 };
       });
 
       turn = 0;
       phase = "act";
-      setBanner(`El ${curRound}/${maxRounds} · 22 taşla başladın · Okey: ${COLOR_SHORT[okeySpec.color]} ${okeySpec.num}`);
+
+      const modeLabel = `${tier.label} · ${gameKind === "duz" ? "Düz Okey" : "101 Okey"} (${foldMode === "kat" ? "Katlamalı" : "Katlamasız"})`;
+      setTicker(`${modeLabel} · Giriş -${tier.entry} Kredi · El ${curRound}/${maxRounds}`);
       renderAll();
     }
 
@@ -994,7 +1201,6 @@
       return p.slots.findIndex(x => x && x.id === id);
     }
 
-    // 12-13-1 per sayılmaz
     function validRun(tiles) {
       if (!tiles || tiles.length < 3) return false;
       if (tiles.some(t => t.fake)) return false;
@@ -1003,8 +1209,19 @@
       if (!real.length) return false;
       const col = real[0].color;
       if (!real.every(t => t.color === col)) return false;
+
       const nums = real.map(t => t.num).sort((a, b) => a - b);
       for (let i = 1; i < nums.length; i++) if (nums[i] === nums[i - 1]) return false;
+
+      if (gameKind === "duz" && nums.includes(13) && nums.includes(1)) {
+        const wrapNums = nums.map(n => (n === 1 ? 14 : n)).sort((a, b) => a - b);
+        const spanW = wrapNums[wrapNums.length - 1] - wrapNums[0] + 1;
+        if (spanW <= tiles.length) {
+          const gapsW = spanW - wrapNums.length;
+          if (gapsW <= okeys) return true;
+        }
+      }
+
       const span = nums[nums.length - 1] - nums[0] + 1;
       if (span > tiles.length) return false;
       const gaps = span - nums.length;
@@ -1024,7 +1241,7 @@
     function canAttach(tile, grp) {
       if (!tile || !grp) return false;
       if (grp.kind === "meld") {
-        if ((grp.addedCount || 0) >= 2) return false;
+        if (gameKind === "101" && (grp.addedCount || 0) >= 2) return false;
         const merged = [...grp.tiles, tile];
         return validRun(merged) || validSet(merged);
       }
@@ -1045,20 +1262,16 @@
       if (!t) return "";
       const ok = isOkeyTile(t);
       const clsColor = t.fake ? "c-yellow" : `c-${t.color}`;
-      const topVal = t.fake ? "★" : t.num;
-      const subLabel = t.fake ? "SAHTE" : (ok ? "OKEY" : COLOR_SHORT[t.color]);
+      const faceVal = t.fake ? "♣" : (ok ? "★" : t.num);
       const isPicked = !small && t.id === selectedId;
-      const hintClass = !small && assisted && isUseful(t) ? "isler-mark" : "";
+      const hintClass = !small && assisted && isUseful(t) ? "isler-ring" : "";
       const rotStyle = !small && assisted && ok ? "transform:rotate(180deg);" : "";
-      const showRedTarget = !small && isPicked && (isUseful(t) || ok);
+      const showTarget = !small && isPicked && (isUseful(t) || ok);
 
       return `
-        <div class="okey-tile ${small ? "sm" : ""} ${isPicked ? "picked" : ""} ${ok ? "okey-mark" : ""} ${hintClass}" style="${rotStyle}" onclick="selectTile(${t.id}, event)">
-          <span class="tile-num ${clsColor}">${topVal}</span>
-          <div class="tile-pip-row">
-            <span class="tile-sub ${clsColor}">${subLabel}</span>
-            ${showRedTarget ? `<span class="target-dot"></span>` : `<span class="tile-dimple"></span>`}
-          </div>
+        <div class="tile-obj ${small ? "sm" : ""} ${isPicked ? "picked" : ""} ${ok ? "okey-ring" : ""} ${hintClass}" style="${rotStyle}" onclick="selectTile(${t.id}, event)">
+          <span class="t-num ${clsColor}">${faceVal}</span>
+          ${showTarget ? `<span class="t-target"></span>` : `<span class="t-hole"></span>`}
         </div>
       `;
     }
@@ -1127,14 +1340,14 @@
       p.slots[emptyIdx] = deck.pop();
       phase = "act";
       playTone(620, 0.05);
-      setBanner("Desteden taş çekildi.");
+      setTicker("Desteden taş çekildi.");
       renderAll();
     }
 
     function takeThrown() {
       if (roundOver || turn !== 0 || phase !== "draw" || !discards.length) return;
-      if (!players[0].opened) {
-        setBanner("Soldan taş almak için önce elini açmalısın.");
+      if (gameKind === "101" && !players[0].opened) {
+        setTicker("101 Okey'de soldan taş almak için önce elini açmalısın.");
         return;
       }
       const p = players[0];
@@ -1143,7 +1356,7 @@
       p.slots[emptyIdx] = discards.pop();
       phase = "act";
       playTone(660, 0.05);
-      setBanner("Soldan atılan taş alındı.");
+      setTicker("Soldan atılan taş alındı.");
       renderAll();
     }
 
@@ -1154,10 +1367,10 @@
       if (idx === -1) return;
       const tile = p.slots[idx];
 
-      if (p.opened && (isOkeyTile(tile) || isUseful(tile))) {
-        p.pen += 101;
+      if (gameKind === "101" && p.opened && (isOkeyTile(tile) || isUseful(tile))) {
+        p.pen += foldMode === "kat" ? 202 : 101;
         playTone(210, 0.15, "sawtooth", 0.07);
-        setBanner("İşler taş veya okey attın! +101 ceza eklendi.");
+        setTicker(`İşler taş veya okey attın! +${foldMode === "kat" ? 202 : 101} ceza.`);
       } else {
         playTone(420, 0.05);
       }
@@ -1219,55 +1432,73 @@
     function openByPoints() {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      if (p.opened === "pairs") { setBanner("Çift açan oyuncu aynı elde seri açamaz."); return; }
       const { melds } = detectSetsAndPairs(getHand(p));
-      const pts = melds.reduce((s, m) => s + m.pts, 0);
-      const need = foldMode === "kat" ? reqPts : 102;
-      if (!melds.length || pts < need) {
-        p.pen += 101;
-        playTone(220, 0.15, "sawtooth", 0.07);
-        setBanner(`Seri açmak için en az ${need} gerekli (${pts} bulundu). +101 ceza.`);
-        renderAll();
+      if (!melds.length) {
+        setTicker("Yere açılacak en az 3'lü seri per bulunamadı.");
         return;
       }
+
+      if (gameKind === "101") {
+        if (p.opened === "pairs") { setTicker("Çift açan oyuncu aynı elde seri açamaz."); return; }
+        const pts = melds.reduce((s, m) => s + m.pts, 0);
+        const need = foldMode === "kat" ? reqPts : 102;
+        if (pts < need) {
+          const penVal = foldMode === "kat" ? 202 : 101;
+          p.pen += penVal;
+          playTone(220, 0.15, "sawtooth", 0.07);
+          setTicker(`En az ${need} gerekli (${pts} var). +${penVal} ceza.`);
+          renderAll();
+          return;
+        }
+        if (foldMode === "kat") reqPts = pts + 1;
+        p.opened = "pts";
+      }
+
       const used = new Set();
       melds.forEach(m => {
         groups.push({ kind: "meld", tiles: m.tiles, addedCount: 0 });
         m.tiles.forEach(t => used.add(t.id));
       });
       p.slots = p.slots.map(t => (t && used.has(t.id) ? null : t));
-      p.opened = "pts";
-      if (foldMode === "kat") reqPts = pts + 1;
       selectedId = null;
       playTone(780, 0.12);
-      setBanner(`${pts} seri puanı ile elini açtın.`);
+      setTicker("Seri perler yere açıldı.");
       renderAll();
     }
 
     function openByPairs() {
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
-      if (p.opened === "pts") { setBanner("Seri açan oyuncu aynı elde çift açamaz."); return; }
       const { pairs } = detectSetsAndPairs(getHand(p));
-      const need = foldMode === "kat" ? reqPairs : 6;
-      if (pairs.length < need) {
-        p.pen += 101;
-        playTone(220, 0.15, "sawtooth", 0.07);
-        setBanner(`Çift açmak için en az ${need} çift gerekli (${pairs.length} bulundu). +101 ceza.`);
-        renderAll();
+      if (!pairs.length) {
+        setTicker("Yere açılacak çift bulunamadı.");
         return;
       }
+
+      if (gameKind === "101") {
+        if (p.opened === "pts") { setTicker("Seri açan oyuncu aynı elde çift açamaz."); return; }
+        const need = foldMode === "kat" ? reqPairs : 6;
+        if (pairs.length < need) {
+          const penVal = foldMode === "kat" ? 202 : 101;
+          p.pen += penVal;
+          playTone(220, 0.15, "sawtooth", 0.07);
+          setTicker(`En az ${need} çift gerekli (${pairs.length} var). +${penVal} ceza.`);
+          renderAll();
+          return;
+        }
+        if (foldMode === "kat") reqPairs = pairs.length + 1;
+        p.opened = "pairs";
+      }
+
       const used = new Set();
       pairs.forEach(pr => {
         groups.push({ kind: "pair", tiles: pr.tiles, addedCount: 0 });
         pr.tiles.forEach(t => used.add(t.id));
       });
       p.slots = p.slots.map(t => (t && used.has(t.id) ? null : t));
-      p.opened = "pairs";
-      if (foldMode === "kat") reqPairs = pairs.length + 1;
       selectedId = null;
       playTone(780, 0.12);
-      setBanner(`${pairs.length} çift ile elini açtın.`);
+      setTicker(`${pairs.length} çift yere açıldı.`);
       renderAll();
     }
 
@@ -1279,7 +1510,7 @@
       if (idx === -1) return;
       const tile = p.slots[idx];
       if (!canAttach(tile, g)) {
-        setBanner("Bu taş bu per/gruba işlenemez veya tek pere en fazla 2 taş sınırı doldu.");
+        setTicker("İşlenemez veya tek pere taş işleme sınırı doldu.");
         return;
       }
       g.tiles.push(tile);
@@ -1287,7 +1518,7 @@
       p.slots[idx] = null;
       selectedId = null;
       playTone(680, 0.07);
-      setBanner("Taş yere işlendi.");
+      setTicker("Taş işlendi.");
       renderAll();
     }
 
@@ -1306,10 +1537,10 @@
           cnt++;
         }
       }
-      if (!cnt) { setBanner("Hızlı işlenecek taş bulunamadı."); return; }
+      if (!cnt) { setTicker("Uygun taş bulunamadı."); return; }
       selectedId = null;
       playTone(720, 0.09);
-      setBanner(`${cnt} taş Hızlı İşle ile yere işlendi.`);
+      setTicker(`${cnt} taş işlendi.`);
       renderAll();
     }
 
@@ -1317,11 +1548,23 @@
       if (roundOver || turn !== 0 || phase !== "act") return;
       const p = players[0];
       const rem = getHand(p);
+
+      if (gameKind === "duz") {
+        if (rem.length > 1) {
+          setTicker("Düz Okey'de bitirmek için elinde en fazla 1 taş bırakmalısın.");
+          return;
+        }
+        if (rem.length === 1) discards.push(rem[0]);
+        p.slots = Array(26).fill(null);
+        concludeHand(0, { elden: false });
+        return;
+      }
+
       if (elden) {
-        if (p.opened) { setBanner("Elden bitiş için elini daha önce açmamış olmalısın."); return; }
+        if (p.opened) { setTicker("Elden bitiş için elin kapalı olmalı."); return; }
         const { melds } = detectSetsAndPairs(rem);
         const total = melds.reduce((s, m) => s + m.tiles.length, 0);
-        if (total < rem.length - 1) { setBanner("Elden bitiş için perler tamamlanmalı."); return; }
+        if (total < rem.length - 1) { setTicker("Perler tamamlanmalı."); return; }
         const last = rem.length > total ? rem[rem.length - 1] : null;
         if (last) discards.push(last);
         const used = new Set(melds.flatMap(m => m.tiles.map(t => t.id)));
@@ -1331,8 +1574,9 @@
         concludeHand(0, { elden: true });
         return;
       }
+
       if (!p.opened || rem.length > 1) {
-        setBanner("Bitirmek için açmış olmalı ve elinde en fazla 1 taş bırakmalısın.");
+        setTicker("Açmış olmalı ve en fazla 1 taş bırakmalısın.");
         return;
       }
       if (rem.length === 1) discards.push(rem[0]);
@@ -1345,40 +1589,45 @@
       phase = "end";
       if (botTimer) { clearTimeout(botTimer); botTimer = null; }
 
+      const mult = foldMode === "kat" ? 2 : 1;
+
       players.forEach((pl, i) => {
         if (winIdx !== null && i === winIdx) {
-          pl.pen += meta.elden ? -202 : -101;
-        } else if (!pl.opened) {
-          pl.pen += 202;
+          pl.pen += (meta.elden ? -202 : -101) * mult;
+        } else if (gameKind === "101" && !pl.opened) {
+          pl.pen += 202 * mult;
         } else {
           const left = getHand(pl).reduce((s, t) => s + tileValue(t), 0);
-          pl.pen += Math.max(10, left);
+          pl.pen += Math.max(10, left) * mult;
         }
       });
 
-      const openedList = players.filter(pl => Boolean(pl.opened));
+      const pool = gameKind === "101" ? players.filter(pl => Boolean(pl.opened)) : players;
       const lastRound = curRound >= maxRounds;
+      const tier = TABLE_TIERS[tableTier];
 
-      if (!openedList.length) {
-        setBanner(`El ${curRound}/${maxRounds} bitti; açan olmadı.`);
+      if (!pool.length) {
+        setTicker(`El ${curRound}/${maxRounds} bitti; açan olmadı.`);
       } else {
-        const sorted = [...openedList].sort((a, b) => a.pen - b.pen);
+        const sorted = [...pool].sort((a, b) => a.pen - b.pen);
         const top = sorted[0];
-        if (lastRound && top.idx === 0) {
-          const pr = readProfile();
-          const reward = (meta.elden ? 240 : 150) * maxRounds;
-          pr.gold += reward;
-          pr.wins += 1;
-          pr.bestScores["turk-okey"] = (pr.bestScores["turk-okey"] || 0) + reward;
-          writeProfile(pr);
-          syncHud();
-          playTone(880, 0.2);
-          setBanner(`Oyun bitti! En düşük ceza ile kazandın (+${reward} Çip).`);
-        } else if (lastRound) {
-          playTone(230, 0.2, "sawtooth");
-          setBanner(`Oyun bitti! En düşük ceza ile ${top.name} kazandı.`);
+        if (lastRound) {
+          if (top.idx === 0) {
+            const w = loadWallet();
+            const earnedCredits = tier.rewardCredits * mult;
+            const earnedPoints = tier.rewardPoints * mult;
+            w.credits += earnedCredits;
+            w.points += earnedPoints;
+            saveWallet(w);
+            syncWalletHud();
+            playTone(880, 0.2, "triangle");
+            setTicker(`Kazandın! +${earnedCredits} Kredi ve +${earnedPoints} Puan eklendi.`);
+          } else {
+            playTone(230, 0.2, "sawtooth");
+            setTicker(`Oyun bitti · Kazanan: ${top.name} (Ceza: ${top.pen})`);
+          }
         } else {
-          setBanner(`El ${curRound}/${maxRounds} bitti. Sıradaki el için 'SATIN AL / YENİ EL'e bas.`);
+          setTicker(`El ${curRound}/${maxRounds} bitti · Sıradaki el için YENİ EL'e bas.`);
         }
       }
       renderAll();
@@ -1391,7 +1640,7 @@
       phase = "draw";
       renderAll();
       if (turn !== 0) botTimer = setTimeout(runBotTurn, 380);
-      else setBanner("Sıra sende: Çek veya Soldan Al.");
+      else setTicker("Sıra sende.");
     }
 
     function runBotTurn() {
@@ -1420,75 +1669,98 @@
       advanceTurn();
     }
 
-    function renderGridAndCenter() {
-      document.getElementById("deckCountTxt").textContent = deck.length;
-      document.getElementById("gostergeTileSlot").innerHTML = renderTileHtml(indicator, true);
+    function renderBoardAndSeats() {
+      const tier = TABLE_TIERS[tableTier];
+      const mult = foldMode === "kat" ? 2 : 1;
+
+      document.getElementById("tableRewardInfo").textContent =
+        `${tier.label} Ödülü: +${tier.rewardCredits * mult} Kredi · +${tier.rewardPoints * mult} Puan`;
+
+      document.getElementById("wmTopL").textContent = gameKind === "duz" ? "DÜZ" : "101";
+      document.getElementById("wmTopR").textContent = gameKind === "duz" ? "DÜZ" : "101";
+      document.getElementById("wmBotL").textContent = foldMode === "kat" ? "KATLAMA" : "OKEY";
+      document.getElementById("wmBotR").textContent = foldMode === "kat" ? "KATLAMA" : "OKEY";
+
+      document.getElementById("southNameTxt").textContent = players[0].name;
+      document.getElementById("northNameTxt").textContent = players[1].name;
+      document.getElementById("westNameTxt").textContent = players[2].name;
+      document.getElementById("eastNameTxt").textContent = players[3].name;
+
+      document.getElementById("deckNum").textContent = deck.length;
+      const layers = Math.min(14, Math.ceil(deck.length / 4));
+      document.getElementById("towerLayers").innerHTML = Array.from({ length: layers }, () => `<span class="tower-layer"></span>`).join("");
+
+      document.getElementById("indBox").innerHTML = renderTileHtml(indicator, true);
 
       const lastDisc = discards[discards.length - 1];
-      document.getElementById("discardSlot").innerHTML = lastDisc ? renderTileHtml(lastDisc, true) : "";
+      document.getElementById("discBox").innerHTML = lastDisc ? renderTileHtml(lastDisc, true) : "";
 
-      const leftHtml = [];
-      const rightHtml = [];
+      const leftArr = [];
+      const rightArr = [];
       groups.forEach((g, idx) => {
-        const box = `<div class="meld-group-box" onclick="attachToGroup(${idx})">${g.tiles.map(t => renderTileHtml(t, true)).join("")}</div>`;
-        if (idx % 2 === 0) leftHtml.push(box);
-        else rightHtml.push(box);
+        const html = `<div class="placed-meld" onclick="attachToGroup(${idx})">${g.tiles.map(t => renderTileHtml(t, true)).join("")}</div>`;
+        if (idx % 2 === 0) leftArr.push(html);
+        else rightArr.push(html);
       });
-      document.getElementById("gridLeft").innerHTML = leftHtml.join("");
-      document.getElementById("gridRight").innerHTML = rightHtml.join("");
+      document.getElementById("paneL").innerHTML = leftArr.join("");
+      document.getElementById("paneR").innerHTML = rightArr.join("");
 
       const north = players[1];
-      document.getElementById("seatNorthBar").classList.toggle("active-turn", !roundOver && turn === 1);
-      document.getElementById("northMeta").textContent = `${getHand(north).length} taş · ${north.opened ? "Açık" : "Kapalı"} · Ceza: ${north.pen}`;
+      document.getElementById("northCard").classList.toggle("turn-glow", !roundOver && turn === 1);
+      const northStatus = gameKind === "101" ? (north.opened ? "Açık" : "Kapalı") : "Aktif";
+      document.getElementById("northInfo").textContent = `${getHand(north).length} taş · ${northStatus} · Ceza: ${north.pen}`;
 
-      document.getElementById("seatWestPlate").classList.toggle("active-turn", !roundOver && turn === 2);
-      document.getElementById("seatEastPlate").classList.toggle("active-turn", !roundOver && turn === 3);
-      document.getElementById("seatSouthTag").classList.toggle("active-turn", !roundOver && turn === 0);
+      document.getElementById("westCard").classList.toggle("turn-glow", !roundOver && turn === 2);
+      document.getElementById("eastCard").classList.toggle("turn-glow", !roundOver && turn === 3);
+      document.getElementById("southCard").classList.toggle("turn-glow", !roundOver && turn === 0);
 
-      document.getElementById("thrownWestSlot").innerHTML = discards[0] ? renderTileHtml(discards[0], true) : "";
-      document.getElementById("takenWestSlot").innerHTML = discards[1] ? renderTileHtml(discards[1], true) : "";
-      document.getElementById("thrownEastSlot").innerHTML = discards[2] ? renderTileHtml(discards[2], true) : "";
-      document.getElementById("takenEastSlot").innerHTML = lastDisc ? renderTileHtml(lastDisc, true) : "";
+      document.getElementById("wingTopLeft").innerHTML = discards[0] ? renderTileHtml(discards[0], true) : "";
+      document.getElementById("wingBotLeft").innerHTML = discards[1] ? renderTileHtml(discards[1], true) : "";
+      document.getElementById("wingTopRight").innerHTML = discards[2] ? renderTileHtml(discards[2], true) : "";
+      document.getElementById("wingBotRight").innerHTML = lastDisc ? renderTileHtml(lastDisc, true) : "";
 
-      const barajNum = foldMode === "kat" ? reqPts : 120;
-      document.getElementById("barajVal").textContent = barajNum;
-      document.getElementById("myPenTxt").textContent = players[0].pen;
+      document.getElementById("barajBox").textContent = gameKind === "duz"
+        ? (foldMode === "kat" ? "DÜZ x2" : "DÜZ")
+        : (foldMode === "kat" ? `${reqPts}+` : "102+");
+      document.getElementById("myPen").textContent = players[0].pen;
     }
 
     function renderRack() {
       const p = players[0];
-      const topCells = [];
-      const botCells = [];
+      const top = [];
+      const bot = [];
       for (let i = 0; i < 13; i++) {
-        const tTop = p.slots[i];
-        const tBot = p.slots[i + 13];
-        topCells.push(`<div class="rack-slot" onclick="placeInSlot(${i})">${tTop ? renderTileHtml(tTop, false) : ""}</div>`);
-        botCells.push(`<div class="rack-slot" onclick="placeInSlot(${i + 13})">${tBot ? renderTileHtml(tBot, false) : ""}</div>`);
+        const t1 = p.slots[i];
+        const t2 = p.slots[i + 13];
+        top.push(`<div class="rack-cell" onclick="placeInSlot(${i})">${t1 ? renderTileHtml(t1, false) : ""}</div>`);
+        bot.push(`<div class="rack-cell" onclick="placeInSlot(${i + 13})">${t2 ? renderTileHtml(t2, false) : ""}</div>`);
       }
-      document.getElementById("rackRowTop").innerHTML = topCells.join("");
-      document.getElementById("rackRowBot").innerHTML = botCells.join("");
+      document.getElementById("rackTop").innerHTML = top.join("");
+      document.getElementById("rackBot").innerHTML = bot.join("");
     }
 
     function renderButtons() {
-      const myTurn = !roundOver && turn === 0;
-      document.getElementById("btnDraw").disabled = !(myTurn && phase === "draw");
-      document.getElementById("btnTake").disabled = !(myTurn && phase === "draw" && discards.length > 0);
-      document.getElementById("btnOpenPts").disabled = !(myTurn && phase === "act");
-      document.getElementById("btnOpenPairs").disabled = !(myTurn && phase === "act");
-      document.getElementById("btnAttach").disabled = !(myTurn && phase === "act" && assisted && Boolean(players[0].opened));
-      document.getElementById("btnFinish").disabled = !(myTurn && phase === "act");
-      document.getElementById("btnElden").disabled = !(myTurn && phase === "act");
-      document.getElementById("btnDrop").disabled = !(myTurn && phase === "act");
+      const my = !roundOver && turn === 0;
+      const is101 = gameKind === "101";
+      document.getElementById("btnDraw").disabled = !(my && phase === "draw");
+      document.getElementById("btnTake").disabled = !(my && phase === "draw" && discards.length > 0);
+      document.getElementById("btnOpenPts").disabled = !(my && phase === "act");
+      document.getElementById("btnOpenPairs").disabled = !(my && phase === "act");
+      document.getElementById("btnAttach").disabled = !(my && phase === "act" && assisted && Boolean(players[0].opened));
+      document.getElementById("btnFinish").disabled = !(my && phase === "act");
+      document.getElementById("btnElden").disabled = !(my && phase === "act" && is101);
+      document.getElementById("btnDrop").disabled = !(my && phase === "act");
 
-      document.getElementById("assistPillBtn").classList.toggle("active-green", assisted);
-      document.getElementById("assistPillBtn").textContent = assisted ? "Yardımlı" : "Yardımsız";
-      document.getElementById("foldPillBtn").textContent = foldMode === "kat" ? "Katlamalı" : "Katlamasız";
-      document.getElementById("roundPillBtn").textContent = `${maxRounds} El`;
+      document.getElementById("badgeKind").textContent = is101 ? "101 Okey" : "Düz Okey";
+      document.getElementById("badgeAssist").classList.toggle("green-on", assisted);
+      document.getElementById("badgeAssist").textContent = assisted ? "Yardımlı" : "Yardımsız";
+      document.getElementById("badgeFold").textContent = foldMode === "kat" ? "Katlamalı" : "Katlamasız";
+      document.getElementById("badgeRound").textContent = `${maxRounds} El`;
     }
 
     function renderAll() {
-      syncHud();
-      renderGridAndCenter();
+      syncWalletHud();
+      renderBoardAndSeats();
       renderRack();
       renderButtons();
     }
