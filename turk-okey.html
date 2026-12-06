@@ -313,6 +313,16 @@
       color: #fdba74;
     }
 
+    .dir-pill {
+      background: rgba(14, 116, 144, 0.35);
+      border: 1px solid rgba(103, 232, 249, 0.55);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.69rem;
+      font-weight: 900;
+      color: #a5f3fc;
+    }
+
     .status-ticker {
       background: rgba(6, 22, 33, 0.88);
       border: 1px solid rgba(125, 211, 252, 0.32);
@@ -1318,7 +1328,7 @@
         </svg>
         <div>
           <div class="lobby-brand">YDA101OKEY</div>
-          <div style="font-size:0.74rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · 30s Tur Süresi, Tam Kural Seti & Renk Körü Desteği</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · ↺ Saat Yönünün Tersi Akış, 30s Tur & Renk Körü Desteği</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
@@ -1351,7 +1361,7 @@
           <button id="optKind101" class="choice-btn active" onclick="pickLobbyKind('101')">Eşli 101 Okey</button>
           <button id="optKindDuz" class="choice-btn" onclick="pickLobbyKind('duz')">Düz Okey</button>
         </div>
-        <div class="rule-note">Eşli 101'de 0-2 ve 1-3 çapraz ortaklar takım arkadaşıdır; masadan okey alma ve elde kalan okey cezası aktif çalışır.</div>
+        <div class="rule-note">Eşli 101'de 0-2 ve 1-3 çapraz ortaklar takım arkadaşıdır; tur saat yönünün tersine döner.</div>
       </div>
 
       <div id="foldRuleCard" class="rule-card">
@@ -1417,6 +1427,7 @@
         <div class="wallet-badge">Kredi: <span id="hudCredits">300</span></div>
         <div class="point-badge">Puan: <span id="hudPoints">0</span></div>
         <div id="turnTimerBadge" class="timer-badge">Süre: <span id="turnTimerSec">30</span>s</div>
+        <div class="dir-pill" title="101 Okey tur akışı saat yönünün tersine döner">↺ Saat Yönünün Tersi</div>
         <div id="lockedRuleBadge" class="locked-rule-pill">YDA101OKEY · Kapalı · Kod: YDA101</div>
         <div id="statusTicker" class="status-ticker">Masa hazırlanıyor...</div>
       </div>
@@ -1726,7 +1737,7 @@
     </div>
 
     <div id="adSlotContainer" class="ad-banner-slot">
-      <span id="adProviderLabel">YDA101OKEY · Kısayollar: [D] Çek · [S] Seri · [C] Çift · [Space] Kaydır</span>
+      <span id="adProviderLabel">YDA101OKEY · ↺ Saat Yönünün Tersi · Kısayollar: [D] Çek · [S] Seri · [C] Çift · [Space] Kaydır</span>
       <span id="tableRewardInfo">Bronz Masa Ödülü: +120 Kredi · +100 Puan</span>
     </div>
   </div>
@@ -2337,7 +2348,7 @@
       renderChatMessages();
       appendChat(
         "Sistem",
-        `YDA101OKEY Masa #${activeTableCode} hazır · Tur süresi: ${TURN_TIME_LIMIT}s · Oyuncu: ${customPlayerName}.`
+        `YDA101OKEY Masa #${activeTableCode} hazır · ↺ Saat yönünün tersine döner · Tur süresi: ${TURN_TIME_LIMIT}s.`
       );
       setupHand(true);
     }
@@ -2645,7 +2656,7 @@
       turn = 0;
       phase = "act";
 
-      const modeLabel = `YDA101OKEY · Kod #${activeTableCode} · Sıra: ${players[0].name} (${TURN_TIME_LIMIT}s)`;
+      const modeLabel = `YDA101OKEY · Kod #${activeTableCode} · ↺ Saat Yönünün Tersi · Sıra: ${players[0].name} (${TURN_TIME_LIMIT}s)`;
       setTicker(`${modeLabel} · Giriş -${tier.entry} Kredi`);
       renderAll();
       startTurnClock();
@@ -3652,6 +3663,8 @@
       renderAll();
     }
 
+    // 101 Okey tur akışı saat yönünün tersine (counter-clockwise) ilerler:
+    // 0 (Güney) -> 3 (Doğu) -> 1 (Kuzey) -> 2 (Batı) -> 0
     function advanceTurn() {
       if (roundOver) return;
       clearBotTimers();
@@ -3660,8 +3673,10 @@
       mustUseTakenDiscardToOpen = false;
       tookFromDiscardThisTurn = false;
 
+      const ccwOrder = [0, 3, 1, 2];
+      const curPos = ccwOrder.indexOf(turn);
       for (let step = 1; step <= 4; step++) {
-        const cand = (turn + step) % 4;
+        const cand = ccwOrder[(curPos + step) % 4];
         if (players[cand] && players[cand].active) {
           turn = cand;
           break;
@@ -3674,7 +3689,7 @@
       if (turn !== 0) {
         scheduleBotTurn(turn);
       } else {
-        setTicker(`Sıra sende (${players[0].name}) · Desteden taş çek veya yerden taşı al (${TURN_TIME_LIMIT}s).`);
+        setTicker(`↺ Sıra sende (${players[0].name}) · Desteden taş çek veya yerden taşı al (${TURN_TIME_LIMIT}s).`);
       }
     }
 
@@ -3758,7 +3773,7 @@
       const evalDelayMs = 19000;
       const finishDelayMs = TURN_TIME_LIMIT * 1000;
 
-      setTicker(`${b.name} düşünüyor ve süresini kullanıyor (${TURN_TIME_LIMIT}s)...`);
+      setTicker(`↺ ${b.name} düşünüyor ve süresini kullanıyor (${TURN_TIME_LIMIT}s)...`);
 
       botDrawTimer = setTimeout(() => {
         if (roundOver || turn !== botIdx) return;
@@ -3890,9 +3905,9 @@
         if (roundOver) {
           rackLabel.textContent = "EL TAMAMLANDI";
         } else if (isMyTurn) {
-          rackLabel.textContent = `SIRA SENDE (${players[0].name} · ISTAKA AKTİF)`;
+          rackLabel.textContent = `↺ SIRA SENDE (${players[0].name} · ISTAKA AKTİF)`;
         } else if (curPlayer) {
-          rackLabel.textContent = `SIRA: ${curPlayer.name} (${Math.max(0, remainingSec)}s)`;
+          rackLabel.textContent = `↺ SIRA: ${curPlayer.name} (${Math.max(0, remainingSec)}s)`;
         }
       }
 
