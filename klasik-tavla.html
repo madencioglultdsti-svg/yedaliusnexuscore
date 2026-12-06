@@ -2,113 +2,617 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Klasik Tavla — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14; --panel: #111827; --border: #243049;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+      --bg: #050912;
+      --panel: #0f172a;
+      --wood-dark: #4a2310;
+      --wood-mid: #6d3518;
+      --felt: #0e4a30;
+      --pt-a: #d9b382;
+      --pt-b: #8c2d19;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
-      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 16px; gap: 12px;
+      background: radial-gradient(circle at 50% 0%, #172b4d, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      gap: 10px;
     }
-    header, .bar {
-      width: 100%; max-width: 660px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
+    header {
+      width: 100%;
+      max-width: 1020px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
-    .points {
-      width: 100%; max-width: 660px; background: #3f1d0b; border: 5px solid #78350f;
-      border-radius: 16px; padding: 12px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .tag {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tag b { color: var(--gold); }
+    select {
+      background: #090e1a;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .players-bar {
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .players-bar { grid-template-columns: 1fr; }
+    }
+    .p-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .p-card.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+    }
+    .p-left { display: flex; align-items: center; gap: 9px; }
+    .p-av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+    .p-nm { font-weight: 900; font-size: 0.84rem; }
+    .p-st { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+
+    .tavla-box {
+      width: 100%;
+      max-width: 1020px;
+      background: linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .board-inner {
+      background: var(--felt);
+      border-radius: 14px;
+      padding: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr;
+      gap: 6px;
+      min-height: 360px;
+    }
+    .half {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+    }
+    .row-pts {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      height: 168px;
     }
     .pt {
-      background: #291307; border: 1px solid #92400e; border-radius: 10px; padding: 10px 6px;
-      min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3px 2px;
+      cursor: pointer;
+      position: relative;
+      border-radius: 6px;
     }
-    .pt.sel { outline: 3px solid var(--gold); }
-    .pt-num { font-size: 0.72rem; color: #fcd34d; font-weight: 800; }
+    .pt.top-pt { justify-content: flex-start; }
+    .pt.bot-pt { justify-content: flex-end; }
+    .pt.sel { outline: 2.5px solid var(--gold); background: rgba(245, 158, 11, 0.25); }
+    .pt.target { outline: 2.5px dashed var(--accent); background: rgba(56, 189, 248, 0.22); }
+    .tri {
+      width: 0; height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      position: absolute;
+      pointer-events: none;
+    }
+    .top-pt .tri { top: 0; border-top: 132px solid var(--pt-a); }
+    .top-pt.alt .tri { border-top-color: var(--pt-b); }
+    .bot-pt .tri { bottom: 0; border-bottom: 132px solid var(--pt-b); }
+    .bot-pt.alt .tri { border-bottom-color: var(--pt-a); }
+
+    .bar-col {
+      background: rgba(25, 10, 4, 0.75);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
     .checker {
-      width: 24px; height: 24px; border-radius: 50%; background: #ef4444; border: 2px solid #fecaca;
-      display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 900; color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      margin-bottom: -5px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
     }
-    .btn {
-      padding: 9px 14px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer;
-      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff;
+    .ch-w { background: #f8fafc; color: #0f172a; border: 2px solid #cbd5e1; }
+    .ch-b { background: #1e293b; color: #f8fafc; border: 2px solid #f59e0b; }
+
+    .control-strip {
+      width: 100%;
+      max-width: 1020px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
+    .dice-group { display: flex; gap: 6px; align-items: center; }
+    .die {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: #fffbeb; color: #0f172a;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1rem; border: 2px solid var(--gold);
+    }
+    .die.used { opacity: 0.3; text-decoration: line-through; }
+    .btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    button.act {
+      padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: #1e293b; color: var(--text); font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    button.act.roll { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
+    button.act.bear { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Klasik Tavla</div>
-    <div style="font-weight:800;">Zar: <span id="dice" style="color:var(--gold);">-</span> · Toplanan: <span id="borne" style="color:var(--accent);">0/15</span></div>
-  </header>
-  <div id="board" class="points"></div>
-  <div class="bar">
-    <span id="msg" style="font-size:0.84rem;color:var(--muted);">Zar atın, ardından bir haneye tıklayıp zar kadar ileri taşıyın.</span>
-    <div style="display:flex;gap:8px;">
-      <button class="btn" onclick="roll()">Zar At</button>
-      <button class="btn" style="background:#1e293b;border:1px solid var(--border);" onclick="resetGame()">Yeni Oyun</button>
+    <div class="brand">
+      <span>KLASİK TAVLA</span>
+      <a href="index.html">Portal</a>
     </div>
-  </div>
-  <script>
-    const N = 12;
-    let pts = Array(N).fill(0), dice = null, sel = null, borne = 0;
+    <div class="hud-right">
+      <div class="tag" onclick="copyInvite()">🔗 <span id="lblInvite">Arkadaş Davet Et</span></div>
+      <div class="tag"><span id="lblCoins">Altın</span>: <b id="valCoins">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
+    </div>
+  </header>
 
-    function resetGame() {
-      pts = [5,0,0,0,0,3, 0,0,0,0,0,7];
-      dice = null; sel = null; borne = 0;
-      document.getElementById("dice").textContent = "-";
-      document.getElementById("borne").textContent = "0/15";
-      document.getElementById("msg").textContent = "Zar atın ve taşlarınızı 12. haneye doğru ilerletin.";
-      render();
+  <section class="players-bar">
+    <div id="cardW" class="p-card active" onclick="inspect('w')"></div>
+    <div id="cardB" class="p-card" onclick="inspect('b')"></div>
+  </section>
+
+  <section class="tavla-box">
+    <div class="board-inner">
+      <!-- LEFT HALF: Top 12..7, Bottom 13..18 -->
+      <div class="half">
+        <div id="rowTopLeft" class="row-pts"></div>
+        <div id="rowBotLeft" class="row-pts"></div>
+      </div>
+
+      <!-- CENTER BAR -->
+      <div id="centerBar" class="bar-col" onclick="selectBar()">
+        <div id="barB"></div>
+        <div id="barW"></div>
+      </div>
+
+      <!-- RIGHT HALF: Top 6..1, Bottom 19..24 -->
+      <div class="half">
+        <div id="rowTopRight" class="row-pts"></div>
+        <div id="rowBotRight" class="row-pts"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="control-strip">
+    <div class="dice-group">
+      <button id="btnRoll" class="act roll" onclick="humanRoll()">Zar At</button>
+      <div id="diceBox" class="dice-group"></div>
+      <button id="btnBear" class="act bear" onclick="humanBearOff()">Taş Topla (Dışarı)</button>
+      <button id="btnPass" class="act" onclick="endTurn()">Sıra Devret</button>
+      <button id="btnNew" class="act" onclick="newGame()">Yeni Oyun</button>
+    </div>
+    <div id="statusMsg" style="font-size:0.84rem;font-weight:700;color:#e2e8f0;">Zar atarak oyuna başla.</div>
+  </div>
+
+  <script>
+    // Points 0..23 represent 1..24. White (w) moves from 23 down to 0 (home: 0..5). Black (b) moves from 0 up to 23 (home: 18..23).
+    let pts = Array(24).fill(0); // positive = white count, negative = black count
+    let barW = 0, barB = 0;
+    let offW = 0, offB = 0;
+    let turn = "w";
+    let dice = []; // { val, used }
+    let selectedSource = null; // number 0..23 or "bar"
+    let gameOver = false;
+    let aiTimer = null;
+    let players = { w: null, b: null };
+
+    function clearAiTimer() {
+      if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     }
-    function roll() {
-      dice = Math.floor(Math.random() * 6) + 1;
-      sel = null;
-      document.getElementById("dice").textContent = dice;
-      document.getElementById("msg").textContent = `${dice} geldi! Taşımak istediğiniz haneye tıklayın.`;
-      render();
+
+    function newGame() {
+      clearAiTimer();
+      const mSeats = NexusCore.createMatchSeats(2, []);
+      players.w = mSeats[0];
+      players.b = mSeats[1];
+
+      pts = Array(24).fill(0);
+      // Standard backgammon setup
+      pts[23] = 2; pts[12] = 5; pts[7] = 3; pts[5] = 5;
+      pts[0] = -2; pts[11] = -5; pts[16] = -3; pts[18] = -5;
+
+      barW = 0; barB = 0;
+      offW = 0; offB = 0;
+      turn = "w";
+      dice = [];
+      selectedSource = null;
+      gameOver = false;
+      setStatus("Zar atarak oyuna başla!");
+      renderAll();
     }
-    function clickPoint(i) {
-      if (!dice) { document.getElementById("msg").textContent = "Önce Zar At butonuna basın."; return; }
-      if (sel === null) {
-        if (pts[i] > 0) { sel = i; render(); }
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
+    }
+
+    function rollDicePair() {
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      if (d1 === d2) {
+        return [d1, d1, d1, d1].map(val => ({ val, used: false }));
+      }
+      return [d1, d2].map(val => ({ val, used: false }));
+    }
+
+    function humanRoll() {
+      if (gameOver || turn !== "w" || dice.some(d => !d.used)) return;
+      dice = rollDicePair();
+      NexusCore.beep(660, 0.08, "triangle", 0.08);
+      setStatus(barW > 0 ? "Kırık taşın var! Önce kırık taşı oyuna sok." : "Taş seçip hedef haneye tıkla veya 'Taş Topla' de.");
+      renderAll();
+    }
+
+    function selectBar() {
+      if (gameOver || turn !== "w" || barW <= 0) return;
+      selectedSource = selectedSource === "bar" ? null : "bar";
+      renderAll();
+    }
+
+    function onPointClick(idx) {
+      if (gameOver || turn !== "w") return;
+      const unused = dice.filter(d => !d.used);
+      if (!unused.length) return;
+
+      // If bar has white checkers, must enter from bar first
+      if (barW > 0) {
+        const entryDest = 24 - unused[0].val;
+        if (idx === entryDest || unused.some(d => !d.used && (24 - d.val) === idx)) {
+          const dieObj = dice.find(d => !d.used && (24 - d.val) === idx);
+          if (dieObj && canLand("w", idx)) {
+            executeMove("w", "bar", idx, dieObj);
+          }
+        } else {
+          selectedSource = "bar";
+          renderAll();
+        }
         return;
       }
-      if (sel === i) { sel = null; render(); return; }
-      const target = sel + dice;
-      if (i === target && target < N) {
-        pts[sel]--; pts[target]++; dice = null; sel = null;
-        document.getElementById("dice").textContent = "-";
-        document.getElementById("msg").textContent = "Hamle yapıldı! Tekrar zar atın.";
-      } else if (target >= N && pts[sel] > 0) {
-        pts[sel]--; borne++; dice = null; sel = null;
-        document.getElementById("dice").textContent = "-";
-        document.getElementById("borne").textContent = `${borne}/15`;
-        document.getElementById("msg").textContent = borne >= 15 ? "Tebrikler! Tüm taşları topladınız!" : "Bir taş toplandı!";
-      } else {
-        document.getElementById("msg").textContent = `Bu taş ${dice} hane ileri (${target + 1}. hane veya çıkış) gidebilir.`;
-        sel = null;
+
+      if (selectedSource === null) {
+        if (pts[idx] > 0) {
+          selectedSource = idx;
+          renderAll();
+        }
+        return;
       }
-      render();
+
+      if (selectedSource === idx) {
+        selectedSource = null;
+        renderAll();
+        return;
+      }
+
+      // Try moving from selectedSource to idx using an unused die
+      const diff = selectedSource - idx;
+      const dieObj = dice.find(d => !d.used && d.val === diff);
+      if (dieObj && canLand("w", idx)) {
+        executeMove("w", selectedSource, idx, dieObj);
+      } else if (pts[idx] > 0) {
+        selectedSource = idx;
+        renderAll();
+      } else {
+        selectedSource = null;
+        renderAll();
+      }
     }
-    function render() {
-      const el = document.getElementById("board");
-      el.innerHTML = "";
-      pts.forEach((cnt, i) => {
-        const d = document.createElement("div");
-        d.className = "pt" + (sel === i ? " sel" : "");
-        d.innerHTML = `<span class="pt-num">H${i + 1}</span>` + Array.from({ length: Math.min(cnt, 5) }, () => `<span class="checker">●</span>`).join("") + (cnt > 5 ? `<small style="color:#fde68a;font-weight:800;">+${cnt - 5}</small>` : "");
-        d.onclick = () => clickPoint(i);
-        el.appendChild(d);
-      });
+
+    function canLand(color, destIdx) {
+      if (destIdx < 0 || destIdx > 23) return false;
+      const val = pts[destIdx];
+      return color === "w" ? val >= -1 : val <= 1;
     }
-    resetGame();
+
+    function executeMove(color, from, to, dieObj) {
+      dieObj.used = true;
+      if (from === "bar") {
+        if (color === "w") barW--;
+        else barB--;
+      } else {
+        pts[from] += color === "w" ? -1 : 1;
+      }
+
+      // Hit blot if opponent has 1 checker
+      if (color === "w" && pts[to] === -1) {
+        pts[to] = 0;
+        barB++;
+        NexusCore.beep(320, 0.1, "sawtooth", 0.07);
+      } else if (color === "b" && pts[to] === 1) {
+        pts[to] = 0;
+        barW++;
+      } else {
+        NexusCore.beep(560, 0.06, "sine", 0.07);
+      }
+
+      pts[to] += color === "w" ? 1 : -1;
+      selectedSource = null;
+
+      if (checkWin()) return;
+      if (dice.every(d => d.used)) {
+        endTurn();
+      } else {
+        renderAll();
+      }
+    }
+
+    function canBearOffWhite() {
+      if (barW > 0) return false;
+      for (let i = 6; i < 24; i++) {
+        if (pts[i] > 0) return false;
+      }
+      return true;
+    }
+
+    function humanBearOff() {
+      if (gameOver || turn !== "w" || !canBearOffWhite()) {
+        setStatus("Tüm taşların ev alanına (1-6) gelmeden dışarı toplayamazsın.");
+        return;
+      }
+      const dieObj = dice.find(d => !d.used);
+      if (!dieObj) return;
+      // Bear off from matching or highest point in 0..5
+      let srcIdx = -1;
+      for (let i = 5; i >= 0; i--) {
+        if (pts[i] > 0) { srcIdx = i; break; }
+      }
+      if (srcIdx === -1) return;
+      pts[srcIdx]--;
+      offW++;
+      dieObj.used = true;
+      NexusCore.beep(780, 0.09, "triangle", 0.08);
+      if (checkWin()) return;
+      if (dice.every(d => d.used)) endTurn();
+      else renderAll();
+    }
+
+    function endTurn() {
+      clearAiTimer();
+      selectedSource = null;
+      dice = [];
+      turn = turn === "w" ? "b" : "w";
+      renderAll();
+      if (turn === "b" && !gameOver) {
+        runBotTurn();
+      } else if (!gameOver) {
+        setStatus("Sıra sende! 'Zar At' butonuna bas.");
+      }
+    }
+
+    function runBotTurn() {
+      clearAiTimer();
+      setStatus(`${players.b.name} zar atıyor...`);
+      aiTimer = setTimeout(() => {
+        if (gameOver || turn !== "b") return;
+        dice = rollDicePair();
+        for (const d of dice) {
+          if (d.used) continue;
+          if (barB > 0) {
+            const dest = d.val - 1;
+            if (canLand("b", dest)) {
+              barB--;
+              if (pts[dest] === 1) { pts[dest] = 0; barW++; }
+              pts[dest]--;
+              d.used = true;
+            }
+            continue;
+          }
+          // Find a black checker that can move forward (+d.val)
+          let moved = false;
+          for (let src = 0; src < 24; src++) {
+            if (pts[src] < 0) {
+              const dest = src + d.val;
+              if (dest < 24 && canLand("b", dest)) {
+                pts[src]++;
+                if (pts[dest] === 1) { pts[dest] = 0; barW++; }
+                pts[dest]--;
+                d.used = true;
+                moved = true;
+                break;
+              } else if (dest >= 24) {
+                // Bear off black checker
+                pts[src]++;
+                offB++;
+                d.used = true;
+                moved = true;
+                break;
+              }
+            }
+          }
+          if (!moved) d.used = true;
+        }
+        if (checkWin()) return;
+        endTurn();
+      }, 650);
+    }
+
+    function checkWin() {
+      if (offW >= 15) {
+        gameOver = true;
+        NexusCore.recordMatchResult("klasik-tavla", true, 350);
+        players.w = NexusCore.getPlayerCardData();
+        setStatus("Tebrikler! Tüm taşlarını toplayıp tavlayı kazandın! (+120 Altın)");
+        renderAll();
+        return true;
+      }
+      if (offB >= 15) {
+        gameOver = true;
+        players.b.wins += 1;
+        players.b.games += 1;
+        NexusCore.recordMatchResult("klasik-tavla", false, 40);
+        players.w = NexusCore.getPlayerCardData();
+        setStatus(`${players.b.name} tüm taşlarını toplayıp oyunu kazandı.`);
+        renderAll();
+        return true;
+      }
+      return false;
+    }
+
+    function inspect(side) {
+      if (players[side]) NexusCore.showPlayerCardModal(players[side]);
+    }
+
+    function copyInvite() {
+      const url = NexusCore.getInviteUrl("klasik-tavla.html");
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      setStatus(`${NexusCore.t("copied")} (${url})`);
+    }
+
+    function renderPoint(idx, isTop, alt) {
+      const val = pts[idx];
+      const count = Math.abs(val);
+      const color = val > 0 ? "w" : val < 0 ? "b" : null;
+      const isSel = selectedSource === idx;
+      const cls = `pt ${isTop ? "top-pt" : "bot-pt"} ${alt ? "alt" : ""} ${isSel ? "sel" : ""}`;
+      let checkersHtml = "";
+      for (let i = 0; i < Math.min(count, 5); i++) {
+        const label = i === 4 && count > 5 ? count : "";
+        checkersHtml += `<div class="checker ch-${color}">${label}</div>`;
+      }
+      return `<div class="${cls}" onclick="onPointClick(${idx})"><div class="tri"></div>${checkersHtml}</div>`;
+    }
+
+    function renderBoard() {
+      // Top Left: 12..7 (indices 11..6), Top Right: 6..1 (indices 5..0)
+      document.getElementById("rowTopLeft").innerHTML = [11, 10, 9, 8, 7, 6].map((idx, i) => renderPoint(idx, true, i % 2 === 1)).join("");
+      document.getElementById("rowTopRight").innerHTML = [5, 4, 3, 2, 1, 0].map((idx, i) => renderPoint(idx, true, i % 2 === 1)).join("");
+      // Bottom Left: 13..18 (indices 12..17), Bottom Right: 19..24 (indices 18..23)
+      document.getElementById("rowBotLeft").innerHTML = [12, 13, 14, 15, 16, 17].map((idx, i) => renderPoint(idx, false, i % 2 === 1)).join("");
+      document.getElementById("rowBotRight").innerHTML = [18, 19, 20, 21, 22, 23].map((idx, i) => renderPoint(idx, false, i % 2 === 1)).join("");
+
+      document.getElementById("barB").innerHTML = Array.from({ length: barB }).map(() => `<div class="checker ch-b"></div>`).join("");
+      document.getElementById("barW").innerHTML = Array.from({ length: barW }).map(() => `<div class="checker ch-w"></div>`).join("");
+
+      document.getElementById("diceBox").innerHTML = dice.map(d => `<div class="die ${d.used ? "used" : ""}">${d.val}</div>`).join("");
+      document.getElementById("btnRoll").disabled = gameOver || turn !== "w" || dice.some(d => !d.used);
+    }
+
+    function renderPlayers() {
+      document.getElementById("valCoins").textContent = NexusCore.getProfile().coins;
+      const wrW = players.w.games ? Math.round((players.w.wins / players.w.games) * 100) : 0;
+      const wrB = players.b.games ? Math.round((players.b.wins / players.b.games) * 100) : 0;
+
+      const cW = document.getElementById("cardW");
+      cW.classList.toggle("active", turn === "w" && !gameOver);
+      cW.innerHTML = `
+        <div class="p-left">
+          <img class="p-av" src="${players.w.avatar}" alt="${players.w.name}" />
+          <div>
+            <div class="p-nm">${players.w.flag || "🌍"} ${players.w.name} (Beyaz)</div>
+            <div class="p-st">LVL ${players.w.level} · %${wrW} · Toplanan: ${offW}/15 · Kırık: ${barW}</div>
+          </div>
+        </div>
+        <span style="font-size:0.7rem;font-weight:900;color:var(--accent);">YOU</span>
+      `;
+
+      const cB = document.getElementById("cardB");
+      cB.classList.toggle("active", turn === "b" && !gameOver);
+      cB.innerHTML = `
+        <div class="p-left">
+          <img class="p-av" src="${players.b.avatar}" alt="${players.b.name}" />
+          <div>
+            <div class="p-nm">${players.b.flag || "🌍"} ${players.b.name} (Siyah)</div>
+            <div class="p-st">LVL ${players.b.level} · %${wrB} · Toplanan: ${offB}/15 · Kırık: ${barB}</div>
+          </div>
+        </div>
+        <span style="font-size:0.7rem;font-weight:900;color:var(--gold);">AI BOT</span>
+      `;
+    }
+
+    function renderAll() {
+      renderPlayers();
+      renderBoard();
+    }
+
+    function applyLang() {
+      document.getElementById("lblCoins").textContent = NexusCore.t("coins");
+      document.getElementById("lblInvite").textContent = NexusCore.t("invite");
+      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", () => {
+      players.w = NexusCore.getPlayerCardData();
+      renderAll();
+    });
+    applyLang();
+    newGame();
   </script>
 </body>
 </html>
