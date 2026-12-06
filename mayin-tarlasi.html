@@ -2,141 +2,229 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mayın Tarlası — yedaliusnexuscore.com</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Mayın Tarlası Pro — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14; --panel: #111827; --border: #243049;
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
       --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
       color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 16px; gap: 12px;
+      align-items: center; padding: 10px; gap: 10px;
     }
-    header, .bar {
-      width: 100%; max-width: 480px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
+    header {
+      width: 100%; max-width: 720px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
-    .board {
-      width: 100%; max-width: 480px; aspect-ratio: 1 / 1; background: var(--panel);
-      border: 2px solid var(--border); border-radius: 16px; padding: 8px;
-      display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px;
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .board-card {
+      width: 100%; max-width: 580px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
     }
-    .cell {
-      border-radius: 7px; border: 1px solid #334155; background: #1e293b;
-      color: #f8fafc; font-weight: 900; font-size: 1rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; user-select: none;
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
-    .cell.open { background: #0b1220; border-color: #1e293b; cursor: default; }
-    .cell.mine { background: #991b1b; }
-    button.btn {
-      padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
-      background: #1e293b; color: var(--text); font-weight: 700; cursor: pointer;
+    .btn.flag-on { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; border: none; }
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
+    .mine-grid {
+      width: 100%; aspect-ratio: 1 / 1; display: grid; gap: 3px;
+      background: #080d1a; padding: 6px; border-radius: 12px;
     }
-    button.btn.active { background: var(--gold); color: #070b14; border-color: var(--gold); }
-    .msg { font-size: 0.84rem; color: var(--muted); }
+    .m-cell {
+      border-radius: 6px; background: #1e293b; border: 1px solid rgba(148,163,184,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: clamp(0.75rem, 2.8vw, 1.05rem); cursor: pointer;
+    }
+    .m-cell.open { background: #0b1324; border-color: rgba(148,163,184,0.1); cursor: default; }
+    .m-cell.mine { background: #dc2626; color: #fff; }
+    .msg { font-size: 0.82rem; color: var(--muted); text-align: center; min-height: 20px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Mayın Tarlası</div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <span id="minesLeft" style="font-weight:800;color:var(--gold);">Mayın: 10</span>
-      <button id="flagBtn" class="btn" onclick="toggleFlag()">Bayrak: Kapalı</button>
+    <div class="brand">
+      <span>MAYIN TARLASI PRO</span>
+      <a href="index.html">Portal</a>
+    </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">Mayın: <b id="valMines">10</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="lvlSel" onchange="askNewBoard()">
+        <option value="9">9×9 (10 Mayın)</option>
+        <option value="12" selected>12×12 (20 Mayın)</option>
+      </select>
+      <select id="langSelect" aria-label="Language"></select>
     </div>
   </header>
-  <div id="board" class="board"></div>
-  <div class="bar">
-    <span id="msg" class="msg">Mayınlara basmadan tüm güvenli kareleri açın.</span>
-    <button class="btn" onclick="init()">Yeni Oyun</button>
-  </div>
+
+  <main class="board-card">
+    <div class="top-bar">
+      <button id="btnFlag" class="btn" onclick="toggleFlagMode()">🚩 Bayrak Modu: Kapalı</button>
+      <div style="font-size:0.82rem;font-weight:800;">Süre: <span id="valSec" style="color:var(--gold);">0s</span></div>
+      <button id="btnNew" class="btn go" onclick="askNewBoard()">Yeni Oyun</button>
+    </div>
+
+    <div id="mineGrid" class="mine-grid"></div>
+    <div id="statusLine" class="msg">İlk tıklama her zaman güvenlidir. Sağ tık veya Bayrak Modu ile bayrak koy.</div>
+  </main>
+
   <script>
-    const SIZE = 9, MINES = 10;
-    let grid = [], flagMode = false, over = false;
-    function toggleFlag() {
-      flagMode = !flagMode;
-      const b = document.getElementById("flagBtn");
-      b.textContent = "Bayrak: " + (flagMode ? "Açık" : "Kapalı");
-      b.classList.toggle("active", flagMode);
+    let size = 12, mineTotal = 20, grid = [], planted = false, flagMode = false, ended = false, sec = 0, tmr = null;
+    const NUM_COLORS = ["", "#38bdf8", "#22c55e", "#f59e0b", "#a855f7", "#ef4444", "#06b6d4", "#f97316", "#f8fafc"];
+
+    function askNewBoard() {
+      const hasOpened = grid.some(r => r.some(c => c.open));
+      if (!ended && hasOpened && !confirm("Mevcut oyun sıfırlanacak. Yeni oyun başlatılsın mı?")) return;
+      startBoard();
     }
-    function init() {
-      over = false;
-      grid = Array.from({ length: SIZE }, () => Array.from({ length: SIZE }, () => ({
-        mine: false, open: false, flag: false, adj: 0
-      })));
-      let placed = 0;
-      while (placed < MINES) {
-        const r = Math.floor(Math.random() * SIZE), c = Math.floor(Math.random() * SIZE);
-        if (!grid[r][c].mine) { grid[r][c].mine = true; placed++; }
-      }
-      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-        let n = 0;
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && grid[nr][nc].mine) n++;
-        }
-        grid[r][c].adj = n;
-      }
-      document.getElementById("msg").textContent = "Mayınlara basmadan tüm güvenli kareleri açın.";
+
+    function startBoard() {
+      if (tmr) clearInterval(tmr);
+      size = parseInt(document.getElementById("lvlSel").value, 10) || 12;
+      mineTotal = size === 9 ? 10 : 20;
+      planted = false; ended = false; sec = 0;
+      grid = Array.from({ length: size }, () => Array.from({ length: size }, () => ({ mine: false, open: false, flag: false, adj: 0 })));
+      document.getElementById("statusLine").textContent = "İlk tıklama her zaman güvenlidir.";
+      tmr = setInterval(() => { if (!ended) { sec++; document.getElementById("valSec").textContent = `${sec}s`; } }, 1000);
       render();
     }
-    function flood(r, c) {
-      if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return;
+
+    function toggleFlagMode() {
+      flagMode = !flagMode;
+      const b = document.getElementById("btnFlag");
+      b.classList.toggle("flag-on", flagMode);
+      b.textContent = flagMode ? "🚩 Bayrak Modu: Açık" : "🚩 Bayrak Modu: Kapalı";
+    }
+
+    function plantMines(safeR, safeC) {
+      let placed = 0;
+      while (placed < mineTotal) {
+        const r = Math.floor(Math.random() * size);
+        const c = Math.floor(Math.random() * size);
+        if (grid[r][c].mine || (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1)) continue;
+        grid[r][c].mine = true;
+        placed++;
+      }
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c].mine) continue;
+          let cnt = 0;
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < size && nc >= 0 && nc < size && grid[nr][nc].mine) cnt++;
+          }
+          grid[r][c].adj = cnt;
+        }
+      }
+      planted = true;
+    }
+
+    function reveal(r, c) {
       const cell = grid[r][c];
       if (cell.open || cell.flag) return;
       cell.open = true;
       if (cell.adj === 0 && !cell.mine) {
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          if (dr || dc) flood(r + dr, c + dc);
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size) reveal(nr, nc);
         }
       }
     }
-    function handleCell(r, c, forceFlag = false) {
-      if (over) return;
+
+    function onCellTap(r, c, forceFlag = false) {
+      if (ended) return;
       const cell = grid[r][c];
-      if (cell.open) return;
       if (flagMode || forceFlag) {
-        cell.flag = !cell.flag;
-        render();
+        if (!cell.open) {
+          cell.flag = !cell.flag;
+          NexusCore.beep(520, 0.04, "sine", 0.05);
+          render();
+        }
         return;
       }
-      if (cell.flag) return;
+      if (cell.flag || cell.open) return;
+      if (!planted) plantMines(r, c);
+
       if (cell.mine) {
-        over = true;
-        grid.forEach(row => row.forEach(x => { if (x.mine) x.open = true; }));
-        document.getElementById("msg").textContent = "Mayına bastınız! Yeni Oyun ile tekrar deneyin.";
+        cell.open = true;
+        ended = true;
+        if (tmr) clearInterval(tmr);
+        NexusCore.beep(200, 0.2, "sawtooth", 0.09);
+        NexusCore.recordMatchResult("mayin-tarlasi", false, 30);
+        document.getElementById("statusLine").textContent = "Mayına bastın! 'Yeni Oyun' ile tekrar deneyebilirsin.";
         render();
         return;
       }
-      flood(r, c);
+
+      reveal(r, c);
+      NexusCore.beep(680, 0.05, "triangle", 0.06);
+
       const safeLeft = grid.flat().filter(x => !x.mine && !x.open).length;
       if (safeLeft === 0) {
-        over = true;
-        document.getElementById("msg").textContent = "Tebrikler! Tüm mayınları güvenle aştınız.";
+        ended = true;
+        if (tmr) clearInterval(tmr);
+        const pts = Math.max(150, 600 - sec * 3);
+        NexusCore.recordMatchResult("mayin-tarlasi", true, pts);
+        document.getElementById("statusLine").textContent = `Harika! Tüm güvenli alanlar ${sec}s içinde temizlendi! (+${pts} puan & +120 Altın)`;
       }
       render();
     }
+
     function render() {
-      const flagged = grid.flat().filter(x => x.flag).length;
-      document.getElementById("minesLeft").textContent = "Mayın: " + Math.max(0, MINES - flagged);
-      const board = document.getElementById("board");
-      board.innerHTML = "";
-      grid.forEach((row, r) => row.forEach((cell, c) => {
-        const btn = document.createElement("button");
-        btn.className = "cell" + (cell.open ? " open" : "") + (cell.open && cell.mine ? " mine" : "");
-        if (cell.open) btn.textContent = cell.mine ? "💣" : (cell.adj || "");
-        else if (cell.flag) btn.textContent = "🚩";
-        btn.onclick = () => handleCell(r, c, false);
-        btn.oncontextmenu = (e) => { e.preventDefault(); handleCell(r, c, true); };
-        board.appendChild(btn);
-      }));
+      const prof = NexusCore.getProfile();
+      const flags = grid.flat().filter(x => x.flag).length;
+      document.getElementById("valMines").textContent = Math.max(0, mineTotal - flags);
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["mayin-tarlasi"]) || 0;
+      document.getElementById("valSec").textContent = `${sec}s`;
+
+      const el = document.getElementById("mineGrid");
+      el.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      el.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+      el.innerHTML = "";
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const cell = grid[r][c];
+          const div = document.createElement("div");
+          div.className = `m-cell ${cell.open ? "open" : ""} ${cell.open && cell.mine ? "mine" : ""}`;
+          if (cell.open) {
+            if (cell.mine) div.textContent = "💣";
+            else if (cell.adj > 0) { div.textContent = cell.adj; div.style.color = NUM_COLORS[cell.adj] || "#fff"; }
+          } else if (cell.flag) {
+            div.textContent = "🚩";
+          }
+          div.onclick = () => onCellTap(r, c, false);
+          div.oncontextmenu = (e) => { e.preventDefault(); onCellTap(r, c, true); };
+          el.appendChild(div);
+        }
+      }
     }
-    init();
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", render);
+    applyLang();
+    startBoard();
   </script>
 </body>
 </html>
