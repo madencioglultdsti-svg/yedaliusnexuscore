@@ -3,290 +3,265 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Blok / Tuğla Kırma — yedaliusnexuscore.com</title>
+  <title>Tuğla Kırma — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #111827;
-      --border: #243049;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; touch-action: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      gap: 14px;
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 10px; gap: 10px;
     }
     header {
-      width: 100%;
-      max-width: 560px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      width: 100%; max-width: 720px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
-    .stats { display: flex; gap: 14px; font-weight: 800; font-size: 0.92rem; }
-    .stats span b { color: var(--gold); }
-    .wrap {
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .stage {
+      width: 100%; max-width: 640px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
     }
     canvas {
-      width: 100%;
-      max-width: 520px;
-      aspect-ratio: 4 / 3;
-      background: #0b1220;
-      border: 3px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      display: block;
+      width: 100%; height: auto; aspect-ratio: 4 / 3; background: #070d1b;
+      border-radius: 12px; border: 1px solid var(--border); display: block; touch-action: none;
     }
-    .controls {
-      width: 100%;
-      max-width: 520px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
-    .status { font-size: 0.85rem; color: var(--muted); }
-    button {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #ffffff;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Tuğla Kırma</div>
-    <div class="stats">
-      <div>Puan: <span id="score"><b>0</b></span></div>
-      <div>Can: <span id="lives"><b>3</b></span></div>
-      <div>Bölüm: <span id="level"><b>1</b></span></div>
+    <div class="brand">
+      <span>TUĞLA KIRMA</span>
+      <a href="index.html">Portal</a>
+    </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">LVL: <b id="valLvl">1</b></div>
+      <div class="pill">Can: <b id="valLives">3</b></div>
+      <div class="pill"><span id="lblScore">Skor</span>: <b id="valScore">0</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
     </div>
   </header>
 
-  <div class="wrap">
-    <canvas id="game" width="520" height="390"></canvas>
-    <div class="controls">
-      <div id="status" class="status">Fare, dokunmatik veya Sol/Sağ ok tuşları ile raketi yönetin.</div>
-      <button onclick="resetGame()">Yeni Oyun</button>
+  <main class="stage">
+    <canvas id="brkCanvas" width="600" height="450"></canvas>
+    <div class="bar">
+      <span id="infoTxt" style="font-size:0.82rem;color:var(--muted);">Fare, dokunmatik veya Sol/Sağ ok tuşlarıyla paleti yönet.</span>
+      <div style="display:flex;gap:7px;">
+        <button id="btnLaunch" class="btn go" onclick="launchBall()">Başlat / Fırlat</button>
+        <button id="btnReset" class="btn" onclick="askRestart()">Yeni Oyun</button>
+      </div>
     </div>
-  </div>
+  </main>
 
   <script>
-    const canvas = document.getElementById("game");
+    const canvas = document.getElementById("brkCanvas");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
+    const COLORS = ["#38bdf8", "#22c55e", "#f59e0b", "#a855f7", "#ef4444"];
 
-    const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#38bdf8"];
-    let paddle = { w: 96, h: 14, x: W / 2 - 48, y: H - 28 };
-    let ball = { x: W / 2, y: H - 46, r: 8, vx: 3.4, vy: -3.4 };
-    let bricks = [];
-    let score = 0;
-    let lives = 3;
-    let level = 1;
-    let keys = { left: false, right: false };
-    let gameOver = false;
+    let score = 0, lives = 3, level = 1, launched = false, running = true;
+    let paddle = { x: 250, y: 414, w: 100, h: 13 };
+    let ball = { x: 300, y: 398, r: 8, vx: 3.6, vy: -3.8 };
+    let bricks = [], keys = {};
 
     function buildBricks(lvl) {
-      const rows = Math.min(4 + lvl, 7);
+      const arr = [];
+      const rows = Math.min(6, 3 + lvl);
       const cols = 8;
-      const gap = 8;
-      const marginX = 24;
-      const topY = 36;
-      const bw = (W - marginX * 2 - gap * (cols - 1)) / cols;
-      const bh = 18;
-      const list = [];
-
+      const bw = 64, bh = 20, gap = 7, startX = 24, startY = 44;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          list.push({
-            x: marginX + c * (bw + gap),
-            y: topY + r * (bh + gap),
-            w: bw,
-            h: bh,
-            color: colors[r % colors.length],
-            alive: true
+          const hp = r === 0 && lvl > 1 ? 2 : 1;
+          arr.push({
+            x: startX + c * (bw + gap),
+            y: startY + r * (bh + gap),
+            w: bw, h: bh, hp,
+            color: COLORS[(r + lvl) % COLORS.length]
           });
         }
       }
-      return list;
+      return arr;
     }
 
-    function resetBall() {
-      paddle.x = W / 2 - paddle.w / 2;
-      const spd = 3.4 + (level - 1) * 0.45;
-      const ang = -Math.PI / 3 - Math.random() * (Math.PI / 3);
-      ball.x = W / 2;
-      ball.y = paddle.y - ball.r - 2;
-      ball.vx = Math.cos(ang) * spd;
-      ball.vy = Math.sin(ang) * spd;
-      if (ball.vy > -2) ball.vy = -spd * 0.8;
+    function askRestart() {
+      if (running && score > 0 && !confirm("Mevcut oyun sıfırlanacak. Yeni oyun başlatılsın mı?")) return;
+      initGame();
     }
 
-    function resetGame() {
-      score = 0;
-      lives = 3;
-      level = 1;
-      gameOver = false;
+    function initGame() {
+      score = 0; lives = 3; level = 1; running = true;
       bricks = buildBricks(level);
-      resetBall();
-      updateHud("Bölüm 1 başladı! Tüm tuğlaları kırın.");
+      resetBallOnPaddle();
+      document.getElementById("infoTxt").textContent = "Topu fırlatmak için 'Başlat / Fırlat' veya Boşluk tuşuna bas.";
+      updateHud();
     }
 
-    function updateHud(msg) {
-      document.getElementById("score").innerHTML = `<b>${score}</b>`;
-      document.getElementById("lives").innerHTML = `<b>${lives}</b>`;
-      document.getElementById("level").innerHTML = `<b>${level}</b>`;
-      if (msg) document.getElementById("status").textContent = msg;
+    function resetBallOnPaddle() {
+      launched = false;
+      paddle.x = (canvas.width - paddle.w) / 2;
+      ball.x = paddle.x + paddle.w / 2;
+      ball.y = paddle.y - ball.r - 2;
+      const spd = 3.8 + Math.min(2.4, (level - 1) * 0.35);
+      ball.vx = (Math.random() < 0.5 ? -1 : 1) * spd * 0.85;
+      ball.vy = -spd;
     }
 
-    function setPaddleFromClientX(clientX) {
-      const rect = canvas.getBoundingClientRect();
-      const relX = ((clientX - rect.left) / rect.width) * W;
-      paddle.x = Math.max(8, Math.min(W - paddle.w - 8, relX - paddle.w / 2));
+    function launchBall() {
+      if (!running) { initGame(); return; }
+      launched = true;
     }
 
-    canvas.addEventListener("mousemove", (e) => setPaddleFromClientX(e.clientX));
-    canvas.addEventListener("touchmove", (e) => {
-      if (e.touches.length) setPaddleFromClientX(e.touches[0].clientX);
-    }, { passive: true });
+    function updateHud() {
+      const prof = NexusCore.getProfile();
+      document.getElementById("valLvl").textContent = level;
+      document.getElementById("valLives").textContent = lives;
+      document.getElementById("valScore").textContent = score;
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["tugla-kirma"]) || 0;
+    }
 
-    document.addEventListener("keydown", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
-      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
-    });
-    document.addEventListener("keyup", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
-      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
-    });
+    function tick() {
+      if (running) {
+        if (keys["ArrowLeft"]) paddle.x -= 6.5;
+        if (keys["ArrowRight"]) paddle.x += 6.5;
+        paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, paddle.x));
 
-    function update() {
-      if (gameOver) return;
-
-      if (keys.left) paddle.x = Math.max(8, paddle.x - 6.5);
-      if (keys.right) paddle.x = Math.min(W - paddle.w - 8, paddle.x + 6.5);
-
-      ball.x += ball.vx;
-      ball.y += ball.vy;
-
-      if (ball.x - ball.r < 0) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
-      if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
-      if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
-
-      if (
-        ball.vy > 0 &&
-        ball.y + ball.r >= paddle.y &&
-        ball.y - ball.r <= paddle.y + paddle.h &&
-        ball.x >= paddle.x &&
-        ball.x <= paddle.x + paddle.w
-      ) {
-        const hitPos = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-        const speed = Math.hypot(ball.vx, ball.vy);
-        const angle = hitPos * (Math.PI / 3);
-        ball.vx = Math.sin(angle) * speed;
-        ball.vy = -Math.abs(Math.cos(angle) * speed);
-      }
-
-      for (const b of bricks) {
-        if (!b.alive) continue;
-        if (
-          ball.x + ball.r > b.x &&
-          ball.x - ball.r < b.x + b.w &&
-          ball.y + ball.r > b.y &&
-          ball.y - ball.r < b.y + b.h
-        ) {
-          b.alive = false;
-          ball.vy = -ball.vy;
-          score += 15;
-          updateHud();
-          break;
-        }
-      }
-
-      if (bricks.every(b => !b.alive)) {
-        level += 1;
-        score += 50;
-        bricks = buildBricks(level);
-        resetBall();
-        updateHud(`Bölüm ${level} açıldı! +50 bölüm bonusu.`);
-        return;
-      }
-
-      if (ball.y - ball.r > H) {
-        lives -= 1;
-        if (lives <= 0) {
-          lives = 0;
-          gameOver = true;
-          updateHud(`Oyun bitti! Toplam puanınız: ${score}.`);
+        if (!launched) {
+          ball.x = paddle.x + paddle.w / 2;
+          ball.y = paddle.y - ball.r - 2;
         } else {
-          resetBall();
-          updateHud(`Top kaçtı! Kalan can: ${lives}.`);
+          ball.x += ball.vx;
+          ball.y += ball.vy;
+
+          if (ball.x - ball.r < 0) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+          if (ball.x + ball.r > canvas.width) { ball.x = canvas.width - ball.r; ball.vx = -Math.abs(ball.vx); }
+          if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+
+          if (
+            ball.vy > 0 &&
+            ball.y + ball.r >= paddle.y &&
+            ball.y - ball.r <= paddle.y + paddle.h &&
+            ball.x >= paddle.x &&
+            ball.x <= paddle.x + paddle.w
+          ) {
+            const rel = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+            const spd = Math.hypot(ball.vx, ball.vy);
+            ball.vx = rel * spd * 0.85;
+            ball.vy = -Math.sqrt(Math.max(4, spd * spd - ball.vx * ball.vx));
+            NexusCore.beep(540, 0.05, "sine", 0.06);
+          }
+
+          for (const b of bricks) {
+            if (b.hp <= 0) continue;
+            if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+              b.hp--;
+              ball.vy = -ball.vy;
+              score += 25 * level;
+              NexusCore.recordScore("tugla-kirma", score, false);
+              NexusCore.beep(720, 0.05, "triangle", 0.06);
+              updateHud();
+              break;
+            }
+          }
+
+          if (bricks.every(b => b.hp <= 0)) {
+            level++;
+            score += 150;
+            bricks = buildBricks(level);
+            resetBallOnPaddle();
+            document.getElementById("infoTxt").textContent = `Seviye ${level} başladı! (+150 bonus)`;
+            updateHud();
+          }
+
+          if (ball.y - ball.r > canvas.height) {
+            lives--;
+            NexusCore.beep(260, 0.12, "sawtooth", 0.07);
+            if (lives <= 0) {
+              lives = 0;
+              running = false;
+              NexusCore.recordMatchResult("tugla-kirma", score >= 300, score);
+              document.getElementById("infoTxt").textContent = `Oyun bitti! Skor: ${score}. Tekrar oynamak için 'Başlat / Fırlat'a bas.`;
+            } else {
+              resetBallOnPaddle();
+            }
+            updateHud();
+          }
         }
       }
-    }
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const b of bricks) {
-        if (!b.alive) continue;
+        if (b.hp <= 0) continue;
         ctx.fillStyle = b.color;
         ctx.beginPath();
         ctx.roundRect(b.x, b.y, b.w, b.h, 5);
         ctx.fill();
+        if (b.hp > 1) {
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("2x", b.x + b.w / 2, b.y + 14);
+        }
       }
-
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
-      ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7);
+      ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 6);
       ctx.fill();
 
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#f59e0b";
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
       ctx.fill();
+
+      requestAnimationFrame(tick);
     }
 
-    function loop() {
-      update();
-      draw();
-      requestAnimationFrame(loop);
+    function movePaddleByClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / rect.width) * canvas.width;
+      paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, relX - paddle.w / 2));
     }
 
-    resetGame();
-    loop();
+    canvas.addEventListener("mousemove", (e) => movePaddleByClientX(e.clientX));
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) movePaddleByClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.key] = true;
+      if (e.code === "Space") { e.preventDefault(); launchBall(); }
+    });
+    window.addEventListener("keyup", (e) => { keys[e.key] = false; });
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblScore").textContent = NexusCore.t("score");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnReset").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", updateHud);
+    applyLang();
+    initGame();
+    tick();
   </script>
 </body>
 </html>
