@@ -1381,8 +1381,10 @@
     let phase = "act";
     let selectedId = null;
     let draggedTileId = null;
-    let dragSource = null; // null | "rack" | "left_discard" | "board_okey"
+    let dragSource = null;
     let dragOffsetX = TILE_W / 2;
+    let lastRightClickTileId = null;
+    let lastRightClickTime = 0;
     let groups = [];
     let reqPts = 102;
     let reqPairs = 6;
@@ -1651,7 +1653,7 @@
       clearBotTimers();
       if (turn === 0) {
         if (phase === "draw" && deck.length) {
-          addTileToRack(players[0], deck.pop());
+          addTileToRackAt(players[0], deck.pop());
           takenDiscardTileId = takenFromSeatIdx = null;
           mustUseTakenDiscardToOpen = tookFromDiscardThisTurn = false;
           phase = "act";
@@ -1745,7 +1747,6 @@
       return list;
     }
 
-    // Gösterge asla sahte okey (SAH) olmaz; 1-13 arası renkli taşlardan seçilir.
     function pickIndicatorTile(pool) {
       for (let i = pool.length - 1; i >= 0; i--) {
         if (!pool[i].fake) {
@@ -1790,6 +1791,8 @@
       seatDiscards = { 0: [], 1: [], 2: [], 3: [] };
       groups = [];
       selectedId = draggedTileId = dragSource = lastHandSummary = null;
+      lastRightClickTileId = null;
+      lastRightClickTime = 0;
       takenDiscardTileId = takenFromSeatIdx = null;
       mustUseTakenDiscardToOpen = tookFromDiscardThisTurn = false;
       reqPts = 102;
@@ -2221,6 +2224,24 @@
       renderRack();
     }
 
+    function onTileRightDoubleClick(id, ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      if (roundOver || turn !== 0 || phase !== "act") return;
+      const now = Date.now();
+      const isDoubleRight = lastRightClickTileId === id && (now - lastRightClickTime) <= 360;
+      lastRightClickTileId = id;
+      lastRightClickTime = now;
+      if (isDoubleRight) {
+        lastRightClickTileId = null;
+        lastRightClickTime = 0;
+        selectedId = id;
+        handleDiscardOrFinishTile(id);
+      }
+    }
+
     function renderTileHtml(t, small = false, opts = {}) {
       if (!t) return "";
       const ok = isOkeyTile(t);
@@ -2251,6 +2272,7 @@
           draggable="true"
           ondragstart="onTileDragStart(${t.id}, event)"
           ondragend="onTileDragEnd(event)"
+          oncontextmenu="onTileRightDoubleClick(${t.id}, event)"
           onclick="selectTile(${t.id}, event)"
         >
           <span class="t-num ${clsColor}">${faceVal}</span>
