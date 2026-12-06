@@ -2,97 +2,174 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Renk Eşleştirme — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14; --panel: #111827; --border: #243049;
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
       --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
       color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 16px; gap: 14px;
+      align-items: center; padding: 10px; gap: 10px;
     }
-    header, .stage {
-      width: 100%; max-width: 480px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px;
+    header {
+      width: 100%; max-width: 720px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    header { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
-    .brand span { color: var(--accent); }
-    .word-box {
-      background: #0b1220; border: 1px solid var(--border); border-radius: 14px;
-      padding: 32px 16px; text-align: center; margin-bottom: 16px;
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .stage {
+      width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65); text-align: center;
     }
-    .word { font-size: 2.6rem; font-weight: 900; letter-spacing: 1px; }
-    .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .opt {
-      padding: 14px; border-radius: 12px; border: none; color: #fff;
-      font-weight: 900; font-size: 1rem; cursor: pointer;
+    .stats-row { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 800; }
+    .stroop-box {
+      background: #080d1a; border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
+    .word-disp { font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight: 900; letter-spacing: 1px; }
+    .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .c-btn {
+      padding: 13px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.18);
+      font-weight: 900; font-size: 0.95rem; color: #fff; cursor: pointer;
+      transition: transform 0.08s;
+    }
+    .c-btn:active { transform: scale(0.97); }
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Renk Eşleştirme</div>
-    <div>Süre: <span id="time" style="color:var(--gold);">30</span>s · Puan: <span id="score" style="color:var(--accent);">0</span></div>
-  </header>
-  <div class="stage">
-    <div class="word-box">
-      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Kelimeye değil, YAZI RENGİNE basın!</div>
-      <div id="word" class="word">MAVİ</div>
+    <div class="brand">
+      <span>RENK EŞLEŞTİRME</span>
+      <a href="index.html">Portal</a>
     </div>
-    <div id="opts" class="opts"></div>
-  </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill"><span id="lblScore">Skor</span>: <b id="valScore">0</b></div>
+      <div class="pill">Seri: <b id="valStreak">0</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="langSelect" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="stats-row">
+      <div>Süre: <span id="valLeft" style="color:var(--gold);">30s</span></div>
+      <button id="btnStart" class="btn go" onclick="askRestartRound()">Yeni Tur (30s)</button>
+    </div>
+
+    <div class="stroop-box">
+      <div style="font-size:0.78rem;color:var(--muted);font-weight:800;">YAZININ MÜREKKEP RENGİNİ SEÇ</div>
+      <div id="wordDisp" class="word-disp">-</div>
+    </div>
+
+    <div id="choicesBox" class="choices"></div>
+    <div id="feedbackTxt" style="font-size:0.82rem;color:var(--muted);min-height:20px;">Kelimenin anlamına değil, yazının göründüğü renge bas!</div>
+  </main>
+
   <script>
-    const palette = [
-      { name: "Kırmızı", hex: "#ef4444" },
-      { name: "Mavi", hex: "#3b82f6" },
-      { name: "Yeşil", hex: "#22c55e" },
-      { name: "Sarı", hex: "#eab308" }
+    const PALETTE = [
+      { key: "red", label: "KIRMIZI", hex: "#ef4444" },
+      { key: "blue", label: "MAVİ", hex: "#3b82f6" },
+      { key: "green", label: "YEŞİL", hex: "#22c55e" },
+      { key: "gold", label: "SARI", hex: "#eab308" }
     ];
-    let score = 0, time = 30, targetColor = palette[0], playing = true;
-    function nextRound() {
-      const w = palette[Math.floor(Math.random() * palette.length)];
-      targetColor = palette[Math.floor(Math.random() * palette.length)];
-      const el = document.getElementById("word");
-      el.textContent = w.name.toUpperCase();
-      el.style.color = targetColor.hex;
+
+    let score = 0, streak = 0, leftSec = 30, active = false, targetInk = null, tmr = null;
+
+    function askRestartRound() {
+      if (active && score > 0 && !confirm("Devam eden tur sıfırlanacak. Yeni tur başlatılsın mı?")) return;
+      startRound();
     }
-    function pick(col) {
-      if (!playing) { start(); return; }
-      if (col.name === targetColor.name) score += 10;
-      else score = Math.max(0, score - 5);
-      document.getElementById("score").textContent = score;
-      nextRound();
+
+    function startRound() {
+      if (tmr) clearInterval(tmr);
+      score = 0; streak = 0; leftSec = 30; active = true;
+      document.getElementById("feedbackTxt").textContent = "Kelimenin anlamına değil, yazının göründüğü renge bas!";
+      nextPrompt();
+      tmr = setInterval(() => {
+        if (!active) return;
+        leftSec--;
+        document.getElementById("valLeft").textContent = `${leftSec}s`;
+        if (leftSec <= 0) {
+          active = false;
+          clearInterval(tmr);
+          NexusCore.recordMatchResult("renk-eslestirme", score >= 250, score);
+          document.getElementById("feedbackTxt").textContent = `Süre doldu! Toplam Skor: ${score}.`;
+          renderHud();
+        }
+      }, 1000);
+      renderHud();
     }
-    function start() {
-      score = 0; time = 30; playing = true;
-      document.getElementById("score").textContent = 0;
-      document.getElementById("time").textContent = 30;
-      nextRound();
+
+    function nextPrompt() {
+      const wordObj = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+      const inkObj = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+      targetInk = inkObj;
+      const wEl = document.getElementById("wordDisp");
+      wEl.textContent = wordObj.label;
+      wEl.style.color = inkObj.hex;
+
+      const box = document.getElementById("choicesBox");
+      box.innerHTML = PALETTE.map(c =>
+        `<button class="c-btn" style="background:${c.hex};text-shadow:0 1px 3px rgba(0,0,0,0.65);" onclick="pickColor('${c.key}')">${c.label}</button>`
+      ).join("");
     }
-    const optsEl = document.getElementById("opts");
-    palette.forEach(p => {
-      const btn = document.createElement("button");
-      btn.className = "opt";
-      btn.style.background = p.hex;
-      btn.textContent = p.name;
-      btn.onclick = () => pick(p);
-      optsEl.appendChild(btn);
-    });
-    setInterval(() => {
-      if (!playing) return;
-      time--;
-      document.getElementById("time").textContent = time;
-      if (time <= 0) {
-        playing = false;
-        document.getElementById("word").style.color = "#f8fafc";
-        document.getElementById("word").textContent = "Bitti! Puan: " + score + " (Tekrar için bas)";
+
+    function pickColor(key) {
+      if (!active || !targetInk) return;
+      if (key === targetInk.key) {
+        streak++;
+        const mult = 1 + Math.min(4, Math.floor(streak / 3));
+        score += 20 * mult;
+        NexusCore.recordScore("renk-eslestirme", score, false);
+        NexusCore.beep(640 + streak * 25, 0.05, "triangle", 0.06);
+        document.getElementById("feedbackTxt").textContent = `Doğru! Seri: ${streak} (${mult}x çarpan)`;
+      } else {
+        streak = 0;
+        score = Math.max(0, score - 10);
+        NexusCore.beep(240, 0.08, "sawtooth", 0.06);
+        document.getElementById("feedbackTxt").textContent = "Yanlış renk! Seri sıfırlandı.";
       }
-    }, 1000);
-    nextRound();
+      renderHud();
+      nextPrompt();
+    }
+
+    function renderHud() {
+      const prof = NexusCore.getProfile();
+      document.getElementById("valScore").textContent = score;
+      document.getElementById("valStreak").textContent = streak;
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["renk-eslestirme"]) || 0;
+      document.getElementById("valLeft").textContent = `${leftSec}s`;
+    }
+
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblScore").textContent = NexusCore.t("score");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnStart").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", renderHud);
+    applyLang();
+    startRound();
   </script>
 </body>
 </html>
