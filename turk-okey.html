@@ -63,8 +63,8 @@
 
     .lobby-screen {
       width: 100%;
-      max-width: 740px;
-      margin-top: 16px;
+      max-width: 760px;
+      margin-top: 14px;
       background: linear-gradient(180deg, rgba(16, 46, 68, 0.96), rgba(6, 20, 31, 0.98));
       border: 2px solid rgba(125, 211, 252, 0.45);
       border-radius: 14px;
@@ -251,7 +251,7 @@
 
     .top-bar {
       width: 100%;
-      max-width: 1240px;
+      max-width: 1260px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -348,6 +348,12 @@
       cursor: pointer;
     }
 
+    .mini-ctrl.active-toggle {
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      border-color: #bae6fd;
+      color: #ffffff;
+    }
+
     .privacy-toggle-btn {
       background: linear-gradient(180deg, #f59e0b, #b45309);
       color: #ffffff;
@@ -400,7 +406,7 @@
 
     .stage-grid {
       width: 100%;
-      max-width: 1240px;
+      max-width: 1260px;
       display: grid;
       grid-template-columns: 88px minmax(0, 1fr) 88px;
       gap: 6px;
@@ -619,7 +625,7 @@
       grid-template-columns: minmax(0, 1fr) 82px 84px;
       gap: 6px;
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       align-items: stretch;
     }
 
@@ -790,7 +796,7 @@
 
     .south-bar {
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -861,10 +867,11 @@
     .cmd-b.y { background: linear-gradient(180deg, #facc15, #ca8a04); color: #1c1917; border: none; }
     .cmd-b.b { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #082f49; border: none; }
     .cmd-b.r { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #ffffff; border: none; }
+    .cmd-b.p { background: linear-gradient(180deg, #a855f7, #7e22ce); color: #ffffff; border: none; }
 
     .rack-top-strip {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1080px;
       display: flex;
       align-items: center;
       justify-content: flex-start;
@@ -922,7 +929,7 @@
 
     .rack-stage {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1080px;
       display: grid;
       grid-template-columns: 60px minmax(0, 1fr) 60px;
       gap: 5px;
@@ -1038,7 +1045,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 2px 5px;
+      padding: 3px 2px 4px;
       cursor: grab;
       transition: box-shadow 0.1s ease;
     }
@@ -1056,7 +1063,7 @@
       width: 30px;
       height: 41px;
       border-radius: 4px;
-      padding: 3px 1px 4px;
+      padding: 2px 1px 3px;
       box-shadow: 0 2px 0 #94a3b8, 0 3px 5px rgba(0, 0, 0, 0.5);
       cursor: pointer;
     }
@@ -1078,21 +1085,31 @@
       box-shadow: 0 3px 0 #94a3b8, 0 0 0 2px #38bdf8, 0 0 10px rgba(56, 189, 248, 0.8);
     }
 
-    .t-num { font-size: 1.16rem; font-weight: 900; line-height: 1.05; }
-    .tile-obj.sm .t-num { font-size: 0.88rem; }
+    .t-num { font-size: 1.12rem; font-weight: 900; line-height: 1.02; }
+    .tile-obj.sm .t-num { font-size: 0.84rem; }
+
+    .t-cb-tag {
+      font-size: 0.52rem;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0 2px;
+      border-radius: 2px;
+      background: rgba(15, 23, 42, 0.08);
+      letter-spacing: 0.2px;
+    }
 
     .t-hole {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #cbd5e1, #94a3b8);
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
     }
-    .tile-obj.sm .t-hole { width: 8px; height: 8px; }
+    .tile-obj.sm .t-hole { width: 7px; height: 7px; }
 
     .t-target {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       border: 2px solid #dc2626;
       display: grid;
@@ -1100,8 +1117,8 @@
     }
     .t-target::after {
       content: "";
-      width: 4px;
-      height: 4px;
+      width: 3.5px;
+      height: 3.5px;
       border-radius: 50%;
       background: #dc2626;
     }
@@ -1109,11 +1126,11 @@
     .c-red { color: #dc2626; }
     .c-blue { color: #1d4ed8; }
     .c-black { color: #0f172a; }
-    .c-yellow { color: #eab308; }
+    .c-yellow { color: #ca8a04; }
 
     .chat-drawer-wrap {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1080px;
       background: rgba(6, 22, 33, 0.9);
       border: 1.5px solid rgba(125, 211, 252, 0.35);
       border-radius: 9px;
@@ -1169,6 +1186,7 @@
       display: flex;
       gap: 4px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .quick-chip {
@@ -1200,7 +1218,7 @@
 
     .ad-banner-slot {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1080px;
       min-height: 36px;
       background: rgba(6, 22, 33, 0.78);
       border: 1px dashed rgba(148, 163, 184, 0.35);
@@ -1212,6 +1230,7 @@
       gap: 8px;
       font-size: 0.68rem;
       color: #cbd5e1;
+      flex-wrap: wrap;
     }
 
     .ad-modal-backdrop {
@@ -1231,7 +1250,7 @@
 
     .ad-modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: linear-gradient(180deg, #132c3d, #091722);
       border: 1.5px solid #38bdf8;
       border-radius: 14px;
@@ -1257,6 +1276,24 @@
       font-size: 0.76rem;
       color: #fef08a;
     }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 5px 7px;
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: rgba(30, 41, 59, 0.9);
+      color: #fde047;
+    }
   </style>
 </head>
 <body>
@@ -1281,7 +1318,7 @@
         </svg>
         <div>
           <div class="lobby-brand">YDA101OKEY</div>
-          <div style="font-size:0.74rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · Oyuncu İsmi, Sıra Işığı ve Rezervasyon</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;">Düz Okey & Eşli 101 Okey · 30s Tur Süresi, Tam Kural Seti & Renk Körü Desteği</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
@@ -1314,7 +1351,7 @@
           <button id="optKind101" class="choice-btn active" onclick="pickLobbyKind('101')">Eşli 101 Okey</button>
           <button id="optKindDuz" class="choice-btn" onclick="pickLobbyKind('duz')">Düz Okey</button>
         </div>
-        <div class="rule-note">Eşli 101'de 0-2 ve 1-3 çapraz ortaklar takım arkadaşıdır.</div>
+        <div class="rule-note">Eşli 101'de 0-2 ve 1-3 çapraz ortaklar takım arkadaşıdır; masadan okey alma ve elde kalan okey cezası aktif çalışır.</div>
       </div>
 
       <div id="foldRuleCard" class="rule-card">
@@ -1323,7 +1360,7 @@
           <button id="optFoldStd" class="choice-btn active" onclick="pickLobbyFold('std')">Katlamasız</button>
           <button id="optFoldKat" class="choice-btn" onclick="pickLobbyFold('kat')">Katlamalı</button>
         </div>
-        <div class="rule-note">Katlamalı 101'de açılış barajı her açışta yükselir.</div>
+        <div class="rule-note">Katlamalı 101'de açılış barajı her açışta yükselir ve el puanları 2x çarpanla işlenir.</div>
       </div>
 
       <div class="rule-card">
@@ -1379,13 +1416,15 @@
       <div class="top-left-group">
         <div class="wallet-badge">Kredi: <span id="hudCredits">300</span></div>
         <div class="point-badge">Puan: <span id="hudPoints">0</span></div>
-        <div id="turnTimerBadge" class="timer-badge">Süre: <span id="turnTimerSec">45</span>s</div>
+        <div id="turnTimerBadge" class="timer-badge">Süre: <span id="turnTimerSec">30</span>s</div>
         <div id="lockedRuleBadge" class="locked-rule-pill">YDA101OKEY · Kapalı · Kod: YDA101</div>
         <div id="statusTicker" class="status-ticker">Masa hazırlanıyor...</div>
       </div>
 
       <div class="top-right-group">
         <button class="mini-ctrl" onclick="promptRenameSeat(0)">✏️ İsmim</button>
+        <button id="colorBlindBtn" class="mini-ctrl" onclick="toggleColorBlindMode()">👁️ Renk Körü</button>
+        <button class="mini-ctrl" onclick="openHandSummaryModal()">📊 El Özeti</button>
         <button id="privacyTopBtn" class="privacy-toggle-btn" onclick="toggleStrangersMode()">🔒 Yabancılara Kapalı</button>
 
         <select id="assistSel" class="mini-ctrl" onchange="assisted = this.value === 'on'; renderAll();">
@@ -1512,7 +1551,7 @@
             <div
               id="deckTowerBox"
               class="stack-tower"
-              title="Desteye tıkla: Taş Çek"
+              title="Desteye tıkla: Taş Çek (D)"
               onclick="drawTile()"
             >
               <div id="towerLayers" style="display:flex;flex-direction:column-reverse;gap:2px;width:100%;align-items:center;"></div>
@@ -1544,11 +1583,12 @@
 
           <div class="cmd-strip">
             <button id="btnTakeDiscard" class="cmd-b b" onclick="takeDiscardTile()">Yerden Al</button>
+            <button id="btnTakeOkey" class="cmd-b p" onclick="takeOkeyFromBoard()">Masadan Okey Al</button>
             <button id="btnOpenPts" class="cmd-b y" onclick="openByPoints()">Seri Aç</button>
             <button id="btnOpenPairs" class="cmd-b y" onclick="openByPairs()">Çift Aç</button>
             <button id="btnPartnerClearPen" class="cmd-b g" onclick="clearPartnerPenalty()">Ortak Ceza Sil</button>
             <button id="btnAttach" class="cmd-b g" onclick="quickAttach()">Hızlı İşle</button>
-            <button class="cmd-b" onclick="swapSelected()">Kaydır</button>
+            <button class="cmd-b" onclick="swapSelected()">Kaydır (Space)</button>
           </div>
         </div>
       </div>
@@ -1607,7 +1647,7 @@
     </div>
 
     <div class="rack-stage">
-      <button class="sort-wing-btn" onclick="sortPairs()">
+      <button class="sort-wing-btn" onclick="sortPairs()" title="Çift Diz (C)">
         <span class="mini-card-icon">5 5</span>
         <span>ÇİFT</span>
         <span>DİZ</span>
@@ -1648,7 +1688,7 @@
         </div>
       </div>
 
-      <button class="sort-wing-btn" onclick="sortSeries()">
+      <button class="sort-wing-btn" onclick="sortSeries()" title="Seri Diz (S)">
         <span class="mini-card-icon">1 2 3</span>
         <span>SERİ</span>
         <span>DİZ</span>
@@ -1657,7 +1697,7 @@
 
     <div class="chat-drawer-wrap">
       <button class="chat-drawer-header" onclick="toggleChatDrawer()">
-        <span>💬 Masa Sohbet Çekmecesi (<span id="chatCountBadge">0</span>)</span>
+        <span>💬 Masa Sohbet & İfadeler (<span id="chatCountBadge">0</span>)</span>
         <span id="chatToggleIcon">▲ Aç</span>
       </button>
       <div id="chatDrawerBody" class="chat-drawer-body hidden">
@@ -1667,6 +1707,9 @@
           <button class="quick-chip" onclick="sendQuickChat('Ceza sildim, devam!')">Ceza sildim, devam!</button>
           <button class="quick-chip" onclick="sendQuickChat('Sıra sende ortak')">Sıra sende ortak</button>
           <button class="quick-chip" onclick="sendQuickChat('Bol şans!')">Bol şans!</button>
+          <button class="quick-chip" onclick="sendQuickChat('👏 Alkış')">👏 Alkış</button>
+          <button class="quick-chip" onclick="sendQuickChat('🔥 Süper Hamle')">🔥 Süper Hamle</button>
+          <button class="quick-chip" onclick="sendQuickChat('😅 Dikkat Okey')">😅 Dikkat Okey</button>
         </div>
         <div class="chat-input-row">
           <input
@@ -1683,7 +1726,7 @@
     </div>
 
     <div id="adSlotContainer" class="ad-banner-slot">
-      <span id="adProviderLabel">YDA101OKEY · Eşli 101 Okey Sürümü</span>
+      <span id="adProviderLabel">YDA101OKEY · Kısayollar: [D] Çek · [S] Seri · [C] Çift · [Space] Kaydır</span>
       <span id="tableRewardInfo">Bronz Masa Ödülü: +120 Kredi · +100 Puan</span>
     </div>
   </div>
@@ -1706,19 +1749,43 @@
     </div>
   </div>
 
+  <div id="summaryModal" class="ad-modal-backdrop">
+    <div class="ad-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.9rem;color:#fde047;">El & Masa Durum Özeti</strong>
+        <button class="cmd-b r" onclick="closeHandSummaryModal()">Kapat</button>
+      </div>
+      <div id="summaryNoteTxt" style="font-size:0.74rem;color:#cbd5e1;"></div>
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Oyuncu</th>
+            <th>Takım</th>
+            <th>Durum</th>
+            <th>Ceza</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <script>
     const WALLET_KEY = "okey_plus_wallet_v1";
     const RESERVED_TABLES_KEY = "yda101okey_reserved_tables_v1";
     const PLAYER_ID_KEY = "yda101okey_player_id_v1";
     const PLAYER_NAME_KEY = "yda101okey_player_name_v1";
+    const COLOR_BLIND_KEY = "yda101okey_colorblind_v1";
     const COLORS = ["red", "blue", "black", "yellow"];
+    const COLOR_LABELS = { red: "KRM", blue: "MAV", black: "SYH", yellow: "SAR" };
     const PLAYER_CODES = ["K7X4M9", "P3R8L2", "N9B2V6", "T5Q8W1"];
     const TEAM_MAP = { 0: 0, 2: 0, 1: 1, 3: 1 };
     const PARTNER_MAP = { 0: 2, 2: 0, 1: 3, 3: 1 };
     const RULE_PENALTY = 101;
+    const LEFTOVER_OKEY_PENALTY = 101;
     const PARTNER_CLEAR_COST = 50;
     const PARTNER_CLEAR_AMOUNT = 101;
-    const TURN_TIME_LIMIT = 45;
+    const TURN_TIME_LIMIT = 30;
     const TILE_W = 39;
     const TILE_H = 52;
     const ROW_FIXED_Y = 8;
@@ -1736,6 +1803,14 @@
         return saved && saved.trim() ? saved.trim().slice(0, 16) : PLAYER_CODES[0];
       } catch (_) {
         return PLAYER_CODES[0];
+      }
+    })();
+
+    let colorBlindMode = (function loadColorBlind() {
+      try {
+        return localStorage.getItem(COLOR_BLIND_KEY) === "1";
+      } catch (_) {
+        return false;
       }
     })();
 
@@ -1775,7 +1850,10 @@
     let reqPairs = 6;
     let roundOver = false;
     let lastFinishTargetElId = null;
+    let lastHandSummary = null;
     let botTimer = null;
+    let botDrawTimer = null;
+    let botMidTimer = null;
     let clockInterval = null;
     let remainingSec = TURN_TIME_LIMIT;
     let adInterval = null;
@@ -1785,6 +1863,7 @@
 
     let takenDiscardTileId = null;
     let mustUseTakenDiscardToOpen = false;
+    let tookFromDiscardThisTurn = false;
 
     let tableChannel = null;
     const clientId = (function getOrCreatePlayerId() {
@@ -1799,6 +1878,53 @@
         return `PLY-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
       }
     })();
+
+    function clearBotTimers() {
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      if (botDrawTimer) { clearTimeout(botDrawTimer); botDrawTimer = null; }
+      if (botMidTimer) { clearTimeout(botMidTimer); botMidTimer = null; }
+    }
+
+    function toggleColorBlindMode() {
+      colorBlindMode = !colorBlindMode;
+      try { localStorage.setItem(COLOR_BLIND_KEY, colorBlindMode ? "1" : "0"); } catch (_) {}
+      playTone(colorBlindMode ? 700 : 500, 0.06);
+      renderAll();
+    }
+
+    function openHandSummaryModal() {
+      const modal = document.getElementById("summaryModal");
+      const note = document.getElementById("summaryNoteTxt");
+      const tbody = document.getElementById("summaryTableBody");
+      if (!modal || !tbody) return;
+
+      const t0Pen = getTeamPenalty(0);
+      const t1Pen = getTeamPenalty(1);
+      note.textContent = lastHandSummary
+        ? `${lastHandSummary} · Takım Ceza: ${t0Pen} | Rakip Ceza: ${t1Pen}`
+        : `El ${curRound}/${maxRounds} · Baraj: ${gameKind === "101" ? (foldMode === "kat" ? reqPts + "+" : "102+") : "Düz"} · Takım Ceza: ${t0Pen} | Rakip Ceza: ${t1Pen}`;
+
+      tbody.innerHTML = players.map(pl => {
+        const statusTxt = !pl.active
+          ? "Kapalı"
+          : (pl.opened ? `Açık (${pl.opened})` : `${pl.hand.length} taş`);
+        return `
+          <tr>
+            <td>${pl.name}</td>
+            <td>${pl.team === 0 ? "Biz (0-2)" : "Rakip (1-3)"}</td>
+            <td>${statusTxt}</td>
+            <td>${pl.pen}</td>
+          </tr>
+        `;
+      }).join("");
+
+      modal.classList.add("open");
+    }
+
+    function closeHandSummaryModal() {
+      const modal = document.getElementById("summaryModal");
+      if (modal) modal.classList.remove("open");
+    }
 
     function sanitizePlayerName(raw, fallback = PLAYER_CODES[0]) {
       const cleaned = String(raw || "").replace(/\s+/g, " ").trim().slice(0, 16);
@@ -1859,6 +1985,15 @@
       const p = players[pIdx];
       const partner = players[getPartnerIdx(pIdx)];
       return Boolean((p && p.opened) || (partner && partner.active && partner.opened));
+    }
+
+    function isTeamOpenedByPairs(pIdx) {
+      const p = players[pIdx];
+      const partner = players[getPartnerIdx(pIdx)];
+      return Boolean(
+        (p && (p.opened === "pairs" || p.opened === "partner-pairs")) ||
+        (partner && partner.active && (partner.opened === "pairs" || partner.opened === "partner-pairs"))
+      );
     }
 
     function getTeamPenalty(teamId) {
@@ -2202,14 +2337,14 @@
       renderChatMessages();
       appendChat(
         "Sistem",
-        `YDA101OKEY Masa #${activeTableCode} hazır · Oyuncu: ${customPlayerName} · Sıra ışığı aktif.`
+        `YDA101OKEY Masa #${activeTableCode} hazır · Tur süresi: ${TURN_TIME_LIMIT}s · Oyuncu: ${customPlayerName}.`
       );
       setupHand(true);
     }
 
     function exitToLobby() {
       stopTurnClock();
-      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      clearBotTimers();
       if (tableChannel) {
         try { tableChannel.close(); } catch (_) {}
         tableChannel = null;
@@ -2257,6 +2392,7 @@
 
     function handleTurnTimeout() {
       if (roundOver) return;
+      clearBotTimers();
       if (turn === 0) {
         if (phase === "draw") {
           if (deck.length) {
@@ -2264,6 +2400,7 @@
           }
           takenDiscardTileId = null;
           mustUseTakenDiscardToOpen = false;
+          tookFromDiscardThisTurn = false;
           phase = "act";
         }
         const p = players[0];
@@ -2272,10 +2409,10 @@
           handleDiscardOrFinishTile(dropCandidate.id, { viaOkeyTarget: false, fromTimeout: true });
           return;
         }
-        setTicker("45 sn süre doldu! Hızlı oyun kuralı gereği sıra geçti.");
+        setTicker(`${TURN_TIME_LIMIT} sn süre doldu! Hızlı oyun kuralı gereği sıra geçti.`);
         advanceTurn();
       } else {
-        runBotTurn();
+        completeBotTurn(turn);
       }
     }
 
@@ -2442,7 +2579,7 @@
     }
 
     function setupHand(resetPenalties) {
-      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      clearBotTimers();
       stopTurnClock();
 
       const tier = TABLE_TIERS[tableTier];
@@ -2462,8 +2599,10 @@
       selectedId = null;
       draggedTileId = null;
       lastFinishTargetElId = null;
+      lastHandSummary = null;
       takenDiscardTileId = null;
       mustUseTakenDiscardToOpen = false;
+      tookFromDiscardThisTurn = false;
       reqPts = 102;
       reqPairs = 6;
       roundOver = false;
@@ -2506,7 +2645,7 @@
       turn = 0;
       phase = "act";
 
-      const modeLabel = `YDA101OKEY · Kod #${activeTableCode} · Sıra: ${players[0].name}`;
+      const modeLabel = `YDA101OKEY · Kod #${activeTableCode} · Sıra: ${players[0].name} (${TURN_TIME_LIMIT}s)`;
       setTicker(`${modeLabel} · Giriş -${tier.entry} Kredi`);
       renderAll();
       startTurnClock();
@@ -2592,6 +2731,56 @@
       return groups.some(g => canAttach(tile, g));
     }
 
+    function findBoardOkeySwapCandidate(hand) {
+      if (!okeySpec || gameKind !== "101" || !isTeamOpened(0)) return null;
+      for (let gIdx = 0; gIdx < groups.length; gIdx++) {
+        const g = groups[gIdx];
+        if (g.kind !== "meld") continue;
+        const okeyPos = g.tiles.findIndex(t => isOkeyTile(t));
+        if (okeyPos === -1) continue;
+
+        for (const candidate of hand) {
+          if (candidate.fake || isOkeyTile(candidate)) continue;
+          const trialTiles = [...g.tiles];
+          trialTiles[okeyPos] = candidate;
+          if (validRun(trialTiles) || validSet(trialTiles)) {
+            return {
+              groupIdx: gIdx,
+              okeyPos,
+              okeyTile: g.tiles[okeyPos],
+              replacementTile: candidate
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    function takeOkeyFromBoard() {
+      if (roundOver || turn !== 0 || phase !== "act") {
+        setTicker("Masadan okey almak için kendi taş atma aşamasında olmalısın.");
+        return;
+      }
+      if (!isTeamOpened(0)) {
+        setTicker("Masadan okey almak için önce takımca açılış yapmış olmalısın.");
+        return;
+      }
+      const p = players[0];
+      const hit = findBoardOkeySwapCandidate(p.hand);
+      if (!hit) {
+        setTicker("Elinde masadaki okeyin yerine geçebilecek geçerli bir taş bulunamadı.");
+        return;
+      }
+      const grp = groups[hit.groupIdx];
+      grp.tiles[hit.okeyPos] = hit.replacementTile;
+      removeTileById(p, hit.replacementTile.id);
+      addTileToRack(p, hit.okeyTile);
+      selectedId = hit.okeyTile.id;
+      playTone(840, 0.11);
+      setTicker("Masadaki Okey alındı ve yerine asıl taş işlendi!");
+      renderAll();
+    }
+
     function takeDiscardTile() {
       if (roundOver || turn !== 0 || phase !== "draw") {
         setTicker("Yerden taş sadece sıra taş çekmedeyken (phase: draw) alınabilir.");
@@ -2606,8 +2795,9 @@
       addTileToRack(players[0], topTile);
       selectedId = topTile.id;
       phase = "act";
+      tookFromDiscardThisTurn = true;
 
-      if (gameKind === "101" && !players[0].opened) {
+      if (gameKind === "101" && !isTeamOpened(0)) {
         takenDiscardTileId = topTile.id;
         mustUseTakenDiscardToOpen = true;
         const need = foldMode === "kat" ? reqPts : 102;
@@ -2693,6 +2883,13 @@
         }
       }
 
+      if (!opts.fromTimeout && gameKind === "101" && isTeamOpenedByPairs(0) && tookFromDiscardThisTurn && takenDiscardTileId !== null) {
+        if (targetTile.id === takenDiscardTileId) {
+          penalizeFailedDiscardOpen("Çift açan takımda yerden aldığın taşı geri attın");
+          return;
+        }
+      }
+
       const isOkey = isOkeyTile(targetTile);
       const canFinishNow = canPlayerFinishWithTile(p, targetTile);
       const targetDesc = opts.targetLabel || "yan oyuncuya";
@@ -2704,6 +2901,7 @@
         selectedId = null;
         takenDiscardTileId = null;
         mustUseTakenDiscardToOpen = false;
+        tookFromDiscardThisTurn = false;
         if (opts.targetElId) lastFinishTargetElId = opts.targetElId;
 
         if (isOkey) {
@@ -2731,6 +2929,7 @@
       selectedId = null;
       takenDiscardTileId = null;
       mustUseTakenDiscardToOpen = false;
+      tookFromDiscardThisTurn = false;
       advanceTurn();
     }
 
@@ -3002,12 +3201,15 @@
       const hintClass = !small && assisted && isUseful(t) ? "isler-ring" : "";
       const rotStyle = !small && assisted && ok ? "transform:rotate(180deg);" : "";
       const showTarget = !small && isPicked && (isUseful(t) || ok);
+      const cbLabel = colorBlindMode
+        ? (t.fake ? "SAH" : (ok ? "OKY" : (COLOR_LABELS[t.color] || "")))
+        : "";
 
       if (small) {
         return `
           <div class="tile-obj sm ${ok ? "okey-ring" : ""}">
             <span class="t-num ${clsColor}">${faceVal}</span>
-            <span class="t-hole"></span>
+            ${cbLabel ? `<span class="t-cb-tag ${clsColor}">${cbLabel}</span>` : `<span class="t-hole"></span>`}
           </div>
         `;
       }
@@ -3025,7 +3227,8 @@
           onclick="selectTile(${t.id}, event)"
         >
           <span class="t-num ${clsColor}">${faceVal}</span>
-          ${showTarget ? `<span class="t-target"></span>` : `<span class="t-hole"></span>`}
+          ${cbLabel ? `<span class="t-cb-tag ${clsColor}">${cbLabel}</span>` : ""}
+          ${showTarget ? `<span class="t-target"></span>` : (!cbLabel ? `<span class="t-hole"></span>` : "")}
         </div>
       `;
     }
@@ -3134,6 +3337,7 @@
       addTileToRack(players[0], deck.pop());
       takenDiscardTileId = null;
       mustUseTakenDiscardToOpen = false;
+      tookFromDiscardThisTurn = false;
       phase = "act";
       playTone(620, 0.05);
       setTicker("Desteden taş çekildi · Biter taşını yan oyuncuya atınca oyun biter.");
@@ -3388,11 +3592,12 @@
       roundOver = true;
       phase = "end";
       stopTurnClock();
-      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      clearBotTimers();
 
       const mult = (gameKind === "101" && foldMode === "kat") ? 2 : 1;
       const okeyBonus = meta.okeyFinish ? 101 * mult : 0;
       const winTeam = winIdx !== null && players[winIdx] ? players[winIdx].team : null;
+      let leftoverOkeyCount = 0;
 
       players.forEach((pl, i) => {
         if (!pl.active) return;
@@ -3404,7 +3609,9 @@
           pl.pen += (202 + okeyBonus) * mult;
         } else {
           const left = pl.hand.reduce((s, t) => s + tileValue(t), 0);
-          pl.pen += (Math.max(10, left) + okeyBonus) * mult;
+          const heldOkeys = pl.hand.filter(t => isOkeyTile(t)).length;
+          leftoverOkeyCount += heldOkeys;
+          pl.pen += (Math.max(10, left) + heldOkeys * LEFTOVER_OKEY_PENALTY + okeyBonus) * mult;
         }
       });
 
@@ -3412,6 +3619,8 @@
       const t1Pen = getTeamPenalty(1);
       const lastRound = curRound >= maxRounds;
       const tier = TABLE_TIERS[tableTier];
+      const winnerName = winIdx !== null && players[winIdx] ? players[winIdx].name : "Deste Bitti";
+      lastHandSummary = `Biten: ${winnerName}${meta.okeyFinish ? " (Okeyle)" : ""}${meta.elden ? " (Elden)" : ""}${leftoverOkeyCount ? ` · Elde Kalan Okey: ${leftoverOkeyCount}` : ""}`;
 
       if (lastRound) {
         const wonByTeam0 = t0Pen <= t1Pen;
@@ -3445,9 +3654,11 @@
 
     function advanceTurn() {
       if (roundOver) return;
+      clearBotTimers();
       groups.forEach(g => { g.addedCount = 0; });
       takenDiscardTileId = null;
       mustUseTakenDiscardToOpen = false;
+      tookFromDiscardThisTurn = false;
 
       for (let step = 1; step <= 4; step++) {
         const cand = (turn + step) % 4;
@@ -3460,8 +3671,11 @@
       phase = "draw";
       renderAll();
       startTurnClock();
-      if (turn !== 0) botTimer = setTimeout(runBotTurn, 420);
-      else setTicker(`Sıra sende (${players[0].name}) · Desteden taş çek veya yerden taşı al.`);
+      if (turn !== 0) {
+        scheduleBotTurn(turn);
+      } else {
+        setTicker(`Sıra sende (${players[0].name}) · Desteden taş çek veya yerden taşı al (${TURN_TIME_LIMIT}s).`);
+      }
     }
 
     function botTryOpen(b) {
@@ -3532,9 +3746,50 @@
       }
     }
 
-    function runBotTurn() {
-      if (roundOver || turn === 0) return;
-      const b = players[turn];
+    function scheduleBotTurn(botIdx) {
+      clearBotTimers();
+      const b = players[botIdx];
+      if (!b || !b.active) {
+        advanceTurn();
+        return;
+      }
+
+      const drawDelayMs = 9000;
+      const evalDelayMs = 19000;
+      const finishDelayMs = TURN_TIME_LIMIT * 1000;
+
+      setTicker(`${b.name} düşünüyor ve süresini kullanıyor (${TURN_TIME_LIMIT}s)...`);
+
+      botDrawTimer = setTimeout(() => {
+        if (roundOver || turn !== botIdx) return;
+        if (!deck.length) {
+          concludeHand(null, { emptyDeck: true });
+          return;
+        }
+        addTileToRack(b, deck.pop());
+        phase = "act";
+        playTone(580, 0.04, "sine", 0.025);
+        renderAll();
+      }, drawDelayMs);
+
+      botMidTimer = setTimeout(() => {
+        if (roundOver || turn !== botIdx) return;
+        if (!b.opened) botTryOpen(b);
+        if (isTeamOpened(b.idx)) botAttachTiles(b);
+        renderAll();
+      }, evalDelayMs);
+
+      botTimer = setTimeout(() => {
+        if (roundOver || turn !== botIdx) return;
+        completeBotTurn(botIdx);
+      }, finishDelayMs);
+    }
+
+    function completeBotTurn(botIdx) {
+      clearBotTimers();
+      stopTurnClock();
+      if (roundOver || turn !== botIdx) return;
+      const b = players[botIdx];
       if (!b || !b.active) {
         advanceTurn();
         return;
@@ -3544,7 +3799,10 @@
         return;
       }
 
-      addTileToRack(b, deck.pop());
+      if (phase === "draw") {
+        addTileToRack(b, deck.pop());
+        phase = "act";
+      }
 
       if (!b.opened) {
         botTryOpen(b);
@@ -3555,7 +3813,7 @@
 
       const rem = b.hand;
       if (rem.length === 0) {
-        concludeHand(turn, { elden: false, okeyFinish: false });
+        concludeHand(botIdx, { elden: false, okeyFinish: false });
         return;
       }
       if (rem.length === 1) {
@@ -3563,7 +3821,7 @@
         const isOk = isOkeyTile(lastTile);
         const dropped = removeTileById(b, lastTile.id);
         if (dropped) discards.push(dropped);
-        concludeHand(turn, { elden: false, okeyFinish: isOk });
+        concludeHand(botIdx, { elden: false, okeyFinish: isOk });
         return;
       }
 
@@ -3634,7 +3892,7 @@
         } else if (isMyTurn) {
           rackLabel.textContent = `SIRA SENDE (${players[0].name} · ISTAKA AKTİF)`;
         } else if (curPlayer) {
-          rackLabel.textContent = `SIRA: ${curPlayer.name} (BEKLE)`;
+          rackLabel.textContent = `SIRA: ${curPlayer.name} (${Math.max(0, remainingSec)}s)`;
         }
       }
 
@@ -3667,6 +3925,12 @@
       const privBtn = document.getElementById("privacyTopBtn");
       privBtn.classList.toggle("open-to-all", !blockStrangers);
       privBtn.textContent = blockStrangers ? "🔒 Yabancılara Kapalı" : "🔓 Yabancılara Açık";
+
+      const cbBtn = document.getElementById("colorBlindBtn");
+      if (cbBtn) {
+        cbBtn.classList.toggle("active-toggle", colorBlindMode);
+        cbBtn.textContent = colorBlindMode ? "👁️ Renk Körü: Açık" : "👁️ Renk Körü";
+      }
 
       document.getElementById("tableRewardInfo").textContent =
         `YDA101OKEY (${kindSubLabel}) · ${tier.label} Ödülü: +${tier.rewardCredits * mult} Kredi · +${tier.rewardPoints * mult} Puan`;
@@ -3769,7 +4033,10 @@
       const my = !roundOver && turn === 0;
       const is101 = gameKind === "101";
       const partner = players[getPartnerIdx(0)];
+      const canSwapOkey = my && phase === "act" && is101 && isTeamOpened(0) && Boolean(findBoardOkeySwapCandidate(players[0].hand));
+
       document.getElementById("btnTakeDiscard").disabled = !(my && phase === "draw" && discards.length > 0);
+      document.getElementById("btnTakeOkey").disabled = !canSwapOkey;
       document.getElementById("btnOpenPts").disabled = !(my && phase === "act");
       document.getElementById("btnOpenPairs").disabled = !(my && phase === "act");
       document.getElementById("btnPartnerClearPen").disabled = roundOver || !is101 || !partner || !partner.active || (partner.pen || 0) <= 0;
@@ -3792,6 +4059,25 @@
       renderRack();
       renderButtons();
     }
+
+    document.addEventListener("keydown", (ev) => {
+      if (document.getElementById("gameScreen")?.classList.contains("hidden")) return;
+      const tag = ev.target && ev.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      if (ev.key === "d" || ev.key === "D") {
+        if (!roundOver && turn === 0 && phase === "draw") drawTile();
+      } else if (ev.key === "s" || ev.key === "S") {
+        sortSeries();
+      } else if (ev.key === "c" || ev.key === "C") {
+        sortPairs();
+      } else if (ev.code === "Space") {
+        if (selectedId) {
+          ev.preventDefault();
+          swapSelected();
+        }
+      }
+    });
 
     (function initFromHash() {
       try {
