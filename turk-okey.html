@@ -2,211 +2,674 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Türk Okey &amp; 101 Okey — yedaliusnexuscore.com</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Türk Okey &amp; 101 — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14; --panel: #111827; --border: #243049;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
+      --bg: #050912;
+      --panel: #0f172a;
+      --felt: #0d4a2f;
+      --felt-dark: #08321f;
+      --wood: #5c2d16;
+      --wood-light: #7c3f20;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --red: #ef4444;
+      --blue: #2563eb;
+      --black: #111827;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
-      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 16px; gap: 12px;
+      background: radial-gradient(circle at 50% 0%, #152744, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      gap: 10px;
     }
-    header, .table-box {
-      width: 100%; max-width: 780px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px;
+    header {
+      width: 100%;
+      max-width: 1020px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
-    .mode-switch { display: flex; gap: 6px; }
-    .mode-btn {
-      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
-      background: #1e293b; color: var(--text); font-weight: 800; cursor: pointer;
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.82rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 800;
     }
-    .mode-btn.active { background: var(--gold); color: #070b14; border-color: var(--gold); }
-    .melds {
-      min-height: 92px; background: #0b1220; border: 1px dashed #334155; border-radius: 12px;
-      padding: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0;
+    .tag b { color: var(--gold); }
+    select {
+      background: #090e1a;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .meld-group {
-      display: flex; gap: 4px; background: rgba(56,189,248,0.08); border: 1px solid #243049;
-      padding: 6px; border-radius: 10px;
+
+    /* TOP-DOWN 4-PLAYER TABLE */
+    .table-stage {
+      width: 100%;
+      max-width: 1020px;
+      background: linear-gradient(180deg, var(--wood-light), var(--wood));
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0 0 3px rgba(255, 215, 160, 0.16);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
     }
-    .hand { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; min-height: 62px; }
-    .tile {
-      width: 44px; height: 56px; border-radius: 8px; background: #fffbeb; border: 2px solid #cbd5e1;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 900; cursor: pointer; user-select: none; line-height: 1.1;
+    .felt-arena {
+      background: radial-gradient(circle at center, #146944, var(--felt) 65%, var(--felt-dark));
+      border-radius: 20px;
+      padding: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      grid-template-columns: 128px 1fr 128px;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 360px;
     }
-    .tile.sel { transform: translateY(-6px); border-color: var(--gold); box-shadow: 0 0 14px rgba(245,158,11,0.5); }
+    @media (max-width: 760px) {
+      .felt-arena {
+        grid-template-columns: 84px 1fr 84px;
+        min-height: 330px;
+        padding: 8px;
+      }
+    }
+
+    .seat {
+      background: rgba(6, 20, 14, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 7px 9px;
+      text-align: center;
+      font-size: 0.78rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .seat.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+      transform: scale(1.03);
+    }
+    .seat-top { grid-column: 2; grid-row: 1; justify-self: center; min-width: 170px; }
+    .seat-left { grid-column: 1; grid-row: 2; }
+    .seat-right { grid-column: 3; grid-row: 2; }
+    .seat-name { font-weight: 900; color: #f8fafc; }
+    .seat-meta { color: #cbd5e1; font-size: 0.72rem; margin-top: 2px; }
+    .mini-racks {
+      display: flex;
+      gap: 2px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 5px;
+      max-width: 112px;
+    }
+    .mini-tile {
+      width: 7px;
+      height: 11px;
+      border-radius: 2px;
+      background: #fef3c7;
+      border: 1px solid #92400e;
+    }
+
+    /* CENTER TABLE DECK, INDICATOR & DISCARDS */
+    .center-zone {
+      grid-column: 2;
+      grid-row: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .center-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .pile-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .deck-card {
+      width: 50px;
+      height: 68px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+      border: 2px solid #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+    .deck-card:hover { transform: translateY(-2px); }
+
+    /* PLAYER RACK (2 ROWS LIKE REAL OKEY ISTAKA) */
+    .player-rack-wrap {
+      background: linear-gradient(180deg, #8b4513, #5c2b0a);
+      border-radius: 16px;
+      padding: 10px;
+      border: 2px solid rgba(255, 224, 178, 0.25);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    .rack-row {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .rack-row:last-child { margin-bottom: 0; }
+    .rack-slot {
+      height: 54px;
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* TILE DESIGN */
+    .okey-tile {
+      width: 100%;
+      height: 100%;
+      min-width: 34px;
+      min-height: 46px;
+      background: linear-gradient(180deg, #fffdf7, #f3ead3);
+      color: #111827;
+      border: 1.5px solid #cbd5e1;
+      border-bottom: 4px solid #b8ab8e;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-weight: 900;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .okey-tile.small {
+      width: 42px;
+      height: 58px;
+      min-width: 42px;
+      min-height: 58px;
+    }
+    .okey-tile.selected {
+      transform: translateY(-7px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 16px rgba(245, 158, 11, 0.55);
+    }
+    .okey-tile.is-okey {
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      border-color: var(--accent);
+    }
+    .okey-tile .num { font-size: 1.08rem; }
+    .okey-tile .pip { font-size: 0.65rem; opacity: 0.85; margin-top: 2px; }
     .c-red { color: #dc2626; }
-    .c-blue { color: #2563eb; }
-    .c-black { color: #0f172a; }
-    .c-yellow { color: #ca8a04; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .btn {
-      padding: 9px 13px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer;
-      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff;
+    .c-blue { color: #1d4ed8; }
+    .c-black { color: #111827; }
+    .c-gold { color: #b45309; }
+
+    /* ACTION BAR */
+    .action-panel {
+      width: 100%;
+      max-width: 1020px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .btn.sec { background: #1e293b; border: 1px solid var(--border); }
-    .btn.gold { background: var(--gold); color: #070b14; }
+    .status-box { font-size: 0.86rem; font-weight: 700; color: #e2e8f0; flex: 1; min-width: 220px; }
+    .btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    button.act {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    button.act:hover:not(:disabled) { border-color: var(--accent); }
+    button.act:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.act.primary { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
+    button.act.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; border: none; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Türk Okey &amp; 101</div>
-    <div class="mode-switch">
-      <button id="mClassic" class="mode-btn active" onclick="setMode('classic')">Klasik Okey</button>
-      <button id="m101" class="mode-btn" onclick="setMode('101')">101 Okey</button>
+    <div class="brand">
+      <span>YEDALIUS OKEY</span>
+      <a href="index.html">Portal</a>
     </div>
-    <div style="font-weight:800;">
-      Açılan: <span id="openedSum" style="color:var(--gold);">0</span>
-      <span id="targetWrap"> / 101</span>
-      · Deste: <span id="deckCount" style="color:var(--accent);">0</span>
+    <div class="hud-right">
+      <div class="tag"><span id="lblCoins">Coins</span>: <b id="valCoins">0</b></div>
+      <div class="tag">Okey: <b id="okeyInfo">-</b></div>
+      <select id="langSelect" aria-label="Language"></select>
     </div>
   </header>
 
-  <div class="table-box">
-    <div style="font-size:0.84rem;color:var(--muted);">Açılan Perler / Seriler</div>
-    <div id="melds" class="melds"></div>
-    <div id="msg" style="font-size:0.86rem;color:var(--accent);font-weight:700;margin-bottom:8px;"></div>
-    <div class="actions">
-      <button class="btn sec" onclick="drawOne()">Taş Çek</button>
-      <button class="btn gold" onclick="layMeld()">Seçili Taşlarla Per Aç</button>
-      <button class="btn sec" onclick="discardSelected()">Seçili Taşı At</button>
-      <button class="btn" onclick="newDeal()">Yeni El</button>
+  <section class="table-stage">
+    <div class="felt-arena">
+      <!-- TOP PLAYER (BOT 2) -->
+      <div id="seat-2" class="seat seat-top">
+        <div class="seat-name">Bot Kuzey</div>
+        <div class="seat-meta"><span id="cnt-2">14</span> taş</div>
+        <div id="rack-2" class="mini-racks"></div>
+      </div>
+
+      <!-- LEFT PLAYER (BOT 1) -->
+      <div id="seat-1" class="seat seat-left">
+        <div class="seat-name">Bot Batı</div>
+        <div class="seat-meta"><span id="cnt-1">14</span> taş</div>
+        <div id="rack-1" class="mini-racks"></div>
+      </div>
+
+      <!-- CENTER TABLE -->
+      <div class="center-zone">
+        <div class="center-row">
+          <div class="pile-box">
+            <div id="drawPile" class="deck-card" onclick="humanDrawDeck()">
+              <span id="deckCount">0</span>
+            </div>
+            <span id="lblDeck">Deste</span>
+          </div>
+
+          <div class="pile-box">
+            <div id="indicatorSlot"></div>
+            <span id="lblInd">Gösterge</span>
+          </div>
+
+          <div class="pile-box">
+            <div id="discardSlot" onclick="humanTakeDiscard()"></div>
+            <span id="lblDisc">Atılan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PLAYER (BOT 3) -->
+      <div id="seat-3" class="seat seat-right">
+        <div class="seat-name">Bot Doğu</div>
+        <div class="seat-meta"><span id="cnt-3">14</span> taş</div>
+        <div id="rack-3" class="mini-racks"></div>
+      </div>
+
+      <!-- BOTTOM PLAYER LABEL -->
+      <div id="seat-0" class="seat seat-top active-turn" style="grid-row:3;min-width:170px;">
+        <div class="seat-name" id="lblYou">Sen (Güney)</div>
+        <div class="seat-meta"><span id="cnt-0">14</span> taş</div>
+      </div>
     </div>
-    <div id="hand" class="hand"></div>
+
+    <!-- PLAYER ISTAKA (2x13 = 26 SLOTS) -->
+    <div class="player-rack-wrap">
+      <div id="rackRow0" class="rack-row"></div>
+      <div id="rackRow1" class="rack-row"></div>
+    </div>
+  </section>
+
+  <div class="action-panel">
+    <div id="statusMsg" class="status-box">Yeni el başlatılıyor...</div>
+    <div class="btns">
+      <button id="btnDraw" class="act primary" onclick="humanDrawDeck()">Taş Çek</button>
+      <button id="btnTakeDisc" class="act" onclick="humanTakeDiscard()">Atılanı Al</button>
+      <button id="btnDiscard" class="act warn" onclick="humanDiscardSelected()">Seçili Taşı At</button>
+      <button id="btnSortColor" class="act" onclick="sortByColor()">Renk Diz</button>
+      <button id="btnSortNum" class="act" onclick="sortByNum()">Sayı Diz</button>
+      <button id="btnNewDeal" class="act" onclick="newDeal()">Yeni El</button>
+    </div>
   </div>
 
   <script>
-    const colors = [
-      { key: "red", cls: "c-red", label: "K" },
-      { key: "blue", cls: "c-blue", label: "M" },
-      { key: "black", cls: "c-black", label: "S" },
-      { key: "yellow", cls: "c-yellow", label: "Y" }
-    ];
-    let mode = "classic"; // "classic" | "101"
-    let deck = [], hand = [], selected = new Set(), melds = [], openedSum = 0, opened101 = false;
+    const COLORS = ["red", "blue", "black", "gold"];
+    const SYMBOLS = { red: "♥", blue: "◆", black: "♠", gold: "★" };
 
-    function setMode(m) {
-      mode = m;
-      document.getElementById("mClassic").classList.toggle("active", mode === "classic");
-      document.getElementById("m101").classList.toggle("active", mode === "101");
-      document.getElementById("targetWrap").style.display = mode === "101" ? "inline" : "none";
-      newDeal();
-    }
+    // 26 slots on player rack (13 top row, 13 bottom row)
+    let slots = Array(26).fill(null);
+    let bots = [[], [], []]; // index 0->seat 1(Batı), 1->seat 2(Kuzey), 2->seat 3(Doğu)
+    let deck = [];
+    let indicator = null;
+    let okeySpec = null;
+    let discardPile = [];
+    let turn = 0; // 0 = human, 1 = west, 2 = north, 3 = east
+    let phase = "draw"; // "draw" | "discard" | "ended"
+    let selectedSlot = null;
+    let botTimer = null;
 
-    function buildDeck() {
-      const d = [];
-      for (let copy = 0; copy < 2; copy++) {
-        for (const c of colors) {
-          for (let n = 1; n <= 13; n++) {
-            d.push({ id: `${copy}-${c.key}-${n}-${Math.random()}`, color: c.key, cls: c.cls, tag: c.label, num: n });
+    function build106Tiles() {
+      const list = [];
+      let uid = 1;
+      for (let set = 0; set < 2; set++) {
+        for (const color of COLORS) {
+          for (let num = 1; num <= 13; num++) {
+            list.push({ id: uid++, color, num, fake: false });
           }
         }
       }
-      return d.sort(() => Math.random() - 0.5);
+      // 2 fake okey tiles
+      list.push({ id: uid++, color: "gold", num: 0, fake: true });
+      list.push({ id: uid++, color: "gold", num: 0, fake: true });
+
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    function isOkeyTile(tile) {
+      if (!tile || !okeySpec) return false;
+      return !tile.fake && tile.color === okeySpec.color && tile.num === okeySpec.num;
+    }
+
+    function tileHtml(tile, extraClass = "") {
+      if (!tile) return "";
+      const okeyMark = isOkeyTile(tile);
+      const cls = `okey-tile ${extraClass} ${okeyMark ? "is-okey" : ""}`;
+      if (tile.fake) {
+        return `<div class="${cls} c-gold"><span class="num">★</span><span class="pip">SAHTE</span></div>`;
+      }
+      return `<div class="${cls} c-${tile.color}"><span class="num">${tile.num}</span><span class="pip">${SYMBOLS[tile.color]}${okeyMark ? "·OKEY" : ""}</span></div>`;
+    }
+
+    function clearBotTimer() {
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
     }
 
     function newDeal() {
-      deck = buildDeck();
-      const dealCount = mode === "101" ? 21 : 14;
-      hand = deck.splice(0, dealCount);
-      selected.clear();
-      melds = [];
-      openedSum = 0;
-      opened101 = false;
-      document.getElementById("msg").textContent = mode === "101"
-        ? "101 Okey modu: Açılış için en az 101 toplam puanlık per/seri oluşturun."
-        : "Klasik Okey modu: Aynı renkte ardışık veya farklı renkte aynı sayılı en az 3 taş seçip Per Aç'a basın.";
-      render();
+      clearBotTimer();
+      slots = Array(26).fill(null);
+      bots = [[], [], []];
+      discardPile = [];
+      selectedSlot = null;
+
+      deck = build106Tiles();
+      // Pick non-fake indicator
+      let indIdx = deck.findIndex(t => !t.fake);
+      if (indIdx === -1) indIdx = 0;
+      indicator = deck.splice(indIdx, 1)[0];
+      const nextNum = indicator.num === 13 ? 1 : indicator.num + 1;
+      okeySpec = { color: indicator.color, num: nextNum };
+
+      // 15 tiles for starter (seat 0), 14 for each bot (seats 1,2,3) => 57 tiles dealt
+      const pTiles = deck.splice(0, 15);
+      pTiles.forEach((t, idx) => { slots[idx] = t; });
+      bots[0] = deck.splice(0, 14);
+      bots[1] = deck.splice(0, 14);
+      bots[2] = deck.splice(0, 14);
+
+      turn = 0;
+      phase = "discard"; // Starter begins with 15 tiles and discards 1
+      setStatus("15 taşla başladın! Fazla olan 1 taşı seçip 'Seçili Taşı At' butonuna bas.");
+      NexusCore.beep(580, 0.09, "triangle", 0.08);
+      renderAll();
     }
 
-    function drawOne() {
-      if (!deck.length) { document.getElementById("msg").textContent = "Destede taş kalmadı."; return; }
-      hand.push(deck.pop());
-      render();
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
     }
 
-    function isValidMeld(list) {
-      if (list.length < 3) return false;
-      const sameNum = list.every(t => t.num === list[0].num);
-      const distinctColors = new Set(list.map(t => t.color)).size === list.length;
-      if (sameNum && distinctColors) return true;
+    function getHumanTilesCount() {
+      return slots.filter(Boolean).length;
+    }
 
-      const sameColor = list.every(t => t.color === list[0].color);
-      if (sameColor) {
-        const sorted = list.map(t => t.num).sort((a, b) => a - b);
-        for (let i = 1; i < sorted.length; i++) if (sorted[i] !== sorted[i - 1] + 1) return false;
-        return true;
+    function humanDrawDeck() {
+      if (phase !== "ended" && turn === 0 && phase === "draw") {
+        if (!deck.length) {
+          endRound("Deste bitti! El berabere sonuçlandı.");
+          return;
+        }
+        const t = deck.pop();
+        const emptyIdx = slots.findIndex(x => x === null);
+        if (emptyIdx !== -1) slots[emptyIdx] = t;
+        phase = "discard";
+        NexusCore.beep(640, 0.07, "sine", 0.08);
+        setStatus("Desteden taş çektin. Şimdi atacağın taşı seçip 'Seçili Taşı At' de.");
+        renderAll();
       }
-      return false;
     }
 
-    function layMeld() {
-      const chosen = hand.filter(t => selected.has(t.id));
-      if (!isValidMeld(chosen)) {
-        document.getElementById("msg").textContent = "Geçerli per değil: aynı renkte ardışık veya farklı renkte aynı sayı (en az 3 taş) seçin.";
+    function humanTakeDiscard() {
+      if (phase === "ended" || turn !== 0 || phase !== "draw") return;
+      if (!discardPile.length) {
+        setStatus("Yerde alınacak atılmış taş yok, desteden çek.");
         return;
       }
-      const pts = chosen.reduce((acc, t) => acc + t.num, 0);
-      if (mode === "101" && !opened101 && openedSum + pts < 101) {
-        document.getElementById("msg").textContent = `101 açılışı için toplam en az 101 puan gerekir (Seçili per: ${pts} puan, Mevcut: ${openedSum}).`;
+      const t = discardPile.pop();
+      const emptyIdx = slots.findIndex(x => x === null);
+      if (emptyIdx !== -1) slots[emptyIdx] = t;
+      phase = "discard";
+      NexusCore.beep(700, 0.08, "triangle", 0.09);
+      setStatus("Atılan taşı aldın! Şimdi ıstakadan 1 taş atmalısın.");
+      renderAll();
+    }
+
+    function humanDiscardSelected() {
+      if (phase === "ended" || turn !== 0 || phase !== "discard") return;
+      if (selectedSlot === null || !slots[selectedSlot]) {
+        setStatus("Önce ıstakadan atmak istediğin taşın üzerine tıkla.");
         return;
       }
-      melds.push(chosen);
-      hand = hand.filter(t => !selected.has(t.id));
-      selected.clear();
-      openedSum += pts;
-      if (mode === "101" && openedSum >= 101) opened101 = true;
-      document.getElementById("msg").textContent = `Per açıldı! (+${pts} taş puanı).`;
-      if (hand.length === 0) {
-        document.getElementById("msg").textContent = "Tebrikler, elinizi bitirdiniz ve eli kazandınız!";
-      }
-      render();
-    }
+      const thrown = slots[selectedSlot];
+      slots[selectedSlot] = null;
+      selectedSlot = null;
+      discardPile.push(thrown);
+      NexusCore.beep(420, 0.08, "sine", 0.08);
 
-    function discardSelected() {
-      if (selected.size !== 1) {
-        document.getElementById("msg").textContent = "Atmak için tam 1 taş seçin.";
+      if (getHumanTilesCount() === 0) {
+        endRound("Tebrikler! Tüm taşlarını bitirdin ve eli kazandın! (+120 Altın)");
+        NexusCore.addReward(120, 150);
         return;
       }
-      const id = [...selected][0];
-      hand = hand.filter(t => t.id !== id);
-      selected.clear();
-      render();
+
+      turn = 1;
+      phase = "draw";
+      renderAll();
+      scheduleBotTurn();
     }
 
-    function toggleSel(id) {
-      if (selected.has(id)) selected.delete(id);
-      else selected.add(id);
-      render();
+    function onSlotClick(idx) {
+      if (phase === "ended") return;
+      if (selectedSlot === null) {
+        if (slots[idx]) {
+          selectedSlot = idx;
+          renderRack();
+        }
+        return;
+      }
+      if (selectedSlot === idx) {
+        selectedSlot = null;
+        renderRack();
+        return;
+      }
+      // Swap two slots on rack
+      const tmp = slots[selectedSlot];
+      slots[selectedSlot] = slots[idx];
+      slots[idx] = tmp;
+      selectedSlot = null;
+      NexusCore.beep(520, 0.05, "sine", 0.05);
+      renderRack();
     }
 
-    function render() {
-      document.getElementById("openedSum").textContent = openedSum;
-      document.getElementById("targetWrap").style.display = mode === "101" ? "inline" : "none";
-      document.getElementById("deckCount").textContent = deck.length;
-      document.getElementById("melds").innerHTML = melds.length
-        ? melds.map(g => `<div class="meld-group">${g.map(t => `<div class="tile ${t.cls}"><span>${t.num}</span><small>${t.tag}</small></div>`).join("")}</div>`).join("")
-        : `<span style="color:var(--muted);font-size:0.84rem;">Henüz açılmış per yok.</span>`;
-      const hEl = document.getElementById("hand");
-      hEl.innerHTML = "";
-      hand.forEach(t => {
-        const d = document.createElement("div");
-        d.className = "tile " + t.cls + (selected.has(t.id) ? " sel" : "");
-        d.innerHTML = `<span>${t.num}</span><small>${t.tag}</small>`;
-        d.onclick = () => toggleSel(t.id);
-        hEl.appendChild(d);
+    function sortByColor() {
+      const current = slots.filter(Boolean);
+      current.sort((a, b) => {
+        if (isOkeyTile(a) !== isOkeyTile(b)) return isOkeyTile(a) ? -1 : 1;
+        const cDiff = COLORS.indexOf(a.color) - COLORS.indexOf(b.color);
+        return cDiff !== 0 ? cDiff : a.num - b.num;
       });
+      slots = Array(26).fill(null);
+      current.forEach((t, i) => { slots[i] = t; });
+      selectedSlot = null;
+      renderRack();
     }
 
-    setMode("classic");
+    function sortByNum() {
+      const current = slots.filter(Boolean);
+      current.sort((a, b) => {
+        if (isOkeyTile(a) !== isOkeyTile(b)) return isOkeyTile(a) ? -1 : 1;
+        return a.num !== b.num ? a.num - b.num : COLORS.indexOf(a.color) - COLORS.indexOf(b.color);
+      });
+      slots = Array(26).fill(null);
+      current.forEach((t, i) => { slots[i] = t; });
+      selectedSlot = null;
+      renderRack();
+    }
+
+    function scheduleBotTurn() {
+      clearBotTimer();
+      botTimer = setTimeout(() => {
+        if (phase === "ended" || turn === 0) return;
+        const botIdx = turn - 1;
+        const hand = bots[botIdx];
+        const names = ["Bot Batı", "Bot Kuzey", "Bot Doğu"];
+
+        if (!deck.length) {
+          endRound("Deste tükendi! El tamamlandı.");
+          return;
+        }
+        hand.push(deck.pop());
+
+        // Discard a non-okey tile if possible
+        let dropIdx = hand.findIndex(t => !isOkeyTile(t));
+        if (dropIdx === -1) dropIdx = 0;
+        const dropped = hand.splice(dropIdx, 1)[0];
+        discardPile.push(dropped);
+
+        if (hand.length === 0) {
+          endRound(`${names[botIdx]} elini bitirdi! Yeni el ile tekrar dene.`);
+          return;
+        }
+
+        turn = (turn + 1) % 4;
+        if (turn === 0) {
+          phase = "draw";
+          setStatus(`Sıra sende! 'Taş Çek' veya 'Atılanı Al' (${dropped.num}${SYMBOLS[dropped.color]}) butonuna bas.`);
+        } else {
+          setStatus(`${names[botIdx]} oynuyor...`);
+        }
+        renderAll();
+        if (turn !== 0) scheduleBotTurn();
+      }, 650);
+    }
+
+    function endRound(msg) {
+      phase = "ended";
+      clearBotTimer();
+      setStatus(msg);
+      renderAll();
+    }
+
+    function renderRack() {
+      const row0 = document.getElementById("rackRow0");
+      const row1 = document.getElementById("rackRow1");
+      row0.innerHTML = "";
+      row1.innerHTML = "";
+
+      for (let i = 0; i < 26; i++) {
+        const div = document.createElement("div");
+        div.className = "rack-slot";
+        if (slots[i]) {
+          div.innerHTML = tileHtml(slots[i], selectedSlot === i ? "selected" : "");
+        }
+        div.onclick = () => onSlotClick(i);
+        if (i < 13) row0.appendChild(div);
+        else row1.appendChild(div);
+      }
+      document.getElementById("cnt-0").textContent = getHumanTilesCount();
+    }
+
+    function renderBots() {
+      for (let b = 0; b < 3; b++) {
+        const seatNum = b + 1;
+        document.getElementById(`cnt-${seatNum}`).textContent = bots[b].length;
+        document.getElementById(`seat-${seatNum}`).classList.toggle("active-turn", turn === seatNum && phase !== "ended");
+        const rackEl = document.getElementById(`rack-${seatNum}`);
+        rackEl.innerHTML = Array.from({ length: Math.min(bots[b].length, 15) })
+          .map(() => `<span class="mini-tile"></span>`).join("");
+      }
+      document.getElementById("seat-0").classList.toggle("active-turn", turn === 0 && phase !== "ended");
+    }
+
+    function renderCenter() {
+      document.getElementById("deckCount").textContent = deck.length;
+      document.getElementById("indicatorSlot").innerHTML = indicator ? tileHtml(indicator, "small") : "";
+      const topDisc = discardPile.length ? discardPile[discardPile.length - 1] : null;
+      document.getElementById("discardSlot").innerHTML = topDisc
+        ? tileHtml(topDisc, "small")
+        : `<div class="deck-card" style="background:rgba(0,0,0,0.25);border-style:dashed;cursor:default;">-</div>`;
+
+      document.getElementById("okeyInfo").textContent = okeySpec
+        ? `${okeySpec.num} ${SYMBOLS[okeySpec.color]}`
+        : "-";
+
+      const isHumanTurn = turn === 0 && phase !== "ended";
+      document.getElementById("btnDraw").disabled = !(isHumanTurn && phase === "draw");
+      document.getElementById("btnTakeDisc").disabled = !(isHumanTurn && phase === "draw" && discardPile.length > 0);
+      document.getElementById("btnDiscard").disabled = !(isHumanTurn && phase === "discard");
+    }
+
+    function renderAll() {
+      document.getElementById("valCoins").textContent = NexusCore.getProfile().coins;
+      renderBots();
+      renderCenter();
+      renderRack();
+    }
+
+    function applyLang() {
+      document.getElementById("lblCoins").textContent = NexusCore.t("coins");
+      document.getElementById("btnNewDeal").textContent = NexusCore.t("newGame");
+    }
+
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", renderAll);
+    applyLang();
+    newDeal();
   </script>
 </body>
 </html>
