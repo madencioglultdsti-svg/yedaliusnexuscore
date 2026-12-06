@@ -2,201 +2,185 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Hafıza Kartları — yedaliusnexuscore.com</title>
+  <script src="nexus-core.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #111827;
-      --border: #243049;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
+      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body {
-      background: radial-gradient(circle at top, #17223b, var(--bg) 72%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      gap: 14px;
+      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 10px; gap: 10px;
     }
     header {
-      width: 100%;
-      max-width: 520px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      width: 100%; max-width: 720px; background: rgba(15,23,42,0.95);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1rem; }
-    .brand span { color: var(--accent); }
-    .stats { display: flex; gap: 14px; font-weight: 800; font-size: 0.9rem; }
-    .stats span b { color: var(--gold); }
+    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
+    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .pill b { color: var(--gold); }
+    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .wrap {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      width: 100%; max-width: 580px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
     }
-    .card {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: clamp(1.4rem, 5vw, 2.2rem);
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.12s ease, background 0.15s ease;
+    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
+    .deck-grid {
+      width: 100%; display: grid; gap: 8px;
     }
-    .card.open { background: #0f172a; border-color: var(--accent); transform: scale(0.98); }
-    .card.matched { background: #064e3b; border-color: #10b981; color: #a7f3d0; }
-    .bar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .card-slot {
+      aspect-ratio: 1 / 1; border-radius: 12px; background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: clamp(1.4rem, 4.5vw, 2.1rem); cursor: pointer; transition: transform 0.14s, border-color 0.14s;
     }
-    .msg { font-size: 0.85rem; color: var(--muted); }
-    button.reset {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #ffffff;
-      font-weight: 800;
-      cursor: pointer;
+    .card-slot.flipped, .card-slot.matched {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7); border-color: var(--accent);
+      transform: scale(0.98);
     }
+    .card-slot.matched { background: linear-gradient(135deg, #15803d, #16a34a); border-color: #86efac; cursor: default; }
+    .msg { font-size: 0.82rem; color: var(--muted); text-align: center; min-height: 20px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">YEDALIUS<span>NEXUSCORE</span> · Hafıza Kartları</div>
-    <div class="stats">
-      <div>Hamle: <span id="moves"><b>0</b></span></div>
-      <div>Eşleşme: <span id="pairs"><b>0/8</b></span></div>
+    <div class="brand">
+      <span>HAFIZA KARTLARI</span>
+      <a href="index.html">Portal</a>
+    </div>
+    <div class="hud">
+      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
+      <div class="pill">Hamle: <b id="valMoves">0</b></div>
+      <div class="pill">Kombo: <b id="valCombo">0x</b></div>
+      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
+      <select id="sizeSel" onchange="askNewDeck()">
+        <option value="12">12 Kart (6 Çift)</option>
+        <option value="16" selected>16 Kart (8 Çift)</option>
+      </select>
+      <select id="langSelect" aria-label="Language"></select>
     </div>
   </header>
 
-  <div class="wrap">
-    <div id="grid" class="grid"></div>
-    <div class="bar">
-      <div id="msg" class="msg">Tüm çiftleri bulmak için iki kart seçin.</div>
-      <button class="reset" onclick="initGame()">Karıştır</button>
+  <main class="wrap">
+    <div class="top-bar">
+      <div style="font-size:0.84rem;font-weight:800;">Süre: <span id="valTime" style="color:var(--gold);">0s</span></div>
+      <button id="btnNew" class="btn go" onclick="askNewDeck()">Yeni Tur</button>
     </div>
-  </div>
+
+    <div id="deckGrid" class="deck-grid"></div>
+    <div id="msgBox" class="msg">Kartları çevirerek aynı sembolleri eşleştir.</div>
+  </main>
 
   <script>
-    const symbols = ["★", "♦", "♣", "♠", "☀", "⚡", "⚓", "♛"];
-    let cards = [];
-    let firstIdx = null;
-    let lock = false;
-    let moves = 0;
+    const SYMBOLS = ["⚡", "🔥", "💎", "🚀", "🎯", "👑", "🌙", "🍀"];
+    let cards = [], flipped = [], moves = 0, combo = 0, sec = 0, lock = false, done = false, tmr = null;
 
-    function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
+    function askNewDeck() {
+      const hasFlipped = cards.some(c => c.flipped || c.matched);
+      if (!done && hasFlipped && !confirm("Mevcut hafıza turu sıfırlanacak. Yeni tura başlansın mı?")) return;
+      startDeck();
     }
 
-    function initGame() {
-      const deck = shuffle([...symbols, ...symbols]).map((sym, idx) => ({
-        id: idx,
-        sym,
-        open: false,
-        matched: false
+    function startDeck() {
+      if (tmr) clearInterval(tmr);
+      const total = parseInt(document.getElementById("sizeSel").value, 10) || 16;
+      const pairCount = total / 2;
+      const picked = SYMBOLS.slice(0, pairCount);
+      const pool = [...picked, ...picked].map((sym, idx) => ({
+        uid: idx, sym, flipped: false, matched: false
       }));
-      cards = deck;
-      firstIdx = null;
-      lock = false;
-      moves = 0;
-      document.getElementById("msg").textContent = "Tüm çiftleri bulmak için iki kart seçin.";
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      cards = pool; flipped = []; moves = 0; combo = 0; sec = 0; lock = false; done = false;
+      document.getElementById("msgBox").textContent = "Kartları çevirerek aynı sembolleri eşleştir.";
+      tmr = setInterval(() => { if (!done) { sec++; document.getElementById("valTime").textContent = `${sec}s`; } }, 1000);
       render();
+    }
+
+    function flipCard(idx) {
+      if (lock || done) return;
+      const c = cards[idx];
+      if (!c || c.flipped || c.matched) return;
+      c.flipped = true;
+      flipped.push(idx);
+      NexusCore.beep(560, 0.05, "sine", 0.06);
+      render();
+
+      if (flipped.length === 2) {
+        moves++;
+        lock = true;
+        const [i1, i2] = flipped;
+        if (cards[i1].sym === cards[i2].sym) {
+          cards[i1].matched = true;
+          cards[i2].matched = true;
+          combo++;
+          flipped = [];
+          lock = false;
+          NexusCore.beep(780 + combo * 40, 0.08, "triangle", 0.08);
+          if (cards.every(x => x.matched)) {
+            done = true;
+            if (tmr) clearInterval(tmr);
+            const pts = Math.max(120, cards.length * 45 - moves * 6 - sec);
+            NexusCore.recordMatchResult("hafiza-kartlari", true, pts);
+            document.getElementById("msgBox").textContent = `Tebrikler! ${moves} hamlede ve ${sec}s içinde tamamladın! (+${pts} puan & +120 Altın)`;
+          }
+          render();
+        } else {
+          combo = 0;
+          NexusCore.beep(260, 0.08, "sawtooth", 0.05);
+          setTimeout(() => {
+            cards[i1].flipped = false;
+            cards[i2].flipped = false;
+            flipped = [];
+            lock = false;
+            render();
+          }, 560);
+        }
+      }
     }
 
     function render() {
-      const matchedCount = cards.filter(c => c.matched).length / 2;
-      document.getElementById("moves").innerHTML = `<b>${moves}</b>`;
-      document.getElementById("pairs").innerHTML = `<b>${matchedCount}/8</b>`;
+      const prof = NexusCore.getProfile();
+      document.getElementById("valMoves").textContent = moves;
+      document.getElementById("valCombo").textContent = `${combo}x`;
+      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["hafiza-kartlari"]) || 0;
+      document.getElementById("valTime").textContent = `${sec}s`;
 
-      const grid = document.getElementById("grid");
-      grid.innerHTML = "";
-      cards.forEach((c, i) => {
-        const btn = document.createElement("button");
-        btn.className = "card" + (c.matched ? " matched" : c.open ? " open" : "");
-        btn.textContent = (c.open || c.matched) ? c.sym : "?";
-        btn.onclick = () => onCardClick(i);
-        grid.appendChild(btn);
-      });
+      const grid = document.getElementById("deckGrid");
+      const cols = cards.length <= 12 ? 4 : 4;
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.innerHTML = cards.map((c, idx) => {
+        const show = c.flipped || c.matched;
+        const cls = `card-slot ${c.matched ? "matched" : (c.flipped ? "flipped" : "")}`;
+        return `<div class="${cls}" onclick="flipCard(${idx})">${show ? c.sym : "?"}</div>`;
+      }).join("");
     }
 
-    function onCardClick(idx) {
-      if (lock) return;
-      const c = cards[idx];
-      if (c.open || c.matched) return;
-
-      c.open = true;
-      render();
-
-      if (firstIdx === null) {
-        firstIdx = idx;
-        return;
-      }
-
-      moves += 1;
-      const prev = cards[firstIdx];
-      firstIdx = null;
-
-      if (prev.sym === c.sym) {
-        prev.matched = true;
-        c.matched = true;
-        render();
-        if (cards.every(item => item.matched)) {
-          document.getElementById("msg").textContent = `Tebrikler! Tüm kartları ${moves} hamlede eşleştirdiniz.`;
-        }
-      } else {
-        lock = true;
-        setTimeout(() => {
-          prev.open = false;
-          c.open = false;
-          lock = false;
-          render();
-        }, 650);
-      }
+    function applyLang() {
+      document.getElementById("lblCard").textContent = NexusCore.t("profile");
+      document.getElementById("lblBest").textContent = NexusCore.t("best");
+      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
     }
 
-    initGame();
+    NexusCore.renderLangSelect(document.getElementById("langSelect"));
+    window.addEventListener("ync:langchange", applyLang);
+    window.addEventListener("ync:profilechange", render);
+    applyLang();
+    startDeck();
   </script>
 </body>
 </html>
