@@ -64,28 +64,45 @@ body{background:#1c6f8c repeating-radial-gradient(circle at 30% 40%,#ffffff08 0 
 #rules h3{color:#1d5f80;margin:10px 0 2px;font-size:17px}#prof{position:fixed;inset:0;background:#000b;z-index:40;display:none;align-items:center;justify-content:center}
 #prof>div{background:linear-gradient(#1b2f55,#0b1730);border:2px solid #7fb5e6;border-radius:12px;padding:16px;min-width:310px;display:flex;flex-direction:column;gap:8px}
 #prof input{padding:8px;border-radius:6px;border:0;font-weight:800;font-size:16px}#prof h3{margin:0;color:#ffe08a}
-.pr{display:flex;justify-content:space-between;background:#0a1226;padding:6px 10px;border-radius:6px}</style></head><body><div id="prof"></div><div id="lobby"><div style="position:absolute;top:10px;left:10px;display:flex;gap:8px;align-items:center"><div class="ncard" id="hud"></div><button class="btn" onclick="showProf()">👤 Profil</button></div>
+.pr{display:flex;justify-content:space-between;background:#0a1226;padding:6px 10px;border-radius:6px}#wait{position:fixed;inset:0;background:#000c;z-index:25;display:none;align-items:center;justify-content:center}
+#wait>div{background:linear-gradient(#1b2f55,#0b1730);border:2px solid #7fb5e6;border-radius:12px;padding:16px;width:min(620px,94vw);display:flex;flex-direction:column;gap:8px}
+#wait h3{margin:0;color:#ffe08a}.wseat{flex:1;min-width:120px;background:#0a1226;border:2px solid #14516f;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;text-align:center;font-size:13px}
+.wseat.ok{border-color:#5fd02b}.wseat.out{border-color:#c33;opacity:.7}.pr{flex-wrap:wrap;gap:6px}.tile i{display:grid;place-items:center;width:38%;min-width:14px;aspect-ratio:1;border-radius:50%;margin-top:5%;border:0;font-style:normal;font-weight:900;font-size:clamp(9px,1.3vw,14px);line-height:1;color:#fff;box-shadow:0 0 0 2px #fff,0 1px 2px 2px #0003}
+.tile span{text-shadow:0 0 1px #0004}
+.tile.sm i{width:14px;min-width:14px;font-size:9px;margin-top:1px;box-shadow:0 0 0 1px #fff}.tile.y span{-webkit-text-stroke:.7px #8a6400}.tile i.l2{font-size:.68em;letter-spacing:-.3px}.tile.sm i{width:16px;min-width:16px;font-size:8px}#toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:#b3261e;color:#fff;font-weight:800;padding:8px 16px;border-radius:10px;z-index:15;display:none;box-shadow:0 4px 14px #0008}
+.meld.att{box-shadow:0 0 0 2px #5fd02b,0 0 10px #5fd02b}.meld.swap{box-shadow:0 0 0 2px #ffc400,0 0 12px #ffc400}</style></head><body><div id="prof"></div><div id="lobby"><div style="position:absolute;top:10px;left:10px;display:flex;gap:8px;align-items:center"><div class="ncard" id="hud"></div><button class="btn" onclick="showProf()">👤 Profil</button></div>
 <div id="lmsg" style="color:#ffe08a;font-weight:800;min-height:20px"></div><h1>OKEY MASASI</h1>
 <div class="cards"><div class="card on" id="c101" onclick="pk('101')">101 OKEY<small>Baraj 101 · Per aç, işle</small></div><div class="card" id="cduz" onclick="pk('duz')">DÜZ OKEY<small>14 taş per veya 7 çift</small></div></div>
-<div class="opts"><button class="btn" id="oTeam" onclick="op('team')"></button><button class="btn" id="oAs" onclick="op('assist')"></button><button class="btn" id="oFold" onclick="op('fold')"></button><button class="btn" id="oRnd" onclick="op('rounds')"></button><button class="btn" id="oBet" onclick="op('bet')"></button><button class="btn" id="oSnd" onclick="op('snd')"></button><button class="btn w" onclick="$('rules').style.display='flex'">Kurallar</button></div>
+<div class="opts"><button class="btn" id="oTeam" onclick="op('team')"></button><button class="btn" id="oAs" onclick="op('assist')"></button><button class="btn" id="oFold" onclick="op('fold')"></button><button class="btn" id="oRnd" onclick="op('rounds')"></button><button class="btn" id="oBet" onclick="op('bet')"></button><button class="btn" id="oPen" onclick="op('pen')"></button><button class="btn" id="oSnd" onclick="op('snd')"></button><button class="btn w" onclick="$('rules').style.display='flex'">Kurallar</button></div>
 <button class="btn g big" onclick="start()">HEMEN OYNA</button><select id="mode" style="display:none"><option value="101">1</option><option value="duz">2</option></select></div>
+<div id="wait"><div><h3>Masa · Yeni oyun onayı</h3><div id="wres"></div><div id="wseats" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+<div id="wtime" style="text-align:center;font-weight:800;color:#ffe08a"></div>
+<div style="display:flex;gap:8px"><button class="btn g" style="flex:1" onclick="wReady()">DEVAM</button><button class="btn" style="flex:1" onclick="wLeave()">Masadan Ayrıl</button></div></div></div>
 <div id="rules"><div><button class="btn" onclick="$('rules').style.display='none'">Kapat</button>
 <h3>Yardımlı oyun</h3>Perlerin toplamını sayaç hesaplar, işler taşları yeşil çerçeveyle gösterir.
 <h3>Katlamalı oyun</h3>Senden önce biri seri açtıysa en az 1 fazla toplamlı seri açmalısın. Çiftte de 1 fazla çift açman gerekir.
+<h3>Taş renkleri</h3>Siyah (Sİ), Mavi (M), Yeşil (Y), Sarı (SA). Taşın altındaki renkli daire harfiyle rengi gösterir. Mor ♣ (O) sahte okeydir. Altın çerçeveli ★ taş gerçek okeydir.
 <h3>Açılış</h3>Seri için en az 101 puan, çift için en az 5 çift. Bir oyuncu ya sadece seri ya sadece çift açar. 12-13-1 peri geçerli değildir.
 <h3>Soldan taş</h3>Soldan taş yalnızca elini açacaksan veya işleme yapacaksan alınır. Kullanamazsan taşı geri bırakırsın.
 <h3>İşleme</h3>İşlemek için eli açmış olmak gerekir. Seri açan çifte, çift açan seriye işleyebilir. El açtıysan elindeki taşla masadaki okeyi alabilirsin.
 <h3>Ceza</h3>Açmadan biterse 202. Çift açanın cezası 2 katı. Okey atarak bitirilirse diğerlerinin cezası 2 katı (açmayan 404, çift açan 4 katı), bitirenden 202 silinir. Elden bitmede diğerleri 404 yer. Elinde okey kalana 101 ceza yazılır.
+<h3>Oyun içi cezalar (Cezalı masa)</h3>Yanlış açış (baraj tutmadan Aç'a basmak): +101. Okey atmak: +101 ve atılan okey soldan alınamaz. Açtıktan sonra işler taş atmak: +101. Atığın yandaki oyuncuyu açtırırsa: taşın değeri ×10 (çift açtırırsa ×20) sana yazılır. Masadaki okeyi biri alırsa per sahibine +101. Bitirirken atılan taş için bu cezalar yazılmaz.
+<h3>İşleme ve çift işleme</h3>Eli açtıktan sonra taşı seçip masadaki bir pere dokun (veya sürükle): yeşil çerçeveli perler taşı kabul eder. Altın çerçeveli per, seçili taşla içindeki okeyi almana izin verir. Masada açılmış çift varsa bir çift taşı seçip Çift İşle'ye basarak elindeki çifti masaya koyabilirsin.
+<h3>Okey alma</h3>Settte okeyi almak için önce setin 4 rengi tamamlanmalıdır. Sahte okey joker değildir, okeyin sayı ve rengini taşır. Masadaki okeyin yerine geçtiği değer perde gösterilir.
+<h3>Deste biterse</h3>Kimse bitiremezse el berabere biter: açmayana 202, açana elindeki taşların toplamı (çift açana 2 katı) ceza yazılır.
+<h3>Masa ücreti ve çıkış</h3>Kazananın ödemesinden %7 masa ücreti kesilir. Oyun bitmeden masadan ayrılan bahsini kaybeder. Tam beraberlikte bahis iade edilir.
+<h3>Yeni oyun onayı</h3>Oyun bitince 45 saniyelik onay ekranı açılır. Devam'a basarsan veya süre dolarsa yeni oyun başlar. Masadan Ayrıl'a basarsan lobiye dönersin.
+<h3>Gösterge</h3>Gösterge özelliği yalnızca sesli sohbet veya şifreli masada kullanılır, bu oyunda yoktur.
 <h3>Eşli oyun</h3>Eşlerin cezası ayrı hesaplanır, toplamına bakılır. Eşlerden biri bitirirse diğerinin cezası silinir.</div></div>
-<div id="game"><div id="msg"></div>
-<div id="top"><button class="btn" onclick="leave()">☰ Menü</button><div id="tbw"><div id="tb"></div></div><div class="ncard" id="n2"></div><button class="btn" id="bNext" onclick="nextBtn()" disabled>Sonraki El</button></div>
+<div id="game"><div id="msg"></div><div id="toast"></div>
+<div id="top"><button class="btn" onclick="leave()">☰ Menü</button><button class="btn" onclick="$('rules').style.display='flex'">Kurallar</button><div id="tbw"><div id="tb"></div></div><div class="ncard" id="n2"></div><button class="btn" id="bNext" onclick="nextBtn()" disabled>Sonraki El</button></div>
 <div id="mid"><div class="side"><div class="dslot" id="d2"></div><div class="ncard v" id="n3"></div><div class="dslot" id="d3" onclick="takeLeft()"></div></div>
 <div id="board"><div class="pane" id="pL"></div><div id="info"><div class="pill" id="pk"></div><div class="pill on" id="pAs">Yardımlı</div><div class="pill" id="pFd">Katlamasız</div><div class="pill" id="pr"></div><div class="dslot" id="ind"></div><div class="deck" id="deck" onclick="drawDeck()"></div></div><div class="pane" id="pR"></div></div>
 <div class="side"><div class="dslot" id="d1"></div><div class="ncard v" id="n1"></div><div class="dslot" id="d0" onclick="humanDiscard()"></div></div></div>
 <div id="bot"><button class="sortb" onclick="sortHand('n')">ÇİFT<br>DİZ</button><div id="rackcol"><div id="strip"><div class="ncard" id="n0"></div><div id="sc"></div>
-<div style="display:flex;gap:6px"><button class="btn w" id="bOpen" onclick="humanOpen()">Seri Aç</button><button class="btn w" id="bOpenP" onclick="humanOpenPairs()">Çift Aç</button><button class="btn w" id="bAtt" onclick="humanAttach()">Taşları İşle</button></div></div>
+<div style="display:flex;gap:6px"><button class="btn w" id="bOpen" onclick="humanOpen()">Seri Aç</button><button class="btn w" id="bOpenP" onclick="humanOpenPairs()">Çift Aç</button><button class="btn w" id="bAtt" onclick="humanAttach()">Taşları İşle</button><button class="btn w" id="bPair" onclick="humanPairLay()">Çift İşle</button></div></div>
 <div id="rackw"><div id="rack"></div></div></div><button class="sortb" onclick="sortHand('s')">SERİ<br>DİZ</button></div></div><script>
-const CN=['K','M','S','Y'],CL=['#c22','#24b','#222','#b70'];
+const CN=['Sİ','M','Y','SA'],CL=['#151515','#0a6cff','#00b84a','#ffc400'];
 let G;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const $=id=>document.getElementById(id);
@@ -157,6 +174,38 @@ function newHand(){
  render();if(G.turn)setTimeout(()=>bot(G.turn,1),800);
 }
 function removeTile(p,t){const i=G.hand[p].indexOf(t);if(i>=0)G.hand[p].splice(i,1)}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},3800)}
+const fv=p=>G.hand[p].reduce((a,t)=>a+(isOk(t)?0:val(t)),0),ko=p=>101*G.hand[p].filter(isOk).length;
+function swapCheck(m,t){
+ if(m.pair||isOk(t)||t.f)return -1;
+ const rl=m.t.filter(x=>!isOk(x)),setLike=rl.length>=2&&rl.every(x=>(x.f?G.ok.n:x.n)==(rl[0].f?G.ok.n:rl[0].n));
+ if(setLike&&m.t.length<4)return -1;
+ for(let k=0;k<m.t.length;k++){if(!isOk(m.t[k]))continue;const tr=[...m.t];tr[k]=t;if(validMeld(tr))return k}
+ return -1}
+function swapOkey(p,m,t){
+ const k=swapCheck(m,t);if(k<0)return false;
+ const o=m.t[k];m.t[k]=t;removeTile(p,t);o.s=null;G.hand[p].push(o);
+ if(G.cfg.pen&&m.o!=p){G.score[m.o]+=101;toast((p==0?'Masadaki okeyi aldın':NM[p]+' masadaki okeyi aldı')+': '+(m.o==0?'sana':NM[m.o]+' için')+' +101 ceza')}
+ return true}
+function layPairs(p){
+ if(!G.opened[p]||!G.melds.some(m=>m.pair))return;
+ for(const pr of pairsList(G.hand[p])){if(G.hand[p].length<=2)break;G.melds.push({t:pr,o:p,pair:1,lay:1});pr.forEach(t=>removeTile(p,t))}}
+function humanPairLay(){
+ if(G.over||G.turn||G.phase!='discard'||G.mode!='101'||!G.opened[0])return;
+ if(!G.melds.some(m=>m.pair))return say('Masada açılmış çift yok.');
+ const t=G.hand[0].find(x=>x.id==G.sel);if(!t)return say('Önce çiftin bir taşını seç.');
+ if(isOk(t))return say('Okeyin yerine çiftin diğer taşını seç.');
+ const k=x=>x.f?G.ok.c*20+G.ok.n:x.c*20+x.n;
+ const mate=G.hand[0].find(x=>x!=t&&!isOk(x)&&k(x)==k(t))||G.hand[0].find(x=>x!=t&&isOk(x));
+ if(!mate)return say('Bu taşın eşi elinde yok.');
+ G.melds.push({t:[t,mate],o:0,pair:1,lay:1});removeTile(0,t);removeTile(0,mate);G.sel=null;
+ say('Çift işledin.');if(!G.hand[0].length)return finish(0);render()}
+function discPen(p,t){
+ if(isOk(t))t.noTake=1;
+ if(!G.cfg.pen)return '';
+ if(isOk(t)){G.score[p]+=101;const m=(p==0?'Okey attın':NM[p]+' okey attı')+': +101 ceza';toast(m);return m}
+ if(G.opened[p]&&G.melds.some(m=>canAtt(p,t,m))){G.score[p]+=101;const m=(p==0?'İşler taş attın':NM[p]+' işler taş attı')+': +101 ceza';toast(m);return m}
+ return ''}
 const needPts=()=>G.cfg.fold?G.reqPts:101,needPairs=()=>G.cfg.fold?G.reqPairs:5;
 function pairsList(h){const m={},J=[],pr=[],sg=[];
  for(const t of h){if(isOk(t))J.push(t);else{const k=t.f?G.ok.c*20+G.ok.n:t.c*20+t.n;(m[k]=m[k]||[]).push(t)}}
@@ -173,35 +222,36 @@ function doOpen(p){
  const r=solve(G.hand[p],false);if(!r||r.pts<needPts())return false;
  if(G.cfg.fold)G.reqPts=r.pts+1;
  r.melds.forEach(m=>{G.melds.push({t:m,o:p});m.forEach(t=>removeTile(p,t))});
- G.opened[p]='pts';return true}
+ G.opened[p]='pts';if(G.cfg.pen&&G.tk&&G.tk.by==p&&r.melds.flat().some(t=>t.id==G.tk.id))G.score[G.tk.from]+=G.tk.v*10;return true}
 function doOpenPairs(p){
  if(G.opened[p])return false;
  const pr=pairsList(G.hand[p]);if(pr.length<needPairs())return false;
  if(G.cfg.fold)G.reqPairs=pr.length+1;
  pr.forEach(m=>{G.melds.push({t:m,o:p,pair:1});m.forEach(t=>removeTile(p,t))});
- G.opened[p]='pairs';return true}
+ G.opened[p]='pairs';if(G.cfg.pen&&G.tk&&G.tk.by==p&&pr.flat().some(t=>t.id==G.tk.id))G.score[G.tk.from]+=G.tk.v*20;return true}
 function attachAll(p){
  for(const t of [...G.hand[p]])for(const m of G.melds){
   if(canAtt(p,t,m)){m.t.push(t);removeTile(p,t);break}}}
 function nextTurn(){
- G.openStart=G.opened.some(Boolean);G.must=null;G.turn=(G.turn+1)%4;G.phase='draw';render();
+ G.openStart=G.opened.some(Boolean);G.must=null;G.tk=null;G.turn=(G.turn+1)%4;G.phase='draw';render();
  if(G.turn)setTimeout(()=>bot(G.turn),800);else say('Sıra sende: çek.')}
 function finish(w,o){
- o=o||{};G.over=1;let m='Deste bitti, el berabere.';
+ o=o||{};G.over=1;let m='Deste bitti, kimse bitiremedi.';
+ if(w<0)for(let p=0;p<4;p++){G.score[p]+=(G.mode=='101'?(G.opened[p]?fv(p)*(G.opened[p]=='pairs'?2:1):202):fv(p))+ko(p)}
  if(w>=0){
   const eld=G.mode=='101'&&!G.openStart&&!!G.opened[w],ok=!!o.okey,pt=(w+2)%4;
-  const hv=p=>G.hand[p].reduce((s,t)=>s+(isOk(t)?101:val(t)),0);
   for(let p=0;p<4;p++){if(p==w||(G.cfg.team&&p==pt))continue;
-   let c=hv(p);
-   if(G.mode=='101'){c=G.opened[p]?c*(G.opened[p]=='pairs'?2:1):202;if(ok||eld)c*=2}else if(ok)c*=2;
+   let c;
+   if(G.mode=='101'){const mu=(ok?2:1)*(eld?2:1);c=(G.opened[p]?fv(p)*(G.opened[p]=='pairs'?2:1):202)*mu+ko(p)}
+   else c=fv(p)*(ok?2:1)+ko(p);
    G.score[p]+=c}
   if(G.mode=='101')G.score[w]-=ok?202:101;
   m=(w==0?'Sen':NM[w])+' eli bitirdi!'+(ok?' (okey atarak: ceza 2 kat)':eld?' (elden bitme: 404)':'');
  }
  if(G.rnd>=G.cfg.rounds){G.final=1;const T=G.cfg.team?[G.score[0]+G.score[2],G.score[1]+G.score[3]]:G.score,mn=Math.min(...T),i=T.indexOf(mn);
-  m+=' · OYUN BİTTİ: '+(G.cfg.team?(i==0?'Senin takımın':'Rakip takım'):(i==0?'Sen':NM[i]))+' kazandı ('+T.join(' / ')+')'}
+  m+=' · OYUN BİTTİ: '+(G.cfg.team?(i==0?'Senin takımın':'Rakip takım'):(i==0?'Sen':NM[i]))+(T.every(x=>x==T[0])?' (berabere) (':' kazandı (')+T.join(' / ')+')'}
  say(m);$('bNext').disabled=false;$('bNext').textContent=G.final?'Yeni Oyun':'Sonraki El';render()}
-function nextBtn(){if(G.final){$('lobby').style.display='flex';return}G.rnd++;newHand()}
+function nextBtn(){if(G.final){openWait();return}G.rnd++;newHand()}
 
 function drawDeck(){
  if(G.over||G.turn||G.phase!='draw')return;
@@ -215,38 +265,39 @@ function takeLeft(){
  if(G.phase=='discard'&&G.must){const i=G.hand[0].findIndex(t=>t.id==G.must);
   if(i>=0){L.push(G.hand[0].splice(i,1)[0]);G.must=null;G.phase='draw';say('Taş geri bırakıldı.');render()}return}
  if(G.phase!='draw'||!L.length)return;
- const t=L.pop();G.hand[0].push(t);if(G.mode=='101')G.must=t.id;G.phase='discard';
+ if(L[L.length-1].noTake)return say('Atılan okey soldan alınamaz.');
+ const t=L.pop();G.hand[0].push(t);G.tk={id:t.id,by:0,from:3,v:val(t)};if(G.mode=='101')G.must=t.id;G.phase='discard';
  say(G.mode=='101'?'Soldan aldığın taşı açışta/işlemede kullan veya yuvasına dokunup geri bırak.':'Bir taş at.');render()}
 function humanDiscard(){
  if(G.over||G.turn||G.phase!='discard')return;
  const t=G.hand[0].find(x=>x.id==G.sel);if(!t)return say('Önce bir taş seç.');
  if(G.must&&G.hand[0].some(x=>x.id==G.must))return say('Soldan aldığın taşı kullanmalı veya geri bırakmalısın.');
  const rest=G.hand[0].filter(x=>x!=t);
+ const fin=canWin(rest)||(G.mode=='101'&&G.opened[0]&&!rest.length);
+ if(!fin&&G.mode=='101'){const pm=discPen(0,t);if(pm)say(pm)}
  G.hand[0]=rest;G.disc[0].push(t);G.sel=null;
- if(canWin(rest)||(G.mode=='101'&&G.opened[0]&&!rest.length))return finish(0,{okey:isOk(t)});
+ if(fin)return finish(0,{okey:isOk(t)});
  nextTurn()}
 function humanOpen(){
  if(G.over||G.turn||G.phase!='discard'||G.mode!='101'||G.opened[0])return;
  const r=solve(G.hand[0],false);
- if(r.pts<needPts())return say('Seri açmak için en az '+needPts()+' gerek. Per puanın: '+r.pts);
+ if(r.pts<needPts()){if(G.cfg.pen)G.score[0]+=101;say('Seri açmak için en az '+needPts()+' gerek (per puanın '+r.pts+')'+(G.cfg.pen?' · yanlış açış: +101 ceza':''));if(G.cfg.pen)toast('Yanlış açış: +101 ceza');return render()}
  if(G.must&&!r.melds.flat().some(t=>t.id==G.must))return say('Soldan aldığın taşı açtığın perde kullanmalısın.');
  doOpen(0);G.must=null;say('Seri açtın! Kalanları işleyebilir veya atabilirsin.');
  if(!G.hand[0].length)return finish(0);render()}
 function humanOpenPairs(){
  if(G.over||G.turn||G.phase!='discard'||G.mode!='101'||G.opened[0])return;
  const pr=pairsList(G.hand[0]);
- if(pr.length<needPairs())return say('Çift açmak için en az '+needPairs()+' çift gerek. Çiftin: '+pr.length);
+ if(pr.length<needPairs()){if(G.cfg.pen)G.score[0]+=101;say('Çift açmak için en az '+needPairs()+' çift gerek (çiftin '+pr.length+')'+(G.cfg.pen?' · yanlış açış: +101 ceza':''));if(G.cfg.pen)toast('Yanlış açış: +101 ceza');return render()}
  if(G.must&&!pr.flat().some(t=>t.id==G.must))return say('Soldan aldığın taşı açtığın çiftte kullanmalısın.');
  doOpenPairs(0);G.must=null;say('Çift açtın!');
  if(!G.hand[0].length)return finish(0);render()}
 function pickMeld(i){
  if(G.over||G.turn||G.phase!='discard'||G.mode!='101'||!G.opened[0])return;
- const t=G.hand[0].find(x=>x.id==G.sel);if(!t)return;const m=G.melds[i];
- if(canAtt(0,t,m)){m.t.push(t);removeTile(0,t);G.sel=null;if(!G.hand[0].length)return finish(0);return render()}
- const k=m.t.findIndex(isOk);
- if(!m.pair&&k>=0&&!isOk(t)&&!t.f){const tr=[...m.t];tr[k]=t;
-  if(validMeld(tr)){const o=m.t[k];m.t[k]=t;removeTile(0,t);o.s=null;G.hand[0].push(o);G.sel=null;say('Masadaki okeyi aldın.');return render()}}
- say('Bu taş bu pere işlenemez.')}
+ const t=G.hand[0].find(x=>x.id==G.sel);if(!t)return say('Önce elinden bir taş seç.');const m=G.melds[i];
+ if(swapCheck(m,t)>=0){const pn=G.cfg.pen&&m.o!=0;swapOkey(0,m,t);G.sel=null;say('Masadaki okeyi aldın.'+(pn?' Per sahibine +101 ceza yazıldı.':''));return render()}
+ if(canAtt(0,t,m)){m.t.push(t);removeTile(0,t);G.sel=null;say('Taş işlendi.');if(!G.hand[0].length)return finish(0);return render()}
+ say(m.t.some(isOk)&&!m.pair?'Okeyi almak için doğru taşı seç (sette 4 renk tamamlanmalı).':'Bu taş bu pere işlenemez.')}
 function moveSel(d){
  const h=G.hand[0],i=h.findIndex(x=>x.id==G.sel),j=i+d;
  if(i<0||j<0||j>=h.length)return;[h[i],h[j]]=[h[j],h[i]];render()}
@@ -257,12 +308,12 @@ function bot(p,skip){
  const h=()=>G.hand[p];
  if(!skip){
   const L=G.disc[(p+3)%4],top=L[L.length-1];
-  const go=top&&(G.mode=='duz'?solve([...h(),top],false).pts>solve(h(),false).pts:G.opened[p]?G.melds.some(m=>canAtt(p,top,m)):(()=>{const r=solve([...h(),top],false);return r.pts>=needPts()&&r.melds.flat().includes(top)})());
-  if(go)h().push(L.pop());
+  const go=top&&!top.noTake&&(G.mode=='duz'?solve([...h(),top],false).pts>solve(h(),false).pts:G.opened[p]?G.melds.some(m=>canAtt(p,top,m)):(()=>{const r=solve([...h(),top],false);return r.pts>=needPts()&&r.melds.flat().includes(top)})());
+  if(go){const tt=L.pop();h().push(tt);G.tk={id:tt.id,by:p,from:(p+3)%4,v:val(tt)}}
   else{if(!G.deck.length)return finish(-1);h().push(G.deck.pop())}}
  if(G.mode=='101'){
   if(!G.opened[p]&&(doOpen(p)||doOpenPairs(p)))say('Bot '+p+' açtı.');
-  if(G.opened[p])attachAll(p);
+  if(G.opened[p]){for(const m of G.melds)for(const t of [...h()])if(swapOkey(p,m,t))break;attachAll(p);attachAll(p);layPairs(p)}
   if(!h().length)return finish(p);
  }else for(const t of h()){
   const rest=h().filter(x=>x!=t);
@@ -273,7 +324,7 @@ function bot(p,skip){
  if(!cand.length)cand=h();
  const sc=t=>t.f?99:h().filter(x=>x!=t&&!x.f&&((x.c==t.c&&Math.abs(x.n-t.n)<=2)||x.n==t.n)).length;
  cand.sort((a,b)=>sc(a)-sc(b));
- const d=cand[0];removeTile(p,d);G.disc[p].push(d);
+ const d=cand[0];removeTile(p,d);if(G.mode=='101'&&!(G.opened[p]&&!h().length)){const pm=discPen(p,d);if(pm)say(pm)}G.disc[p].push(d);
  if(G.mode=='101'&&G.opened[p]&&!h().length)return finish(p,{okey:isOk(d)});
  nextTurn()}
 
@@ -281,9 +332,35 @@ const NM=['Sen','Kaan','Ece','Mert'];let prev=new Set(),T0=Date.now(),LK='';
 function pk(m){$('mode').value=m;$('c101').classList.toggle('on',m=='101');$('cduz').classList.toggle('on',m=='duz')}
 function start(){$('lobby').style.display='none';newGame()}
 function tileEl(t,sm){
- const e=el('div','tile'+(sm?' sm':'')+(isOk(t)?' ok':'')+(t.id==G.sel&&!sm?' sel':''));
- e.style.color=t.f?'#1a9a3a':CL[t.c];
- e.appendChild(el('span',0,t.f?'♣':t.n));e.appendChild(el('i'));return e}
+ const e=el('div','tile'+(sm?' sm':'')+(isOk(t)?' ok':'')+(!t.f&&t.c==3?' y':'')+(t.id==G.sel&&!sm?' sel':''));
+ const col=t.f?'#7b2cbf':CL[t.c];e.style.color=col;
+ e.appendChild(el('span',0,t.f?'♣':t.n));
+ const b=el('i',0,t.f?'O':CN[t.c]);b.style.background=col;if(!t.f&&t.c==3)b.style.color='#3a2a00';if(b.textContent.length>1)b.className='l2';
+ e.appendChild(b);
+ e.title=t.f?'Sahte okey':(['Siyah','Mavi','Yeşil','Sarı'][t.c])+(isOk(t)?' · OKEY (joker)':'');return e}
+function okeyEl(v,c){
+ const e=el('div','tile sm ok'+(c==3?' y':''));const col=c==null?'#9a7b00':CL[c];e.style.color=col;
+ e.appendChild(el('span',0,v));
+ const b=el('i',0,c==null?'?':CN[c]);b.style.background=col;if(c==3)b.style.color='#3a2a00';if(b.textContent.length>1)b.className='l2';
+ e.appendChild(b);e.title='Okey (joker): '+v+(c==null?'':' '+['siyah','mavi','yeşil','sarı'][c])+' yerine geçiyor';return e}
+function meldView(m){
+ const nm=t=>t.f?G.ok.n:t.n,cl=t=>t.f?G.ok.c:t.c,real=m.t.filter(t=>!isOk(t)),oks=m.t.filter(isOk),r0=real[0];
+ const it=real.map(t=>({t,v:nm(t)}));
+ if(oks.length){
+  if(m.pair)oks.forEach(o=>it.push({o,v:r0?nm(r0):G.ok.n,c:r0?cl(r0):null}));
+  else if(real.length>=2&&real.every(t=>nm(t)==nm(r0))){
+   const miss=[0,1,2,3].filter(c=>!real.some(t=>cl(t)==c));
+   oks.forEach((o,i)=>it.push({o,v:nm(r0),c:miss.length==oks.length?miss[i]:null}))}
+  else if(real.length>=2){
+   const c=cl(r0),ns=real.map(nm).sort((a,b)=>a-b),vals=[];
+   for(let n=ns[0];n<=ns[ns.length-1];n++)if(!ns.includes(n))vals.push(n);
+   let up=ns[ns.length-1]+1,dn=ns[0]-1;
+   while(vals.length<oks.length)vals.push(up<=13?up++:dn--);
+   oks.forEach((o,i)=>it.push({o,v:vals[i],c}))}
+  else oks.forEach(o=>it.push({o,v:r0?nm(r0):G.ok.n,c:null}));
+ }
+ if(!m.pair&&new Set(it.map(x=>x.v)).size==it.length)it.sort((a,b)=>a.v-b.v);
+ return it.map(x=>x.o?okeyEl(x.v,x.c):tileEl(x.t,1))}
 function fixSlots(){
  const used=new Set(),nul=[];
  G.hand[0].forEach(t=>{if(t.s==null||t.s>29||used.has(t.s))nul.push(t);else used.add(t.s)});
@@ -314,7 +391,7 @@ function render(){
  $('ind').innerHTML='';$('ind').appendChild(tileEl(G.ind,1));
  const dk=$('deck');dk.textContent=G.deck.length;dk.classList.toggle('can',my&&G.phase=='draw');
  $('pk').textContent=(G.cfg.team?'Eşli ':'')+(G.mode=='101'?'101':'Düz Okey');$('pr').textContent=G.rnd+'/'+G.cfg.rounds+' El';$('pAs').textContent=G.cfg.assist?'Yardımlı':'Yardımsız';$('pAs').classList.toggle('on',!!G.cfg.assist);$('pFd').textContent=G.cfg.fold?'Katlamalı':'Katlamasız';$('pFd').classList.toggle('on',!!G.cfg.fold);
- const a=[],b=[];G.melds.forEach((g,i)=>{const d=el('div','meld');d.onclick=()=>pickMeld(i);g.t.forEach(t=>d.appendChild(tileEl(t,1)));(i%2?b:a).push(d)});
+ const a=[],b=[];G.melds.forEach((g,i)=>{const d=el('div','meld');d.onclick=()=>pickMeld(i);d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();G.sel=G.drag;pickMeld(i)};{const st=my&&G.phase=='discard'&&G.opened[0]&&G.hand[0].find(x=>x.id==G.sel);if(st){if(swapCheck(g,st)>=0)d.classList.add('swap');else if(canAtt(0,st,g))d.classList.add('att')}}meldView(g).forEach(x=>d.appendChild(x));(i%2?b:a).push(d)});
  $('pL').replaceChildren(...a);$('pR').replaceChildren(...b);
  let pts='';if(G.cfg.assist&&G.mode=='101'&&!G.opened[0]&&G.hand[0].length)pts=solve(G.hand[0],false).pts;
  $('sc').textContent=pts;$('sc').style.display=pts===''?'none':'block';
@@ -329,15 +406,16 @@ function render(){
  prev=new Set(G.hand[0].map(t=>t.id));
  $('bOpen').disabled=$('bOpenP').disabled=!(my&&G.phase=='discard'&&G.mode=='101'&&!G.opened[0]);
  $('bAtt').disabled=!(my&&G.phase=='discard'&&G.mode=='101'&&G.opened[0]&&G.cfg.assist);
+ $('bPair').disabled=!(my&&G.phase=='discard'&&G.mode=='101'&&G.opened[0]&&G.melds.some(m=>m.pair));
 }
 $('d0').ondragover=e=>e.preventDefault();$('d0').ondrop=e=>{e.preventDefault();G.sel=G.drag;humanDiscard()};
 setInterval(()=>{if(!G||G.over)return;const e=(Date.now()-T0)/1000;$('tb').style.width=Math.max(0,100-e/30*100)+'%';
  if(e>=30&&G.turn==0){T0=Date.now();if(G.phase=='draw')drawDeck();
   if(G.turn==0&&G.phase=='discard'&&G.hand[0].length){if(!G.hand[0].some(t=>t.id==G.sel))G.sel=G.hand[0][G.hand[0].length-1].id;humanDiscard()}}},250);
 
-const O={team:0,assist:1,fold:0,rounds:1,snd:1,bet:500};const BETS=[100,500,1000,5000];let SND=1,AX;
+const O={team:0,assist:1,fold:0,rounds:1,snd:1,bet:500,pen:1};const BETS=[100,500,1000,5000];let SND=1,AX;
 function op(k){if(k=='bet')O.bet=BETS[(BETS.indexOf(O.bet)+1)%4];else if(k=='rounds')O.rounds=O.rounds%4+1;else O[k]=O[k]?0:1;syncOpts()}
-function syncOpts(){$('oTeam').textContent=O.team?'Eşli':'Tek';$('oAs').textContent=O.assist?'Yardımlı':'Yardımsız';$('oFold').textContent=O.fold?'Katlamalı':'Katlamasız';$('oRnd').textContent=O.rounds+' El';$('oBet').textContent='🪙 Bahis '+O.bet;$('oSnd').textContent=O.snd?'🔊 Ses':'🔇 Sessiz'}
+function syncOpts(){$('oTeam').textContent=O.team?'Eşli':'Tek';$('oAs').textContent=O.assist?'Yardımlı':'Yardımsız';$('oFold').textContent=O.fold?'Katlamalı':'Katlamasız';$('oRnd').textContent=O.rounds+' El';$('oBet').textContent='🪙 Bahis '+O.bet;$('oPen').textContent=O.pen?'Cezalı':'Cezasız';$('oSnd').textContent=O.snd?'🔊 Ses':'🔇 Sessiz'}
 function beep(f){if(!SND)return;try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();const o=AX.createOscillator(),g=AX.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.05;o.connect(g);g.connect(AX.destination);o.start();o.stop(AX.currentTime+.06)}catch(e){}}
 [['drawDeck',620],['takeLeft',680],['humanDiscard',420],['selTile',520],['humanOpen',760],['humanOpenPairs',760]].forEach(([n,f])=>{const o=window[n];window[n]=function(){beep(f);return o.apply(this,arguments)}});
 const _st=start;
@@ -349,11 +427,11 @@ function sv(){try{localStorage.setItem('okeyP',JSON.stringify(P))}catch(e){}hud(
 const lvl=()=>1+Math.floor(PR().xp/100);
 function hud(){const p=PR();$('hud').textContent='👤 '+p.name+' · 🪙 '+p.chips.toLocaleString('tr-TR')+' · Seviye '+lvl();NM[0]=p.name}
 function leave(){if(G&&G.act&&!G.final){if(!confirm('Masadan çıkarsan bahsini kaybedersin. Çıkılsın mı?'))return;PR().played++;G.act=0;sv()}$('lobby').style.display='flex'}
-function settle(){G.act=0;const p=PR(),T=G.cfg.team?[G.score[0]+G.score[2],G.score[1]+G.score[3]]:G.score,win=T[0]==Math.min(...T);
+function settle(){G.act=0;const p=PR(),T=G.cfg.team?[G.score[0]+G.score[2],G.score[1]+G.score[3]]:G.score,tie=T.every(x=>x==T[0]),win=!tie&&T[0]==Math.min(...T);
  const pot=G.bet*4*.93,gain=win?Math.round(G.cfg.team?pot/2:pot):0;
- p.played++;if(win)p.won++;p.chips+=gain;p.xp+=win?30:10;sv();
- say($('msg').textContent+' · '+(win?'+'+gain.toLocaleString('tr-TR')+' çip (%7 masa ücreti kesildi)':'bahsini kaybettin'))}
-const _fin=finish;finish=function(w,o){_fin(w,o);if(G.final&&G.act)settle()};
+ p.played++;if(win)p.won++;p.chips+=tie?G.bet:gain;p.xp+=win?30:10;sv();
+ say($('msg').textContent+' · '+(tie?'berabere: bahis iade edildi':win?'+'+gain.toLocaleString('tr-TR')+' çip (%7 masa ücreti kesildi)':'bahsini kaybettin'))}
+const _fin=finish;finish=function(w,o){_fin(w,o);if(G.final&&G.act)settle();if(G.final)setTimeout(openWait,1500)};
 function showProf(){const p=PR(),d=$('prof');d.innerHTML='';const b=el('div');
  const row=(a,v)=>{const r=el('div','pr');r.appendChild(el('span',0,a));r.appendChild(el('b',0,String(v)));b.appendChild(r)};
  const ni=el('input');ni.value=p.name;ni.maxLength=12;ni.onchange=()=>{p.name=(ni.value.trim()||p.name).slice(0,12);sv()};
@@ -363,5 +441,31 @@ function showProf(){const p=PR(),d=$('prof');d.innerHTML='';const b=el('div');
  bn.onclick=()=>{const k=864e5-(Date.now()-p.bonus);if(k>0){bn.textContent='Bonus için '+Math.ceil(k/36e5)+' saat bekle';return}p.bonus=Date.now();p.chips+=1000;sv();showProf()};
  const cl=el('button','btn','Kapat');cl.onclick=()=>{d.style.display='none'};
  b.appendChild(bn);b.appendChild(cl);d.appendChild(b);d.style.display='flex'}
+const POOL=['Burak','Selin','Cem','Aylin','Tolga','Derya','Onur','Büşra','Kaan','Ece','Mert','Zeynep'];
+let W=null,WI=null;
+function openWait(){
+ if(W)return;
+ W={t0:Date.now(),s:['bekliyor','bekliyor','bekliyor','bekliyor'],at:[0,0,0,0],lv:[0,0,0,0],bk:[0,0,0,0],all:0};
+ for(let p=1;p<4;p++){W.at[p]=3000+Math.random()*28000;W.lv[p]=Math.random()<.15}
+ const r=$('wres');r.innerHTML='';r.appendChild(el('div','pr',$('msg').textContent));
+ [0,1,2,3].forEach(p=>{const x=el('div','pr');x.appendChild(el('span',0,NM[p]+(G.cfg.team&&p%2==0?' 🤝':'')));x.appendChild(el('b',0,'Ceza '+G.score[p]));r.appendChild(x)});
+ if(G.cfg.team){const x=el('div','pr');x.appendChild(el('span',0,'Takım toplamı'));x.appendChild(el('b',0,(G.score[0]+G.score[2])+' / '+(G.score[1]+G.score[3])));r.appendChild(x)}
+ $('wait').style.display='flex';wDraw();WI=setInterval(wTick,250)}
+function wDraw(){const d=$('wseats');d.innerHTML='';
+ [0,1,2,3].forEach(p=>{const st=W.s[p],c=el('div','wseat '+(st=='hazır'||st=='yeni'?'ok':st=='çıktı'?'out':''));
+  c.appendChild(el('b',0,NM[p]));c.appendChild(el('span',0,st=='hazır'?'✔ Hazır':st=='yeni'?'➕ Yeni oyuncu katıldı':st=='çıktı'?'✖ Masadan ayrıldı':'… Onay bekleniyor'));d.appendChild(c)})}
+function wReady(){if(W){W.s[0]='hazır';wDraw()}}
+function wTick(){
+ if(!W)return;const e=Date.now()-W.t0;
+ for(let p=1;p<4;p++){
+  if(W.s[p]=='bekliyor'&&e>=W.at[p]){if(W.lv[p]){W.s[p]='çıktı';W.bk[p]=e+3000+Math.random()*7000}else W.s[p]='hazır'}
+  else if(W.s[p]=='çıktı'&&e>=W.bk[p]){const pl=POOL.filter(n=>!NM.includes(n));NM[p]=pl[Math.random()*pl.length|0]||'Oyuncu'+p;W.s[p]='yeni'}}
+ $('wtime').textContent='Yeni oyun '+Math.max(0,Math.ceil((45000-e)/1000))+' sn içinde başlıyor (kimse ayrılmazsa otomatik başlar)';
+ wDraw();
+ if(W.s.every(x=>x=='hazır'||x=='yeni')){W.all=W.all||Date.now();if(Date.now()-W.all>1200)return wGo()}else W.all=0;
+ if(e>=45000)wGo()}
+function wStop(){clearInterval(WI);WI=null;W=null;$('wait').style.display='none'}
+function wLeave(){wStop();$('lobby').style.display='flex';hud()}
+function wGo(){wStop();if(PR().chips<O.bet){$('lobby').style.display='flex';$('lmsg').textContent='Yeni oyun için yeterli çip yok. Bahsi düşür veya günlük bonus al.';return}start()}
 syncOpts();hud();
 </script></body></html>
