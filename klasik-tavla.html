@@ -571,20 +571,26 @@ function render(now){
       c.strokeStyle=f===G.sel?'#ffe27a':'rgba(255,226,122,'+(.35+pulse*.4)+')';c.lineWidth=f===G.sel?5:3;c.stroke();
     }
   }
-  // zarlar
+  // zarlar: her zaman 2 zar; çift gelirse kalan hamle hakkı "xN" rozetiyle gösterilir
   if(G.dice.length&&G.mode!=='menu'){
     const rolling=now<G.rollUntil,right=G.turn===G.view,cx=right?PL+PW*6+BARW+PW*3:PL+PW*3,cy=LH/2;
-    const dbl=G.dice[0]===G.dice[1]&&G.phase!=='rolling'&&G.rem.length+0<=4&&G.dice.length===2;
-    const n=(G.dice[0]===G.dice[1])?4:2,size=n===4?52:62,gap=size+14;
+    const isD=G.dice[0]===G.dice[1],size=62,gap=size+14;
     let remCopy=G.rem.slice();
-    for(let i=0;i<n;i++){
-      const val=n===4?G.dice[0]:G.dice[i],x=cx+(i-(n-1)/2)*gap;
+    for(let i=0;i<2;i++){
+      const val=G.dice[i],x=cx+(i-.5)*gap;
       let used;
-      if(n===4)used=i<4-G.rem.length;
+      if(isD)used=G.rem.length===0;
       else{const j=remCopy.indexOf(val);if(j>=0){remCopy.splice(j,1);used=false;}else used=true;}
       if(G.phase==='over'||G.phase==='idle')used=false;
       if(rolling){drawDie(c,x+(Math.random()*8-4),cy+(Math.random()*8-4),size,1+Math.floor(Math.random()*6),false,(Math.random()-.5)*.8);}
       else drawDie(c,x,cy,size,val,used,0);
+    }
+    if(isD&&!rolling&&G.phase==='rolled'&&G.rem.length>0){
+      const bx=cx,by=cy+size/2+24;
+      c.save();c.fillStyle='rgba(20,10,4,.85)';rr(c,bx-30,by-16,60,32,16);c.fill();
+      c.strokeStyle='#f2c36b';c.lineWidth=2;c.stroke();
+      c.fillStyle='#f2c36b';c.font='bold 22px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillText('\u00d7'+G.rem.length,bx,by+1);c.restore();
     }
   }
   // uçan taş
