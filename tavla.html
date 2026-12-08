@@ -19,7 +19,7 @@ button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.4;cursor:default;filter:none}
 button.pri{background:linear-gradient(#e0a43a,#b07418);color:#2a1700;border-color:#f2c36b;font-weight:700}
 select,input{background:#2a190c;border:1px solid #6a4a2a;border-radius:10px;padding:8px 10px}
-.ad{min-height:50px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.ad{min-height:50px;display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:center;overflow:hidden}
 .adph{width:100%;max-width:728px;height:70px;border:1px dashed #6a4a2a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.45}
 #score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
 #mid{font-size:13px;opacity:.7;text-align:center}
@@ -96,11 +96,19 @@ footer a{color:inherit}
   <div class="card">
     <div id="overTitle"></div>
     <div id="overSub"></div>
+    <div id="overReward" style="color:#f2c36b;font-weight:700;min-height:20px"></div>
     <div class="ad" id="adOver"></div>
     <button class="pri big" id="bNext"></button>
     <button id="bOverMenu" data-i="menu"></button>
   </div>
 </div>
+
+<!-- ============ ADSTERRA REKLAM KODLARI ============
+     Adsterra panelinden aldığınız banner kodunu, ilgili bölümün içindeki yorum satırının yerine OLDUĞU GİBİ yapıştırın.
+     Boş bırakılan bölüm kapalı sayılır. -->
+<template id="adsterra-top"><!-- ÜST BANNER KODUNU BURAYA YAPIŞTIRIN --></template>
+<template id="adsterra-bottom"><!-- ALT BANNER KODUNU BURAYA YAPIŞTIRIN --></template>
+<template id="adsterra-over"><!-- OYUN SONU BANNER KODUNU BURAYA YAPIŞTIRIN --></template>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -108,7 +116,13 @@ footer a{color:inherit}
 /* =====================  AYARLAR / SETTINGS  =====================
    Google AdSense bilgilerinizi buraya yazın (README.md'ye bakın).
    Put your Google AdSense IDs here. Placeholders show a dashed box. */
-const AD_CONFIG={client:'ca-pub-XXXXXXXXXXXXXXXX',slots:{top:'0000000000',bottom:'0000000000',over:'0000000000'}};
+const AD_CONFIG={
+  /* Google AdSense: client ve 3 reklam birimi (slot) numarası. XXXX kalırsa AdSense kapalı sayılır. */
+  adsense:{client:'ca-pub-XXXXXXXXXXXXXXXX',slots:{top:'0000000000',bottom:'0000000000',over:'0000000000'}},
+  /* Adsterra banner kodları dosyanın alt kısmındaki adsterra-top / adsterra-bottom / adsterra-over bölümlerine yapıştırılır.
+     height = banner yüksekliği (px). socialBar = Social Bar script adresi (https://...js), kullanmayacaksanız boş bırakın. */
+  adsterra:{height:100,socialBar:''}
+};
 
 /* =====================  ÇEVİRİLER / TRANSLATIONS  ===================== */
 const KEYS='play_ai,play_local,play_online,level,easy,medium,hard,matchTo,create,join,code,waiting,enter,copy,roll,undo,menu,yourTurn,oppTurn,noMoves,white,black,you,cpu,opp,youWin,youLose,whiteWins,blackWins,mars,next,newMatch,matchWon,connLost,connecting,pips,privacy'.split(',');
@@ -278,7 +292,7 @@ function applySnapshot(s){
   if(s.rollId!==pr&&s.phase==='rolling'){G.rollUntil=performance.now()+650;sfx('dice');}
   if(s.last&&s.last.id!==pl){startAnim(s.last.m,s.last.p);sfx(s.last.m.to===OFF?'off':s.last.hit?'hit':'move');}
   G.legal=s.phase==='rolled'?legalMoves(G.st,G.turn,G.rem):[];
-  G.sel=null;updateUI();
+  G.sel=null;awardReward();updateUI();
 }
 async function nextGame(){
   if(G.over&&G.over.matchDone)G.scores=[0,0];
@@ -327,9 +341,33 @@ function endTurn(){
   G.turn=1-G.turn;G.phase='idle';G.rem=[];G.dice=[];G.legal=[];G.hist=[];G.sel=null;G.msgKey='';broadcast();
   if(isAI(G.turn)){const tk=G.token;sleep(650).then(()=>{if(tk===G.token)doRoll(G.turn);});}
 }
+/* ---- Nexus Arcade portal profili (altın / galibiyet / rekor) ---- */
+const PROFILE_KEY='ync_arcade_profile_v1',GAME_KEY='klasik-tavla';
+function loadPortalProfile(){
+  try{const r=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');if(r&&typeof r==='object'){r.bestScores=r.bestScores||{};return r;}}catch(e){}
+  return{name:'Oyuncu',gold:0,wins:0,bestScores:{}};
+}
+// Sadece bilgisayara karşı ve online oyunlarda, sadece kazanan taraf için; her oyun bir kez ödüllendirilir.
+function awardReward(){
+  if(!G.over){G.reward=0;return;}
+  if(G.awarded===G.gameNo)return;
+  G.awarded=G.gameNo;G.reward=0;
+  if(G.mode!=='ai'&&G.mode!=='online')return;
+  const me=G.mode==='ai'?0:G.me;
+  if(G.over.winner!==me)return;
+  const mult=G.mode==='online'?2:({easy:1,medium:2,hard:3}[G.level]||1);
+  const gold=20*G.over.pts*mult+(G.over.matchDone?50:0),score=100*G.over.pts*mult;
+  try{
+    const pr=loadPortalProfile();
+    pr.gold=(pr.gold||0)+gold;pr.wins=(pr.wins||0)+1;
+    if(score>(pr.bestScores[GAME_KEY]||0))pr.bestScores[GAME_KEY]=score;
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(pr));
+  }catch(e){return;}
+  G.reward=gold;
+}
 function finishGame(p){
   const pts=G.st.off[1-p]===0?2:1;G.scores[p]+=pts;
-  G.over={winner:p,pts,mars:pts===2,matchDone:G.scores[p]>=G.target};G.phase='over';G.legal=[];sfx('win');broadcast();
+  G.over={winner:p,pts,mars:pts===2,matchDone:G.scores[p]>=G.target};G.phase='over';G.legal=[];sfx('win');awardReward();broadcast();
 }
 async function aiPlay(){
   const tk=G.token,p=G.turn;await sleep(550);if(tk!==G.token)return;
@@ -611,8 +649,9 @@ function updateUI(){
     const w=G.over.winner;
     $('overTitle').textContent=G.mode==='local'?(w===0?T('whiteWins'):T('blackWins')):(w===G.view?T('youWin'):T('youLose'));
     $('overSub').textContent=(G.over.mars?T('mars'):'+1')+'   ·   '+G.scores[G.view]+' – '+G.scores[1-G.view]+(G.over.matchDone?'   ·   '+T('matchWon'):'');
+    $('overReward').textContent=G.reward?'🪙 +'+G.reward:'';
     $('bNext').textContent=G.over.matchDone?T('newMatch'):T('next');
-    if(G.adShown!==G.gameNo){G.adShown=G.gameNo;mountAd($('adOver'),AD_CONFIG.slots.over);}
+    if(G.adShown!==G.gameNo){G.adShown=G.gameNo;mountAd($('adOver'),'over');}
   }
 }
 function applyLang(l){
@@ -625,12 +664,33 @@ function applyLang(l){
   updateUI();
 }
 /* ---- reklam ---- */
-function mountAd(el,slot){
-  const live=AD_CONFIG.client&&AD_CONFIG.client.indexOf('XXXX')<0;
-  if(!live){el.innerHTML='<div class="adph">Ad</div>';return;}
-  if(!window.__adsLoaded){window.__adsLoaded=1;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+AD_CONFIG.client;document.head.appendChild(sc);}
-  el.innerHTML='<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="'+AD_CONFIG.client+'" data-ad-slot="'+slot+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
-  try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}
+function mountAd(el,name){
+  el.innerHTML='';let any=false;
+  const as=AD_CONFIG.adsense,live=as.client&&as.client.indexOf('XXXX')<0;
+  if(live){
+    any=true;
+    if(!window.__adsLoaded){window.__adsLoaded=1;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+as.client;document.head.appendChild(sc);}
+    const box=document.createElement('div');box.style.width='100%';
+    box.innerHTML='<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="'+as.client+'" data-ad-slot="'+as.slots[name]+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    el.appendChild(box);
+    try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}
+  }
+  const tpl=document.getElementById('adsterra-'+name),code=tpl?tpl.innerHTML.replace(/<!--[\s\S]*?-->/g,'').trim():'';
+  if(code){
+    any=true;
+    // Adsterra kodları document.write kullanır; güvenli çalışması için kendi iframe'inde yüklenir
+    const f=document.createElement('iframe');
+    f.style.cssText='border:0;width:100%;max-width:728px;height:'+(AD_CONFIG.adsterra.height||100)+'px;overflow:hidden;background:transparent';
+    f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');
+    f.srcdoc='<!doctype html><html><body style="margin:0;display:flex;justify-content:center;overflow:hidden">'+code+'</body></html>';
+    el.appendChild(f);
+  }
+  if(!any)el.innerHTML='<div class="adph">Ad</div>';
+}
+function loadSocialBar(){
+  const u=AD_CONFIG.adsterra.socialBar;
+  if(!u||window.__sbLoaded)return;window.__sbLoaded=1;
+  const sc=document.createElement('script');sc.async=true;sc.src=u;document.head.appendChild(sc);
 }
 
 /* =====================  BAŞLAT  ===================== */
@@ -656,7 +716,7 @@ window.addEventListener('resize',onResize);
   let l=null;try{l=localStorage.getItem('bg_lang');}catch(e){}
   if(!l)l=(navigator.language||'en').slice(0,2).toLowerCase();
   buildBg();onResize();applyLang(LANGS[l]?l:'en');
-  mountAd($('adTop'),AD_CONFIG.slots.top);mountAd($('adBot'),AD_CONFIG.slots.bottom);
+  loadSocialBar();mountAd($('adTop'),'top');mountAd($('adBot'),'bottom');
   requestAnimationFrame(render);
   const rp=new URLSearchParams(location.search).get('room');
   if(rp){$('onl').classList.remove('hidden');$('inCode').value=rp.toUpperCase();setTimeout(()=>joinRoom(rp),400);}
