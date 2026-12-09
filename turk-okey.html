@@ -135,6 +135,9 @@ body{background:#1c6f8c repeating-radial-gradient(circle at 30% 40%,#ffffff08 0 
  .ocode{font-size:26px}
 }
 @media (max-height:520px) and (max-width:640px){#n0{display:none}}
+#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}#topL,#topR{display:flex;align-items:center;gap:8px;min-width:0}#topR{justify-content:flex-end}#topL #tbw{min-width:40px}#n2{justify-self:center;white-space:nowrap}
+@media (max-height:520px){#topL,#topR,#top{gap:4px}}
+#top{display:flex;position:relative}#topL{flex:1}#topR{flex:0 0 auto}#n2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4}
 </style></head><body><div id="rot">📱↻<br>Oyunu telefonu yatay çevirerek oynayın</div><div id="prof"></div>
 <div id="lobby"><div style="position:absolute;top:10px;left:10px;display:flex;gap:8px;align-items:center"><div class="ncard" id="hud"></div><button class="btn" onclick="showProf()">👤 Profil</button><button class="btn g" onclick="watchAd()">▶ Reklam +500</button></div>
 <div id="lmsg" style="color:#ffe08a;font-weight:800;min-height:20px"></div><h1>YDA101OKEY</h1>
@@ -160,7 +163,7 @@ body{background:#1c6f8c repeating-radial-gradient(circle at 30% 40%,#ffffff08 0 
 <h3>Deste biterse</h3>Kimse bitiremezse açmayana 202, açana elindeki taşların toplamı (çift açana 2 katı) yazılır.
 <h3>Eşli oyun</h3>Eşlerin cezası toplanır. Eşlerden biri bitirirse diğerinin cezası silinir.</div></div>
 <div id="game"><div id="msg"></div><div id="toast"></div>
-<div id="top"><button class="btn" onclick="leave()">☰ Menü</button><button class="btn" onclick="$('rules').style.display='flex'">Kurallar</button><div class="ncard" id="chipb"></div><button class="btn g" onclick="watchAd()">▶ +500</button><div id="tbw"><div id="tb"></div></div><div class="ncard" id="n2"></div><button class="btn" id="bNew" onclick="newBtn()">Yeni Oyun</button><button class="btn" id="bNext" onclick="nextBtn()" disabled>Sonraki El</button></div>
+<div id="top"><div id="topL"><button class="btn" onclick="leave()">☰ Menü</button><button class="btn" onclick="$('rules').style.display='flex'">Kurallar</button><div class="ncard" id="chipb"></div><button class="btn g" onclick="watchAd()">▶ +500</button><div id="tbw"><div id="tb"></div></div></div><div class="ncard" id="n2"></div><div id="topR"><button class="btn" id="bNew" onclick="newBtn()">Yeni Oyun</button><button class="btn" id="bNext" onclick="nextBtn()" disabled>Sonraki El</button></div></div>
 <div id="mid"><div class="side"><div class="dslot" id="d2"></div><div class="ncard v" id="n3"></div><div class="dslot" id="d3" onclick="takeLeft()"></div></div>
 <div id="board"><div class="pane" id="pL"></div><div id="info"><div class="pill" id="pk"></div><div class="pill on" id="pAs">Yardımlı</div><div class="pill" id="pFd">Katlamasız</div><div class="pill" id="pr"></div><div class="dslot" id="ind"></div><div class="deck" id="deck" onclick="drawDeck()"></div></div><div class="pane" id="pR"></div></div>
 <div class="side"><div class="dslot" id="d1"></div><div class="ncard v" id="n1"></div><div class="dslot" id="d0" onclick="humanDiscard()"></div></div></div>
@@ -172,9 +175,9 @@ body{background:#1c6f8c repeating-radial-gradient(circle at 30% 40%,#ffffff08 0 
 <div style="display:flex;gap:4px"><input id="cin" maxlength="100" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn g" onclick="sendChat()">Gönder</button></div></div></div></div>
 <script>
 const CN=['Sİ','M','K','SA'],CL=['#000000','#0a50ff','#ff1a1a','#ffc400'];
-let G,BDM=3000;
+let G,BDM=3000,ONLINE=false,BOTS=[0,1,1,1];
 const BOTSK=.5; // bot becerisi: açma / bitirme / soldan alma şansı (gerçek oyuncuyla eşit, %50)
-const BD=()=>(BDM=8000+Math.random()*22000); // bot düşünme süresi 8-30 sn (en fazla 45 sn)
+const BD=()=>(BDM=6000+Math.random()*18000); // bot düşünme süresi 6-24 sn (bot süresi 30 sn)
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const $=id=>document.getElementById(id);
 const isOk=t=>!t.f&&t.c==G.ok.c&&t.n==G.ok.n;
@@ -523,7 +526,7 @@ function render(){
 setInterval(()=>{
  if(!G)return;
  const e=(Date.now()-T0)/1000,mine=!G.over&&G.turn==0;
- const frac=G.over?0:mine?Math.max(0,1-e/45):Math.max(0,1-e/45);
+ const frac=G.over?0:Math.max(0,1-e/(mine||(ONLINE&&!BOTS[G.turn])?45:30));
  $('tbw').style.visibility=mine?'visible':'hidden';
  $('tb').style.width=(frac*100)+'%';
  [0,1,2,3].forEach(p=>$('n'+p).style.setProperty('--deg',(G.turn==p&&!G.over?frac*360:0)+'deg'));
@@ -671,7 +674,7 @@ document.addEventListener('pointerup',ev=>ptrEnd(ev,false));
 document.addEventListener('pointercancel',ev=>ptrEnd(ev,true));
 // ===== mobil: sohbet düğmesi üst çubukta, dokunmatikte tam ekran + yatay kilit =====
 (()=>{const mq=matchMedia('(max-height:520px)');
- const place=()=>{const c=$('chat');if(mq.matches)$('top').appendChild(c);else $('game').appendChild(c)};
+ const place=()=>{const c=$('chat');if(mq.matches)$('topR').appendChild(c);else $('game').appendChild(c)};
  if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);place();
  document.addEventListener('click',()=>{
   if(!matchMedia('(pointer:coarse)').matches)return;
