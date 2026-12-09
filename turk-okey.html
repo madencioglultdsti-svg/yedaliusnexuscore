@@ -104,7 +104,7 @@ body{background:#1c6f8c repeating-radial-gradient(circle at 30% 40%,#ffffff08 0 
 <h3>Katlamalı oyun</h3>Senden önce biri seri açtıysa en az 1 fazla toplamlı seri açmalısın. Çiftte de 1 fazla çift gerekir.
 <h3>Taş renkleri</h3>Siyah, mavi, kırmızı ve sarı. Taşın rengi sayının ve alt çizginin renginden anlaşılır. Mor ♣ sahte okeydir. Altın çerçeveli ★ taş gerçek okeydir.
 <h3>Açılış</h3>Seri için en az 101 puan, çift için en az 5 çift. Bir oyuncu ya sadece seri ya sadece çift açar. 12-13-1 peri geçerli değildir.
-<h3>Soldan taş</h3>Soldan taş yalnızca elini açacaksan veya işleme yapacaksan alınır. Kullanamazsan "Taşı Geri Bırak" düğmesiyle geri bırakırsın.
+<h3>Soldan taş</h3>Soldan taş yalnızca elini açacaksan veya işleme yapacaksan alınır. Kullanamazsan taşı fareyle sürükleyip sol yuvaya bırakarak, sol yuvaya tıklayarak veya "Taşı Geri Bırak" düğmesiyle geri bırakırsın.
 <h3>İşleme</h3>İşlemek için eli açmış olmak gerekir. Taşı seçip masadaki bir pere dokun veya sürükle. Altın çerçeveli per, seçili taşla içindeki okeyi almana izin verir. Okey alırken setin 4 rengi tamamlanmalıdır.
 <h3>Ceza</h3>Açmadan biterse 202. Çift açanın cezası 2 katı. Okey atarak bitirilirse diğerlerinin cezası 2 katı, bitirenden 202 silinir. Elden bitmede diğerleri 404 yer. Elinde okey kalana 101 ceza yazılır.
 <h3>Ceza seviyeleri</h3>Cezasız: ek ceza yok. Cezalı: işler taş atmak +101, okey atmak +101 (atılan okey soldan alınamaz). Sert cezalı: ayrıca yanlış açış +101, okeyi alınan per sahibine +101 ve atığın yandakini açtırırsa taş değeri ×10 (çiftte ×20).
@@ -127,7 +127,8 @@ body{background:#1c6f8c repeating-radial-gradient(circle at 30% 40%,#ffffff08 0 
 <script>
 const CN=['Sİ','M','K','SA'],CL=['#000000','#0a50ff','#ff1a1a','#ffc400'];
 let G,BDM=3000;
-const BD=()=>(BDM=2500+Math.random()*2500);
+const BOTSK=.5; // bot becerisi: açma / bitirme / soldan alma şansı (gerçek oyuncuyla eşit, %50)
+const BD=()=>(BDM=8000+Math.random()*22000); // bot düşünme süresi 8-30 sn (en fazla 45 sn)
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const $=id=>document.getElementById(id);
 const isOk=t=>!t.f&&t.c==G.ok.c&&t.n==G.ok.n;
@@ -345,7 +346,7 @@ function layPairs(p){
  if(!G.opened[p]||!(G.opened[p]=='pairs'||G.melds.some(m=>m.pair)))return;
  for(const pr of pairsList(G.hand[p])){if(G.hand[p].length<=2)break;G.melds.push({t:pr,o:p,pair:1,lay:1});pr.forEach(t=>removeTile(p,t))}}
 function botWantsLeft(p,top){
- if(!top||top.noTake)return false;const h=G.hand[p];
+ if(!top||top.noTake||Math.random()>=BOTSK)return false;const h=G.hand[p];
  if(G.mode=='duz')return solve([...h,top],false).pts>solve(h,false).pts;
  if(G.opened[p])return G.melds.some(m=>canAtt(p,top,m)||swapCheck(m,top)>=0);
  const r=solve([...h,top],false);if(r.pts>=needPts()&&r.melds.flat().includes(top))return true;
@@ -357,7 +358,7 @@ function useful(h,t){let s=0;
  return s}
 // Botlar açabildikleri her turda %50 şansla açar
 function botOpen(p){
- if(Math.random()>=.5)return false;
+ if(Math.random()>=BOTSK)return false;
  const r=solve(G.hand[p],false),pr=pairsList(G.hand[p]),sOk=r.pts>=needPts(),pOk=pr.length>=needPairs();
  if(sOk&&pOk)return (pr.length>=needPairs()+2&&r.pts<needPts()+25)?doOpenPairs(p):doOpen(p);
  if(sOk)return doOpen(p);
@@ -377,9 +378,9 @@ function bot(p,skip){
   else{if(!G.deck.length)return finish(-1);h().push(G.deck.pop())}}
  if(G.mode=='101'){
   if(!G.opened[p]&&botOpen(p)){say(NM[p]+' açtı.');chat(NM[p],'Açtım!')}
-  if(G.opened[p]){for(const m of G.melds)for(const t of [...h()])if(swapOkey(p,m,t))break;attachAll(p);attachAll(p);layPairs(p);layMeldsBot(p);attachAll(p)}
+  if(G.opened[p]&&Math.random()<BOTSK){for(const m of G.melds)for(const t of [...h()])if(swapOkey(p,m,t))break;attachAll(p);attachAll(p);layPairs(p);layMeldsBot(p);attachAll(p)}
   if(!h().length)return finish(p);
- }else for(const t of h()){
+ }else for(const t of (Math.random()<BOTSK?h():[])){
   const rest=h().filter(x=>x!=t);
   if(canWin(rest)){G.hand[p]=rest;G.disc[p].push(t);return finish(p,{okey:isOk(t)})}}
  const r=solve(h(),false),inM=new Set(r.melds.flat().map(t=>t.id));
@@ -444,7 +445,7 @@ function render(){
  [0,1,2,3].forEach(p=>{const n=$('n'+p);n.className='ncard'+(p%2?' v':'')+(G.turn==p&&!G.over?' turn':'');n.innerHTML='';
   n.appendChild(el('div','av','👤'));n.appendChild(el('span',0,NM[p]+(G.cfg.team&&p==2?' 🤝':'')+' · '+G.hand[p].length+(G.opened[p]?' ✔':'')+' · '+G.score[p]))});
  [0,1,2,3].forEach(p=>{const d=$('d'+p);d.innerHTML='';const tp=G.disc[p][G.disc[p].length-1];if(tp)d.appendChild(tileEl(tp,1));
-  d.classList.toggle('can',(p==3&&my&&G.phase=='draw'&&L.length>0)||(p==0&&my&&G.phase=='discard'&&G.sel!=null))});
+  d.classList.toggle('can',(p==3&&my&&G.phase=='draw'&&L.length>0)||(p==3&&my&&G.phase=='discard'&&!!G.must)||(p==0&&my&&G.phase=='discard'&&G.sel!=null))});
  $('ind').innerHTML='';$('ind').appendChild(tileEl(G.ind,1));
  const dk=$('deck');dk.textContent=G.deck.length;dk.classList.toggle('can',my&&G.phase=='draw');
  $('pk').textContent=(G.cfg.team?'Eşli ':'')+(G.mode=='101'?'101':'Düz Okey');$('pr').textContent=G.rnd+'/'+G.cfg.rounds+' El';
@@ -476,7 +477,7 @@ function render(){
 setInterval(()=>{
  if(!G)return;
  const e=(Date.now()-T0)/1000,mine=!G.over&&G.turn==0;
- const frac=G.over?0:mine?Math.max(0,1-e/45):Math.max(0,1-e/(BDM/1000));
+ const frac=G.over?0:mine?Math.max(0,1-e/45):Math.max(0,1-e/45);
  $('tbw').style.visibility=mine?'visible':'hidden';
  $('tb').style.width=(frac*100)+'%';
  [0,1,2,3].forEach(p=>$('n'+p).style.setProperty('--deg',(G.turn==p&&!G.over?frac*360:0)+'deg'));
@@ -616,6 +617,7 @@ function ptrEnd(ev,cancel){
  if(cancel){render();return}
  const e0=document.elementFromPoint(ev.clientX,ev.clientY);if(!e0)return render();
  const cell=e0.closest('.cell');if(cell)return moveTo(d.t.id,+cell.dataset.i);
+ if(e0.closest('#d3')){if(G.must&&G.must==d.t.id){G.sel=null;return takeLeft()}return render()}
  if(e0.closest('#d0')){G.sel=d.t.id;return humanDiscard()}
  const m=e0.closest('.meld');if(m){G.sel=d.t.id;return pickMeld(+m.dataset.m)}
  G.sel=d.t.id;render()}
