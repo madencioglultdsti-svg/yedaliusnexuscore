@@ -664,7 +664,9 @@ function render(){
   if(st){if(swapCheck(g,st)>=0)d.classList.add('swap');else if(canAtt(0,st,g))d.classList.add('att')}
   meldView(g).forEach(x=>d.appendChild(x));if(blinkM.has(i))d.classList.add('blink');(g.pair?b:a).push(d)});
  $('pL1').replaceChildren(...a.filter((_,i)=>i%2==0));$('pL2').replaceChildren(...a.filter((_,i)=>i%2==1));$('pR').replaceChildren(...b);
- {let t1='',t2='';if(G.cfg.assist&&G.mode=='101'&&G.hand[0].length){const A=arrSeries(),P=arrPairs();t1=A.pts+(G.opened[0]?'':'/'+needPts());t2='Çift '+P.length+(G.opened[0]?'':'/'+needPairs())}$('bubL').textContent=t1;$('bubL').title='Dizili perlerin toplamı';$('sc').textContent=t2;$('sc').className=t2?'bub':'';$('sc').style.display=t2?'block':'none'}
+ {let t1='',t2='';if(G.cfg.assist&&G.mode=='101'&&G.hand[0].length){const A=arrSeries(),P=arrPairs();t1=A.pts+(G.opened[0]?'':'/'+needPts());t2='Çift '+P.length+(G.opened[0]?'':'/'+needPairs())}let tt='Dizili perlerin toplamı';
+  if(G.mode=='101'&&G.opened[0]&&G.hand[0].length){const mu=G.opened[0]=='pairs'?2:1;t1=(fv(0)*mu+ko(0))+' ceza'+(mu>1?' ×2':'');tt=mu>1?'Çift açtın: elinde kalan sayıların 2 katı ceza yazılır':'Elinde kalan sayıların toplamı ceza yazılır'}
+  $('bubL').textContent=t1;$('bubL').title=tt;$('sc').textContent=t2;$('sc').className=t2?'bub':'';$('sc').style.display=t2?'block':'none'}
  const r=$('rack');r.innerHTML='';
  for(let i=0;i<2*COLS;i++){const c=el('div','cell');c.dataset.i=i;
   c.onclick=()=>{if(G.sel!=null&&!c.firstChild)moveTo(G.sel,i)};
