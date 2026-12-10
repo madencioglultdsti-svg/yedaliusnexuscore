@@ -616,10 +616,16 @@ function meldView(m){
  }
  if(!m.pair&&new Set(it.map(x=>x.v)).size==it.length)it.sort((a,b)=>a.v-b.v);
  return it.map(x=>x.o?okeyEl(x.v,x.c):tileEl(x.t,1))}
+let COLS=15;
+function calcCols(){const r=$('rack');if(!r||!r.clientWidth||!G||!G.hand)return;
+ const h=r.clientHeight,tw=(h/2-(innerHeight<=520?7:9))*.74,c=Math.max(15,Math.min(30,Math.floor((r.clientWidth-4)/tw)));
+ if(c!==COLS){const o=COLS;G.hand[0].forEach(t=>{if(t.s!=null){t.s=Math.floor(t.s/o)*c+Math.min(t.s%o,c-1)}});COLS=c;if(typeof SL!='undefined')SL={}}
+ r.style.gridTemplateColumns='repeat('+COLS+',1fr)'}
+addEventListener('resize',()=>{if(G)render()});
 function fixSlots(){
  const used=new Set(),nul=[];
- G.hand[0].forEach(t=>{if(t.s==null||t.s>29||used.has(t.s))nul.push(t);else used.add(t.s)});
- nul.forEach(t=>{for(let i=0;i<30;i++)if(!used.has(i)){t.s=i;used.add(i);break}})}
+ G.hand[0].forEach(t=>{if(t.s==null||t.s>=2*COLS||used.has(t.s))nul.push(t);else used.add(t.s)});
+ nul.forEach(t=>{for(let i=0;i<2*COLS;i++)if(!used.has(i)){t.s=i;used.add(i);break}})}
 function moveTo(id,i){
  const h=G.hand[0],a=h.find(x=>x.id==id);if(!a)return;
  const b=h.find(x=>x.s==i&&x!=a);if(b)b.s=a.s;a.s=i;G.sel=null;render()}
@@ -628,14 +634,14 @@ function sortHand(k,quiet){
  if(k=='s'){const r=solve(h,false),u=new Set(r.melds.flat().map(t=>t.id));groups=r.melds;rest=h.filter(t=>!u.has(t.id)).sort((a,b)=>a.c-b.c||a.n-b.n)}
  else{groups=pairsList(h);const u=new Set(groups.flat().map(t=>t.id));rest=h.filter(t=>!u.has(t.id)).sort((a,b)=>a.n-b.n||a.c-b.c)}
  h.forEach(t=>t.s=null);let i=0;
- groups.forEach(g=>{if(i<15&&i+g.length>15)i=15;g.forEach(t=>t.s=i++);i++});
- rest.forEach(t=>{if(i>29)return;t.s=i++});
+ groups.forEach(g=>{if(i<COLS&&i+g.length>COLS)i=COLS;g.forEach(t=>t.s=i++);i++});
+ rest.forEach(t=>{if(i>=2*COLS)return;t.s=i++});
  G.sel=null;if(!quiet)render()}
 function render(){
  if(!G)return;document.body.classList.toggle('mduz',G.mode=='duz');
  const my=!G.over&&G.turn==0,L=G.disc[3];
  const k=G.turn+'|'+G.over+'|'+G.phase;if(LK!=k){LK=k;T0=Date.now()}
- fixSlots();
+ calcCols();fixSlots();
  const useIds=new Set(),blinkM=new Set();
  if(my&&G.phase=='discard'&&G.opened[0]&&G.cfg.assist)G.melds.forEach((m,i)=>G.hand[0].forEach(t=>{if(canAtt(0,t,m)||swapCheck(m,t)>=0){useIds.add(t.id);blinkM.add(i)}}));
  [0,1,2,3].forEach(p=>{const n=$('n'+p);n.className='ncard'+(p%2?' v':'')+(G.turn==p&&!G.over?' turn':'');n.innerHTML='';
@@ -655,7 +661,7 @@ function render(){
  $('pL1').replaceChildren(...a.filter((_,i)=>i%2==0));$('pL2').replaceChildren(...a.filter((_,i)=>i%2==1));$('pR').replaceChildren(...b);
  {let t1='',t2='';if(G.cfg.assist&&G.mode=='101'&&G.hand[0].length){const A=arrSeries(),P=arrPairs();t1=A.pts+(G.opened[0]?'':'/'+needPts());t2='Çift '+P.length+(G.opened[0]?'':'/'+needPairs())}$('bubL').textContent=t1;$('bubL').title='Dizili perlerin toplamı';$('sc').textContent=t2;$('sc').className=t2?'bub':'';$('sc').style.display=t2?'block':'none'}
  const r=$('rack');r.innerHTML='';
- for(let i=0;i<30;i++){const c=el('div','cell');c.dataset.i=i;
+ for(let i=0;i<2*COLS;i++){const c=el('div','cell');c.dataset.i=i;
   c.onclick=()=>{if(G.sel!=null&&!c.firstChild)moveTo(G.sel,i)};
   const t=G.hand[0].find(x=>x.s==i);
   if(t){const e=tileEl(t,0);e.onclick=ev=>{ev.stopPropagation();if(Date.now()-SUP<350)return;selTile(t.id)};e.style.touchAction='none';e.onpointerdown=ev=>ptrDown(ev,t);
@@ -751,7 +757,7 @@ function wGo(){wStop();if(PR().chips<O.bet){$('lobby').style.display='flex';$('l
 // ===== ıstaka dizilimine göre anlık hesap =====
 const pk2=t=>t.f?G.ok.c*20+G.ok.n:t.c*20+t.n;
 function rackBlocks(){const h=G.hand[0],bl=[];
- for(let r=0;r<2;r++){let cur=[];for(let i=r*15;i<r*15+15;i++){const t=h.find(x=>x.s==i);if(t)cur.push(t);else{if(cur.length)bl.push(cur);cur=[]}}if(cur.length)bl.push(cur)}
+ for(let r=0;r<2;r++){let cur=[];for(let i=r*COLS;i<r*COLS+COLS;i++){const t=h.find(x=>x.s==i);if(t)cur.push(t);else{if(cur.length)bl.push(cur);cur=[]}}if(cur.length)bl.push(cur)}
  return bl}
 function arrSeries(){const out=[];let pts=0;
  for(const b of rackBlocks()){const r=solve(b,true);if(r&&r.melds.length){out.push(...r.melds);pts+=r.pts}}
