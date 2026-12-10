@@ -702,7 +702,10 @@ function op(k){if(k=='bet')O.bet=BETS[(BETS.indexOf(O.bet)+1)%4];else if(k=='pen
 function syncOpts(){}
 function beep(f,d){if(!SND)return;try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();const o=AX.createOscillator(),g=AX.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.05;o.connect(g);g.connect(AX.destination);o.start();o.stop(AX.currentTime+(d||.06))}catch(e){}}
 [['drawDeck',620],['takeLeft',680],['humanDiscard',420],['selTile',520],['humanOpen',760],['humanOpenPairs',760]].forEach(([n,f])=>{const o=window[n];window[n]=function(){beep(f);return o.apply(this,arguments)}});
-function start(){const p=PR();if(p.chips<O.bet){$('lmsg').textContent='Yetersiz çip! Profilden günlük bonus alabilir veya bahsi düşürebilirsin.';return}
+function start(){const p=PR();
+ if(p.chips<O.bet){const nb=[...BETS].reverse().find(b=>b<=p.chips);
+  if(!nb){$('lobby').style.display='flex';$('lmsg').textContent='Çipin bitti. Reklam izleyerek +500 çip veya günlük bonus alabilirsin.';return}
+  O.bet=nb;toast('Çipin azaldığı için bahis '+nb+' çipe düşürüldü',1)}
  $('lmsg').textContent='';p.chips-=O.bet;sv();SND=O.snd;$('lobby').style.display='none';newGame();G.act=1;G.bet=O.bet}
 let P;function PR(){if(P)return P;try{P=JSON.parse(localStorage.getItem('okeyP'))}catch(e){}
  if(!P)P={name:'Oyuncu'+(1000+Math.random()*9000|0),chips:5000,played:0,won:0,xp:0,start:new Date().toLocaleDateString('tr-TR'),bonus:0};return P}
@@ -752,7 +755,7 @@ function wTick(){
  if(e>=45000)wGo()}
 function wStop(){clearInterval(WI);WI=null;W=null;$('wait').style.display='none'}
 function wLeave(){wStop();$('lobby').style.display='flex';hud()}
-function wGo(){wStop();if(PR().chips<O.bet){$('lobby').style.display='flex';$('lmsg').textContent='Yeni oyun için yeterli çip yok. Bahsi düşür veya günlük bonus al.';return}start()}
+function wGo(){wStop();start()}
 
 // ===== ıstaka dizilimine göre anlık hesap =====
 const pk2=t=>t.f?G.ok.c*20+G.ok.n:t.c*20+t.n;
