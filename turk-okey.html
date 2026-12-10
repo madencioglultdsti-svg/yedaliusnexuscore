@@ -250,6 +250,40 @@ body.mduz #rack::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='h
 .ring{position:absolute;left:50%;top:42%;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #ffd25a;animation:ring 2.2s ease-out infinite;animation-delay:var(--dl)}
 @keyframes ring{to{transform:scale(40);opacity:0}}
 @media (max-height:520px){#logo{width:220px;height:95px}#pR{gap:6px 3px;padding:4px 2px}}
+
+/* ===== YENİ OYUN DÜZENİ: üst çubuk + menü, sağda işlem düğmeleri, sol/alt sayaç baloncukları ===== */
+#top{height:36px}
+#topL{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+#clk{font-size:20px;filter:drop-shadow(0 1px 0 #000a)}
+#tbw{height:8px;border:0;background:#09283a;box-shadow:inset 0 0 0 1px #ffffff22;border-radius:6px}
+#bMenu{padding:6px 14px}
+#bNext:disabled{display:none}
+#menu{position:absolute;right:0;top:100%;margin-top:4px;display:none;flex-direction:column;gap:6px;z-index:30;background:#0b1730ee;border:2px solid #7fb5e6;border-radius:12px;padding:8px;min-width:180px}
+#top #cbody{bottom:auto;top:calc(100% + 4px);left:auto;right:0}
+#mid{grid-template-columns:84px 1fr 116px}
+#acts{display:none;flex-direction:column;gap:8px;flex:1;justify-content:center;width:100%}
+#acts .btn{width:100%;padding:9px 4px;font-size:15px;text-transform:uppercase;letter-spacing:.3px}
+.bub{background:linear-gradient(#2a64b0,#123a74);border:2px solid #bcd7f5;border-radius:16px;padding:3px 12px;font:900 18px 'Arial Narrow',Arial,sans-serif;min-width:60px;text-align:center;box-shadow:0 3px 0 #0006;white-space:nowrap}
+.bub:empty{display:none}
+#strip{justify-content:center}
+.sortb .ico{display:flex;justify-content:center;margin-bottom:6px}
+.sortb .ico b{width:18px;height:24px;border-radius:3px;background:#fff;color:#c1121f;display:grid;place-items:center;font:900 13px Arial,sans-serif;box-shadow:0 1px 3px #0008;margin:0 -2px;transform:rotate(var(--r,0deg))}
+.pill{border:0;border-radius:9px;background:#0b2a40;font:800 17px 'Arial Narrow',Arial,sans-serif;padding:4px 0;letter-spacing:.3px}
+.pill.on{background:#0f6b45}#pFd.on{background:#a0243a}
+#pR{background-image:linear-gradient(90deg,transparent calc(33.33% - 1px),#ffffff38 calc(33.33% - 1px) 33.33%,transparent 33.33% calc(66.66% - 1px),#ffffff38 calc(66.66% - 1px) 66.66%,transparent 66.66%),linear-gradient(90deg,#ffffff12 1px,transparent 1px),linear-gradient(#ffffff12 1px,transparent 1px);background-size:100% 100%,30px 36px,30px 36px}
+.tile.ok i{border:2px solid #e63946;background:radial-gradient(circle,#e63946 0 22%,#fff 24% 46%,#e63946 48% 62%,#fff 64%)}
+.tile.ok::after{display:none}
+#game .btn,#game .sortb{font-family:'Arial Narrow','Roboto Condensed','Oswald','Segoe UI',sans-serif;font-stretch:condensed}
+@media (max-height:520px){
+ #top{height:26px}
+ #mid{grid-template-columns:50px 1fr 74px}
+ #acts{gap:4px}#acts .btn{padding:3px 2px;font-size:10px}
+ .bub{font-size:12px;padding:1px 6px;min-width:0;border-width:1px}
+ #menu .btn{font-size:11px;padding:4px 8px}#menu{min-width:140px}
+ .sortb .ico b{width:13px;height:17px;font-size:10px}.sortb .ico{margin-bottom:3px}
+ #clk{font-size:14px}#bMenu{padding:3px 10px}
+ .pill{font-size:12px}
+}
 </style></head><body><div id="rot">📱↻<br>Oyunu telefonu yatay çevirerek oynayın</div><div id="prof"></div>
 <div id="lobby"><div id="lbg"></div><div style="position:absolute;top:10px;left:10px;display:flex;gap:8px;align-items:center"><div class="ncard" id="hud"></div><button class="btn" onclick="showProf()">👤 Profil</button><button class="btn g" onclick="watchAd()">▶ Reklam +500</button><button class="btn" onclick="goPortal()">🎮 Tüm Oyunlar</button></div>
 <div id="lmsg" style="color:#ffe08a;font-weight:800;min-height:20px"></div><div id="logo" role="img" aria-label="101 Okey"></div>
@@ -262,14 +296,13 @@ body.mduz #rack::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='h
 <div id="ad"><div><h3>Reklam</h3><div id="adbox">Reklam alanı (buraya reklam ağı kodu eklenir)</div><div id="adt"></div><button class="btn g" id="adok" disabled onclick="adClaim()">Ödülü Al (+500 çip)</button><button class="btn" onclick="adClose()">Kapat</button></div></div><div id="pinfo"></div>
 <div id="rules"><div><button class="btn rcx" onclick="$('rules').style.display='none'">Kapat</button><section class="rc"><h3>Yardımlı oyun</h3><p>Perlerin toplamını sayaç hesaplar, işler taşlar yeşil çerçeve ve sarı yanıp sönen yuvarlakla gösterilir.</p></section><section class="rc"><h3>Katlamalı oyun</h3><p>Senden önce biri seri açtıysa en az 1 fazla toplamlı seri açmalısın. Çiftte de 1 fazla çift gerekir.</p></section><section class="rc"><h3>Taş renkleri</h3><p>Siyah, mavi, kırmızı ve sarı. Taşın rengi sayının ve alt çizginin renginden anlaşılır. Mor ♣ sahte okeydir. Altın çerçeveli ★ taş gerçek okeydir.</p></section><section class="rc"><h3>Açılış</h3><p>Seri için en az 101 puan, çift için en az 5 çift. Bir oyuncu ya sadece seri ya sadece çift açar. 12-13-1 peri geçerli değildir.</p></section><section class="rc"><h3>Soldan taş</h3><p>Soldan taş yalnızca elini açacaksan veya işleme yapacaksan alınır. Kullanamazsan taşı fareyle sürükleyip sol yuvaya bırakarak, sol yuvaya tıklayarak veya "Taşı Geri Bırak" düğmesiyle geri bırakırsın.</p></section><section class="rc"><h3>İşleme</h3><p>İşlemek için eli açmış olmak gerekir. Taşı seçip masadaki bir pere dokun veya sürükle. Altın çerçeveli per, seçili taşla içindeki okeyi almana izin verir. Okey alırken setin 4 rengi tamamlanmalıdır.</p></section><section class="rc"><h3>Ceza</h3><p>Açmadan biterse 202. Çift açanın cezası 2 katı. Okey atarak bitirilirse diğerlerinin cezası 2 katı, bitirenden 202 silinir. Elden bitmede diğerleri 404 yer. Elinde okey kalana 101 ceza yazılır.</p></section><section class="rc"><h3>Ceza seviyeleri</h3><p>Cezasız: ek ceza yok. Cezalı: işler taş atmak +101, okey atmak +101 (atılan okey soldan alınamaz). Sert cezalı: ayrıca yanlış açış +101, okeyi alınan per sahibine +101 ve atığın yandakini açtırırsa taş değeri ×10 (çiftte ×20).</p></section><section class="rc"><h3>Per indirme</h3><p>Eli açtıktan sonra ıstakada yan yana dizdiğin tam perleri Per İndir ile (çift açtıysan Çift İndir ile) masaya koyabilirsin. SERİ DİZ ve ÇİFT DİZ düğmeleri otomatik dizer.</p></section><section class="rc"><h3>Süre</h3><p>Her adımda (çekme ve atma) 45 saniyen var. Süre dolarsa taş otomatik çekilir veya atılır.</p></section><section class="rc"><h3>Çipler</h3><p>Kazanan havuzdan %7 masa ücreti düşülerek ödeme alır. Çiftten bitiren masa ödülünün 2 katını alır. Çip bitince reklam izleyerek +500 çip alabilirsin. Masadan ayrılırsan bahsini kaybedersin. Tam beraberlikte bahis iade edilir.</p></section><section class="rc"><h3>Deste biterse</h3><p>Kimse bitiremezse açmayana 202, açana elindeki taşların toplamı (çift açana 2 katı) yazılır.</p></section><section class="rc"><h3>Eşli oyun</h3><p>Eşlerin cezası toplanır. Eşlerden biri bitirirse diğerinin cezası silinir.</p></section></div></div>
 <div id="game"><div id="msg"></div><div id="toast"></div>
-<div id="top"><div id="topL"><button class="btn exitb" onclick="leave()">🚪 MASADAN ÇIK</button><button class="btn" onclick="$('rules').style.display='flex'">Kurallar</button><div class="ncard" id="chipb"></div><button class="btn g" onclick="watchAd()">▶ +500</button><div id="tbw"><div id="tb"></div></div></div><div class="ncard" id="n2"></div><div id="topR"><button class="btn" id="bNext" onclick="nextBtn()" disabled>Sonraki El</button></div></div>
-<div id="mid"><div class="side"><div class="dslot" id="d2"></div><div class="ncard v" id="n3"></div><div class="dslot" id="d3" onclick="takeLeft()"></div></div>
+<div id="top"><div id="topL"><div class="ncard" id="chipb"></div><div id="clk">⏱</div><div id="tbw"><div id="tb"></div></div></div><div class="ncard" id="n2"></div><div id="topR"><button class="btn" id="bNext" onclick="nextBtn()" disabled>Sonraki El</button><button class="btn" id="bMenu" onclick="toggleMenu()">▾</button></div><div id="menu"><button class="btn exitb" onclick="toggleMenu(0);leave()">🚪 MASADAN ÇIK</button><button class="btn w" onclick="toggleMenu(0);$('rules').style.display='flex'">Kurallar</button><button class="btn g" onclick="toggleMenu(0);watchAd()">▶ +500 ÇİP</button><button class="btn" onclick="goPortal()">🎮 TÜM OYUNLAR</button></div></div>
+<div id="mid"><div class="side"><div class="dslot" id="d2"></div><div class="bub" id="bubL"></div><div class="ncard v" id="n3"></div><div class="dslot" id="d3" onclick="takeLeft()"></div></div>
 <div id="board"><div class="pane" id="pL"><div class="sp" id="pL1"></div><div class="sp" id="pL2"></div></div><div id="info"><div class="pill" id="pk"></div><div class="pill on" id="pAs">Yardımlı</div><div class="pill" id="pFd">Katlamasız</div><div class="pill" id="pr"></div><div class="dslot" id="ind"></div><div class="deck" id="deck" onclick="drawDeck()"></div></div><div class="pane" id="pR"></div></div>
-<div class="side"><div class="dslot" id="d1"></div><div class="ncard v" id="n1"></div><div class="dslot" id="d0" onclick="humanDiscard()"></div></div></div>
-<div id="bot"><button class="sortb" onclick="sortHand('n')">ÇİFT<br>DİZ</button><div id="rackcol"><div id="strip"><div class="ncard" id="n0"></div><div id="sc"></div>
-<div style="display:flex;gap:6px"><button class="btn w" id="bBack" onclick="takeLeft()" style="display:none">Taşı Geri Bırak</button><button class="btn w" id="bOpen" onclick="humanOpen()">Seri Aç</button><button class="btn w" id="bOpenP" onclick="humanOpenPairs()">Çift Aç</button><button class="btn w" id="bAtt" onclick="humanAttach()">Taşları İşle</button><button class="btn w" id="bPair" onclick="humanPairLay()">Çift İşle</button></div></div>
-<div id="rackw"><div id="rack"></div></div></div><button class="sortb" onclick="sortHand('s')">SERİ<br>DİZ</button></div>
-<div id="chat"><button class="btn" onclick="toggleChat()">💬 Sohbet (<span id="cc">0</span>)</button>
+<div class="side"><div class="dslot" id="d1"></div><div id="acts"><button class="btn w" id="bOpen" onclick="humanOpen()">Seri Aç</button><button class="btn w" id="bOpenP" onclick="humanOpenPairs()">Çift Aç</button><button class="btn w" id="bBack" onclick="takeLeft()" disabled>Geri Bırak</button><button class="btn w" id="bAtt" onclick="humanAttach()">Taşları İşle</button><button class="btn w" id="bPair" onclick="humanPairLay()">Çift İşle</button></div><div class="ncard v" id="n1"></div><div class="dslot" id="d0" onclick="humanDiscard()"></div></div></div>
+<div id="bot"><button class="sortb" onclick="sortHand('n')"><span class="ico"><b style="--r:-8deg">5</b><b style="--r:8deg">5</b></span>ÇİFT<br>DİZ</button><div id="rackcol"><div id="strip"><div class="ncard" id="n0"></div><div id="sc"></div></div>
+<div id="rackw"><div id="rack"></div></div></div><button class="sortb" onclick="sortHand('s')"><span class="ico"><b style="--r:-10deg">1</b><b>2</b><b style="--r:10deg">3</b></span>SERİ<br>DİZ</button></div>
+<div id="chat"><button class="btn" onclick="toggleChat()">💬 <span id="cc">0</span></button>
 <div id="cbody"><div id="cmsgs"></div><div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn w" onclick="sendChat('İyi oyunlar')">İyi oyunlar</button><button class="btn w" onclick="sendChat('Güzel el!')">Güzel el!</button><button class="btn w" onclick="sendChat('Hadi bakalım')">Hadi bakalım</button></div>
 <div style="display:flex;gap:4px"><input id="cin" maxlength="100" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn g" onclick="sendChat()">Gönder</button></div></div></div></div>
 <script>
@@ -608,7 +641,7 @@ function render(){
   if(st){if(swapCheck(g,st)>=0)d.classList.add('swap');else if(canAtt(0,st,g))d.classList.add('att')}
   meldView(g).forEach(x=>d.appendChild(x));if(blinkM.has(i))d.classList.add('blink');(g.pair?b:a).push(d)});
  $('pL1').replaceChildren(...a.filter((_,i)=>i%2==0));$('pL2').replaceChildren(...a.filter((_,i)=>i%2==1));$('pR').replaceChildren(...b);
- {let tx='';if(G.cfg.assist&&G.mode=='101'&&G.hand[0].length){const A=arrSeries(),P=arrPairs();tx='Per '+A.pts+(G.opened[0]?'':' / '+needPts())+' · Çift '+P.length+(G.opened[0]?'':' / '+needPairs())}$('sc').textContent=tx;$('sc').style.display=tx?'block':'none'}
+ {let t1='',t2='';if(G.cfg.assist&&G.mode=='101'&&G.hand[0].length){const A=arrSeries(),P=arrPairs();t1=A.pts+(G.opened[0]?'':'/'+needPts());t2='Çift '+P.length+(G.opened[0]?'':'/'+needPairs())}$('bubL').textContent=t1;$('bubL').title='Dizili perlerin toplamı';$('sc').textContent=t2;$('sc').className=t2?'bub':'';$('sc').style.display=t2?'block':'none'}
  const r=$('rack');r.innerHTML='';
  for(let i=0;i<30;i++){const c=el('div','cell');c.dataset.i=i;
   c.onclick=()=>{if(G.sel!=null&&!c.firstChild)moveTo(G.sel,i)};
@@ -622,7 +655,7 @@ function render(){
  $('bOpen').textContent=G.opened[0]=='pts'?'Per İndir':'Seri Aç';$('bOpenP').textContent=G.opened[0]=='pairs'?'Çift İndir':'Çift Aç';
  $('bAtt').disabled=!(ok&&G.opened[0]&&G.cfg.assist);
  $('bPair').disabled=!(ok&&G.opened[0]&&G.melds.some(m=>m.pair));
- $('bBack').style.display=(my&&G.phase=='discard'&&G.must)?'inline-block':'none'}
+ $('bBack').disabled=!(my&&G.phase=='discard'&&G.must);$('acts').style.display=ok?'flex':'none';$('n1').style.display=ok?'none':''}
 
 // 45 sn süre: sarı çubuk sadece sende, isim kartında azalarak dönen ışık
 setInterval(()=>{
@@ -775,7 +808,7 @@ document.addEventListener('pointerup',ev=>ptrEnd(ev,false));
 document.addEventListener('pointercancel',ev=>ptrEnd(ev,true));
 // ===== mobil: sohbet düğmesi üst çubukta, dokunmatikte tam ekran + yatay kilit =====
 (()=>{const mq=matchMedia('(max-height:520px)');
- const place=()=>{const c=$('chat');if(mq.matches)$('topR').appendChild(c);else $('game').appendChild(c)};
+ const place=()=>{$('topR').insertBefore($('chat'),$('bMenu'))};
  if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);place();
  document.addEventListener('click',()=>{
   if(!matchMedia('(pointer:coarse)').matches)return;
@@ -890,5 +923,7 @@ function celebrate(){
 const nearCell=(x,y)=>{const w=$('rackw').getBoundingClientRect();if(x<w.left-30||x>w.right+30||y<w.top-24||y>w.bottom+24)return null;
  let best=null,bd=1e9;document.querySelectorAll('#rack .cell').forEach(c=>{const r=c.getBoundingClientRect(),dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=c}});return best};
 $('rackw').addEventListener('click',e=>{if(!G||G.sel==null||e.target.closest('.tile'))return;const c=e.target.closest('.cell')||nearCell(e.clientX,e.clientY);if(c&&!c.firstChild)moveTo(G.sel,+c.dataset.i)});
+function toggleMenu(v){const m=$('menu');m.style.display=(v===0||m.style.display=='flex')?'none':'flex'}
+document.addEventListener('pointerdown',e=>{const m=$('menu');if(m.style.display=='flex'&&!e.target.closest('#menu')&&!e.target.closest('#bMenu'))m.style.display='none'});
 syncOpts();hud();
 </script></body></html>
