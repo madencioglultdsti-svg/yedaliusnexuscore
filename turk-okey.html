@@ -217,6 +217,13 @@ body.mduz #rack::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='h
 .sortb{border-radius:14px;border:1px solid #ffffff66;background:linear-gradient(180deg,#4a86dd 0%,#2559ad 48%,#183f86 52%,#1f4e9d 100%);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -3px 0 #0a1f4455,0 4px 0 #0a1f44,0 8px 12px #0006;letter-spacing:1px;line-height:1.25}
 .cell .tile{width:80%}
 @media (max-height:520px){.cell .tile{width:86%}.btn{box-shadow:inset 0 1px 0 #ffffff80,0 2px 0 #0a1f44,0 4px 6px #0006}.sortb{box-shadow:inset 0 1px 0 #ffffff80,0 3px 0 #0a1f44}}
+
+/* ===== ıstaka: taşlar yan yana, dikdörtgen; işleme kutucukları yok ===== */
+.meld::after{display:none!important}
+#rack{grid-template-columns:repeat(15,min(calc((clamp(120px,25vh,200px)/2 - 9px)*.74),calc((100% - 4px)/15)));justify-content:center}
+.cell{padding:4px 0 5px}
+.cell .tile{width:100%;height:100%;aspect-ratio:auto;border-radius:6px}
+@media (max-height:520px){#rack{grid-template-columns:repeat(15,min(calc((84px/2 - 7px)*.74),calc((100% - 4px)/15)))}.cell{padding:3px 0 4px}.cell .tile{width:100%}}
 </style></head><body><div id="rot">📱↻<br>Oyunu telefonu yatay çevirerek oynayın</div><div id="prof"></div>
 <div id="lobby"><div id="lbg"></div><div style="position:absolute;top:10px;left:10px;display:flex;gap:8px;align-items:center"><div class="ncard" id="hud"></div><button class="btn" onclick="showProf()">👤 Profil</button><button class="btn g" onclick="watchAd()">▶ Reklam +500</button><button class="btn" onclick="goPortal()">🎮 Tüm Oyunlar</button></div>
 <div id="lmsg" style="color:#ffe08a;font-weight:800;min-height:20px"></div><h1>YDA101OKEY</h1>
@@ -264,7 +271,7 @@ function solve(ts,all){
   let n,c=0,f=0;
   for(n=1;n<=13&&!f;n++)for(c=0;c<4;c++)if(b[c][n].length){f=1;break}
   n--;
-  if(!f){if((!all||used==total)&&(!best||pts>best.pts))best={pts,melds:cur.map(m=>m.slice())};return}
+  if(!f){if((!all||used==total)&&(!best||pts>best.pts||(all&&pts==best.pts&&cur.length<best.melds.length)))best={pts,melds:cur.map(m=>m.slice())};return}
   const t=b[c][n].pop();
   if(!all)rec(pts,used);
   const oth=[0,1,2,3].filter(k=>k!=c&&b[k][n].length);
@@ -599,7 +606,7 @@ setInterval(()=>{
  const rem=45-e;
  if(mine&&rem<=10&&rem>0){const sc=Math.ceil(rem);if(sc!=TICK){TICK=sc;const f=520+(10-sc)*70;beep(f,.09);setTimeout(()=>beep(f*1.5,.09),140);if(sc<=3)setTimeout(()=>beep(f*2,.1),280)}$('tb').classList.add('warn')}
  else{$('tb').classList.remove('warn');if(rem>10)TICK=0}
- if(!mine||e<45||ONLINE)return;
+ if(!mine||e<45)return;
  T0=Date.now();
  if(G.phase=='discard'&&G.must){takeLeft();return}
  if(G.phase=='draw'){drawDeck();return}
@@ -741,101 +748,6 @@ function ptrEnd(ev,cancel){
  G.sel=d.t.id;render()}
 document.addEventListener('pointerup',ev=>ptrEnd(ev,false));
 document.addEventListener('pointercancel',ev=>ptrEnd(ev,true));
-
-// ===== ONLİNE MASA (WebSocket) =====
-const WS_URL=window.OKEY_WS||((location.protocol=='https:'?'wss://':'ws://')+location.host);
-let WS=null,ROOM=null,MYSEAT=0,ISHOST=false,SL={},HV=-1,RESK='';
-(()=>{const st=document.createElement('style');
- st.textContent='#olp{position:fixed;inset:0;background:#000b;z-index:42;display:none;align-items:center;justify-content:center}#olp>div{background:linear-gradient(#1b2f55,#0b1730);border:2px solid #7fb5e6;border-radius:12px;padding:16px;min-width:300px;max-width:94vw;display:flex;flex-direction:column;gap:8px}#olp h3{margin:0;color:#ffe08a}#olp input{padding:8px;border-radius:6px;border:0;font-weight:800;font-size:18px;text-transform:uppercase;text-align:center}.ocode{font-size:34px;font-weight:900;letter-spacing:8px;text-align:center;color:#ffe08a}';
- document.head.appendChild(st);
- const o=el('div');o.id='olp';document.body.appendChild(o);
- const b=el('button','btn big','🌐 ONLİNE MASA');b.onclick=showOnline;document.querySelector('#lobby .big').after(b)})();
-const wsSend=o=>{if(WS&&WS.readyState==1)WS.send(JSON.stringify(o))};
-function olStatus(t){const s=document.getElementById('olst');if(s)s.textContent=t}
-function wsConn(then){
- if(WS&&WS.readyState==1)return then();
- olStatus('Bağlanılıyor...');
- let w;try{w=new WebSocket(WS_URL)}catch(e){return olStatus('Sunucu adresi hatalı.')}
- WS=w;
- w.onopen=()=>{w._o=1;WSOFF=false;olStatus('');then()};
- w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onMsg(m)};
- w.onerror=()=>{olStatus('Sunucuya bağlanılamadı.');if(!w._o)WSOFF=true};
- w.onclose=()=>{if(WS!==w)return;WS=null;if(ROOM){toast('Bağlantı koptu, yeniden bağlanılıyor...');setTimeout(()=>wsConn(resumeRoom),2000)}}}
-function resumeRoom(){let r=null;try{r=JSON.parse(sessionStorage.getItem('okeyRoom'))}catch(e){}if(r)wsSend({t:'resume',code:r.code,token:r.token})}
-function showOnline(){const d=$('olp');d.innerHTML='';const b=el('div');
- b.appendChild(el('h3',0,'Online masa'));
- b.appendChild(el('div',0,'Masa kurarken giriş ekranındaki oyun türü ve seçenekler kullanılır. Boş koltukları botlar doldurur, arkadaşların kodla katılınca bot yerine geçer.'));
- const c=el('button','btn g','Masa Kur');
- c.onclick=()=>wsConn(()=>wsSend({t:'create',name:PR().name,cfg:{mode:$('mode').value,team:O.team,fold:O.fold,rounds:O.rounds,pen:O.pen,pub:OPUB}}));
- const i=el('input');i.maxLength=4;i.placeholder='MASA KODU';
- const j=el('button','btn','Koda Katıl');
- j.onclick=()=>{const code=i.value.trim().toUpperCase();if(code.length!=4)return olStatus('4 harfli kodu gir.');wsConn(()=>wsSend({t:'join',name:PR().name,code}))};
- const pb=el('button','btn','Lobide listele: Hayır');pb.onclick=()=>{OPUB=OPUB?0:1;pb.textContent='Lobide listele: '+(OPUB?'Evet':'Hayır')};
- const st=el('div');st.id='olst';st.style.color='#ffc4c4';
- const x=el('button','btn','Kapat');x.onclick=()=>{d.style.display='none'};
- [pb,c,i,j,st,x].forEach(e=>b.appendChild(e));d.appendChild(b);d.style.display='flex'}
-function showWait(m){const d=$('olp');d.innerHTML='';const b=el('div');
- b.appendChild(el('h3',0,'Masa · bekleme odası'));b.appendChild(el('div','ocode',m.code));
- b.appendChild(el('div',0,(m.cfg.mode=='duz'?'Düz Okey':'101 Okey')+(m.cfg.team?' · Eşli':'')+' · '+m.cfg.rounds+' el. Arkadaşların "Koda Katıl" ile bu kodu girsin.'));
- m.players.forEach((p,i)=>{const r=el('div','pr');r.appendChild(el('span',0,(i+1)+'. '+p.name+(i==m.host?' (kurucu)':'')));r.appendChild(el('b',0,p.bot?'Bot':'Oyuncu'));b.appendChild(r)});
- if(m.host==MYSEAT){const s=el('button','btn g','Oyunu Başlat');s.onclick=()=>wsSend({t:'start'});b.appendChild(s)}
- else b.appendChild(el('div',0,'Kurucunun oyunu başlatması bekleniyor...'));
- const l=el('button','btn','Masadan Ayrıl');l.onclick=leaveOnline;b.appendChild(l);d.appendChild(b);d.style.display='flex'}
-function onMsg(m){
- if(m.t=='joined'){ROOM=m.code;MYSEAT=m.seat;try{sessionStorage.setItem('okeyRoom',JSON.stringify({code:m.code,token:m.token}))}catch(e){}}
- else if(m.t=='room'){ISHOST=m.host==MYSEAT;if(!m.started)showWait(m);else if(!ONLINE)$('olp').style.display='none'}
- else if(m.t=='state')applyView(m);
- else if(m.t=='tables'){ONT=m.list||[];drawTables()}
- else if(m.t=='msgp')say(m.text);
- else if(m.t=='toast')toast(m.text,m.g);
- else if(m.t=='chat')chat(m.n,m.text);
- else if(m.t=='err'){olStatus(m.text);toast(m.text);if(m.fatal)exitOnline()}}
-function applyView(m){
- const v=m.v;
- if(ONLINE&&G&&G.hand&&G.hand[0])G.hand[0].forEach(t=>{if(t.s!=null)SL[t.id]=t.s});
- const keepSel=G&&G.sel;
- ONLINE=true;ISHOST=m.host;BOTS=m.bots||[0,0,0,0];
- ['olp','lobby','wait'].forEach(i=>{$(i).style.display='none'});
- v.names.forEach((n,i)=>{NM[i]=n});
- v.hand.forEach(t=>{t.s=SL[t.id]!=null?SL[t.id]:null});
- G={mode:v.mode,cfg:{...v.cfg,assist:O.assist},rnd:v.rnd,ind:v.ind,ok:v.ok,deck:new Array(v.deckN),
-  hand:[v.hand,...[1,2,3].map(i=>new Array(v.cnt[i]).fill(0))],disc:v.disc,melds:v.melds,opened:v.opened,score:v.score,
-  turn:v.turn,phase:v.phase,over:v.over,final:v.final,must:v.must,reqPts:v.reqPts,reqPairs:v.reqPairs,openStart:v.openStart,
-  sel:v.hand.some(t=>t.id==keepSel)?keepSel:null};
- if(v.hv!=HV){HV=v.hv;SL={};sortHand('s',1)}
- render();T0=Date.now()-m.el;
- $('bNext').disabled=!(v.over&&m.host);$('bNext').textContent=v.final?'Tekrar Oyna':'Sonraki El';
- if(v.over)say(m.msg||'El bitti.');
- else if(v.turn==0&&v.phase=='draw')say('Sıra sende: çek.');
- else if(v.turn==0)say(v.must!=null?'Soldan aldığın taşı kullan veya geri bırak.':'Bir taş at.');
- else say(NM[v.turn]+' oynuyor...');
- if(v.over){const k=v.hv+'|'+v.rnd+'|'+v.final;if(RESK!=k){RESK=k;showResult(v)}}}
-function showResult(v){
- const d=$('pinfo');d.innerHTML='';const b=el('div');
- b.appendChild(el('h3',0,v.final?'Oyun bitti':'El bitti'));
- b.appendChild(el('div','pr',document.getElementById('msg').textContent));
- [0,1,2,3].forEach(p=>{const rem=(v.reveal[p]||[]).map(t=>isOk(t)?'Okey':val(t)).join(' · ');
-  const x=el('div','pr');x.appendChild(el('span',0,NM[p]+' · Elinde kalan: '+(rem||'yok')));x.appendChild(el('b',0,'Skor '+v.score[p]));b.appendChild(x)});
- b.appendChild(el('div',0,ISHOST?'Sonraki eli sen başlatabilirsin (30 sn sonra otomatik başlar).':'Kurucu sonraki eli başlatınca devam edilir (30 sn sonra otomatik).'));
- const c=el('button','btn','Tamam');c.onclick=()=>{d.style.display='none'};b.appendChild(c);d.appendChild(b);d.style.display='flex'}
-function exitOnline(){
- ONLINE=false;ROOM=null;HV=-1;try{sessionStorage.removeItem('okeyRoom')}catch(e){}
- $('olp').style.display='none';$('pinfo').style.display='none';
- if(WS){const w=WS;WS=null;try{w.close()}catch(e){}}
- G=null;$('lobby').style.display='flex';hud()}
-function leaveOnline(){wsSend({t:'leave'});exitOnline()}
-['drawDeck','takeLeft','humanDiscard','humanOpen','humanOpenPairs','humanAttach','humanPairLay','pickMeld'].forEach(n=>{
- const o=window[n];
- window[n]=function(a){
-  if(!ONLINE)return o.apply(this,arguments);
-  if(!G||G.over)return;
-  const slots={};G.hand[0].forEach(t=>{slots[t.id]=t.s});
-  wsSend({t:'act',a:n,sel:G.sel,m:a,slots})}});
-{const _l=leave,_n=nextBtn,_nb=newBtn,_sc=sendChat;
- leave=function(){if(!ONLINE)return _l();ask('Masadan ayrılırsan yerine bot geçer. Masadan çıkmak istiyor musun?',leaveOnline,'Masadan Çık')};
- nextBtn=function(){if(!ONLINE)return _n();wsSend({t:'next'})};
- newBtn=function(){if(!ONLINE)return _nb();toast('Online masadan çıkmak için Menü düğmesini kullan.')};
- sendChat=function(t){if(!ONLINE)return _sc(t);t=(t||$('cin').value).trim();if(!t)return;wsSend({t:'chat',text:t});$('cin').value=''}}
 // ===== mobil: sohbet düğmesi üst çubukta, dokunmatikte tam ekran + yatay kilit =====
 (()=>{const mq=matchMedia('(max-height:520px)');
  const place=()=>{const c=$('chat');if(mq.matches)$('topR').appendChild(c);else $('game').appendChild(c)};
@@ -936,8 +848,5 @@ mkDemo();drawTables();buildBg();initAds();
 (()=>{const r=$('tbrow');let t;['pointerenter','touchstart','wheel'].forEach(e=>r.addEventListener(e,()=>{TPAUSE=1;clearTimeout(t)},{passive:true}));
  ['pointerleave','touchend'].forEach(e=>r.addEventListener(e,()=>{clearTimeout(t);t=setTimeout(()=>{TPAUSE=0},3000)},{passive:true}));
  setInterval(()=>{if(TPAUSE)return;r.scrollLeft+=1;if(r.scrollLeft+r.clientWidth>=r.scrollWidth-2)r.scrollLeft=0},30)})();
-let OPUB=0,WSOFF=!/^https?:$/.test(location.protocol);
-setInterval(()=>{if(ONLINE||ROOM||WSOFF)return;if(WS&&WS.readyState==1)wsSend({t:'list'});else if(!WS)wsConn(()=>wsSend({t:'list'}))},6000);
-setTimeout(()=>{if(!WSOFF&&!WS)wsConn(()=>wsSend({t:'list'}))},1500);
 syncOpts();hud();
 </script></body></html>
