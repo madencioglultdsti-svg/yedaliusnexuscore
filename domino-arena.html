@@ -186,12 +186,6 @@
       <button class="btn-ad" id="claim-ad" disabled style="width:100%; justify-content:center;">Ödülü Al (+100 🪙)</button>
     </div>
   </div>
-Kodu dikkatli kullanın.
-
-Bölüm 2 (Alt Kısım - Oyun Motoru)
-
-Bölüm 1'in hemen altına, hiçbir boşluk veya değişiklik yapmadan aşağıdaki bloğu yapıştır:
-html
   <script>
     function openM(id) { document.getElementById(id).classList.add('open'); }
     function closeM(id) { document.getElementById(id).classList.remove('open'); }
@@ -435,7 +429,6 @@ html
                 const cR = tile.a === Game.R || tile.b === Game.R;
                 if (Game.board.length > 0 && cL && cR && Game.L !== Game.R) {
                   Game.sel = idx;
-Kodu dikkatli kullanın.
 document.getElementById('side-box').style.display = 'flex';
 } else {
 Game.play(0, idx, cL ? 'left' : 'right');
@@ -485,12 +478,3 @@ document.body.setAttribute('data-tile', document.getElementById('s-tile').value)
 closeM('m-set'); Game.init();
 };
 Game.init();
-
-
-
-### Kontrol İpucu
-Kaydetmeden önce dosyanın en alt satırının tam olarak `</html>` ile bittiğinden ve ortadaki `<script>` etiketinin yerinde durduğundan emin ol. Ardından **Commit changes** diyerek kaydet ve 30 saniye bekleyip sayfayı yenile (`Ctrl + Shift + R`).
-
-<FollowUp>
-Sayfayı yeniledikten sonra oyunun açılıp açılmadığını veya reklam/çok oyunculu bağlantılarla ilgili sormak istediğin bir yer olursa hemen yardımcı olabilirim.
-</FollowUp>
