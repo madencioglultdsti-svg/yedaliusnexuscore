@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Domino Arena Pro</title>
+  <title>Domino Arena Pro - Yılbaşı Özel</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: radial-gradient(circle at 50% 30%, #15803d 0%, #064e3b 60%, #022c22 100%);
+      --bg: radial-gradient(circle at 50% 25%, #991b1b 0%, #450a0a 48%, #0f172a 100%);
       --gold: #fbbf24;
+      --gold-light: #fef08a;
       --glass: rgba(15, 23, 42, 0.82);
       --tile-top: #ffffff;
       --tile-bot: #e2e8f0;
       --tile-shd: #94a3b8;
       --pip: #0f172a;
     }
+    [data-theme="green"] { --bg: radial-gradient(circle at 50% 30%, #15803d 0%, #064e3b 60%, #022c22 100%); }
     [data-theme="royal"] { --bg: radial-gradient(circle at 50% 30%, #1d4ed8 0%, #1e3a8a 60%, #0f172a 100%); }
     [data-theme="wood"] { --bg: radial-gradient(circle at 50% 30%, #9a3412 0%, #431407 60%, #1c0a00 100%); }
     [data-tile="gold"] { --tile-top: #fef3c7; --tile-bot: #fde68a; --tile-shd: #b45309; --pip: #451a03; }
@@ -23,11 +25,155 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
     body { background: var(--bg); color: #f8fafc; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
 
+    /* YILBAŞI TEMALI & UÇAN DOMİNO TAŞLI ANA MENÜ */
+    #lobby-screen {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 50% 15%, #b91c1c 0%, #450a0a 45%, #090d16 100%);
+      z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; overflow: hidden;
+    }
+
+    /* Üst Yılbaşı Işıkları Şeridi */
+    .garland {
+      position: absolute; top: 0; left: 0; right: 0; height: 26px;
+      display: flex; justify-content: space-around; align-items: center;
+      pointer-events: none; z-index: 52;
+      border-bottom: 2px solid rgba(251, 191, 36, 0.25);
+    }
+    .bulb {
+      width: 10px; height: 14px; border-radius: 50% 50% 45% 45%;
+      animation: twinkle 1.6s infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 0 12px #fbbf24; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #10b981; box-shadow: 0 0 12px #10b981; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Arka Plan Havada Uçan Domino Taşları & Kar Taneleri Katmanı */
+    #bg-fx-layer {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 51;
+    }
+
+    .snowflake {
+      position: absolute; top: -20px; color: #fff;
+      text-shadow: 0 0 6px rgba(255,255,255,0.8);
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); }
+      50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
+      100% { transform: translateY(105vh) translateX(-12px) rotate(360deg); }
+    }
+
+    .floating-domino {
+      position: absolute; bottom: -110px;
+      width: 42px; height: 80px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(226,232,240,0.85));
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 15px rgba(251,191,36,0.3);
+      display: flex; flex-direction: column;
+      opacity: 0.75;
+      animation: floatDomino linear infinite;
+    }
+    .floating-domino .f-half {
+      flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+      padding: 4px; place-items: center;
+    }
+    .floating-domino .f-half:first-child { border-bottom: 1.5px solid rgba(100,116,139,0.4); }
+    .floating-domino .f-pip { width: 6px; height: 6px; background: #0f172a; border-radius: 50%; }
+
+    @keyframes floatDomino {
+      0% { transform: translateY(0) rotate(-25deg) scale(0.85); opacity: 0; }
+      15% { opacity: 0.78; }
+      85% { opacity: 0.78; }
+      100% { transform: translateY(-120vh) rotate(335deg) scale(1.05); opacity: 0; }
+    }
+
+    /* Şık Cam (Glassmorphism) Ana Menü Kartı */
+    .lobby-card {
+      position: relative; z-index: 55;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(251, 191, 36, 0.38);
+      border-radius: 24px;
+      padding: 26px 24px; width: 100%; max-width: 480px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.75), inset 0 0 25px rgba(251,191,36,0.08);
+      max-height: 92dvh; overflow-y: auto;
+    }
+
+    .season-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #dc2626, #b91c1c);
+      border: 1px solid #fbbf24;
+      color: #fef08a; font-size: 0.72rem; font-weight: 800;
+      padding: 4px 12px; border-radius: 999px; letter-spacing: 1px;
+      margin-bottom: 8px; box-shadow: 0 4px 12px rgba(220,38,38,0.5);
+    }
+
+    .lobby-header { text-align: center; margin-bottom: 18px; }
+    .lobby-title {
+      font-size: 1.95rem; font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(to bottom, #ffffff 10%, #fde047 55%, #d97706 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,0.6));
+    }
+    .lobby-sub { font-size: 0.84rem; color: #e2e8f0; margin-top: 4px; opacity: 0.9; }
+
+    .lobby-wallet {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.45));
+      border: 1px solid #34d399;
+      padding: 7px 16px; border-radius: 999px; margin-top: 12px;
+      font-weight: 800; color: #ecfdf5; font-size: 0.86rem; cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+      transition: transform 0.15s;
+    }
+    .lobby-wallet:hover { transform: scale(1.03); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: #fde68a; margin-bottom: 5px; letter-spacing: 0.3px; }
+    .field select, .field input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: rgba(2, 6, 23, 0.75); color: #fff;
+      border: 1px solid rgba(251, 191, 36, 0.3); font-size: 0.88rem; font-weight: 600;
+      outline: none;
+    }
+    .field select:focus, .field input:focus { border-color: #fbbf24; }
+
+    .start-btn {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      color: #0f172a; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.5px; cursor: pointer;
+      box-shadow: 0 6px 22px rgba(245,158,11,0.55); margin-top: 8px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(245,158,11,0.7); }
+    .start-btn:active { transform: scale(0.97); }
+
+    .multi-btn {
+      width: 100%; padding: 12px; border-radius: 14px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: linear-gradient(180deg, rgba(220,38,38,0.35), rgba(153,27,27,0.55));
+      color: #fecaca; font-size: 0.92rem; font-weight: 800;
+      cursor: pointer; margin-top: 10px;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .multi-btn:hover { background: linear-gradient(180deg, rgba(220,38,38,0.5), rgba(153,27,27,0.7)); }
+
+    /* OYUN İÇİ ÜST BAR */
     header {
       background: var(--glass); padding: 10px 16px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.15);
     }
-    .brand { font-weight: 900; font-size: 1.15rem; color: var(--gold); }
+    .brand { font-weight: 900; font-size: 1.1rem; color: var(--gold); }
     .hud { display: flex; gap: 12px; background: rgba(0,0,0,0.45); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
     .hud b { color: var(--gold); font-size: 1rem; }
     .btns { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -75,29 +221,106 @@
 
     .ad-box { background: rgba(0,0,0,0.55); border: 1px dashed rgba(255,255,255,0.25); color: #94a3b8; text-align: center; padding: 8px; font-size: 0.75rem; margin: 0 10px 8px; border-radius: 8px; }
 
-    .overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.85); display: none; place-items: center; z-index: 99; padding: 16px; }
+    .overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.88); display: none; place-items: center; z-index: 99; padding: 16px; }
     .overlay.open { display: grid; }
     .modal { background: #1e293b; border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 20px; width: 100%; max-width: 400px; }
     .modal h3 { color: var(--gold); margin-bottom: 12px; }
-    .row { margin-bottom: 10px; }
-    .row label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; }
-    .row select, .row input { width: 100%; padding: 8px; border-radius: 6px; background: #0f172a; color: #fff; border: 1px solid #334155; }
     .code-box { background: #0f172a; border: 1px dashed var(--gold); padding: 10px; text-align: center; font-size: 1.2rem; font-weight: 900; color: var(--gold); margin: 8px 0; border-radius: 8px; cursor: pointer; }
   </style>
 </head>
-<body data-theme="green" data-tile="classic">
+<body data-theme="winter" data-tile="classic">
 
+  <!-- 1. YILBAŞI TEMALI ŞIK ANA MENÜ -->
+  <div id="lobby-screen">
+    <div class="garland" id="garland-lights"></div>
+    <div id="bg-fx-layer"></div>
+
+    <div class="lobby-card">
+      <div class="lobby-header">
+        <div class="season-badge">YILBAŞI ÖZEL SEZONU</div>
+        <div class="lobby-title">DOMINO ARENA PRO</div>
+        <div class="lobby-sub">Yeni yıl masanı kur, kuralları seç ve hemen oyna</div>
+        <div class="lobby-wallet" id="lobby-ad-btn">
+          Altın: <span id="lobby-coins">250</span> | Reklam İzle (+100 Altın)
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Oyun Kuralı</label>
+          <select id="s-mode">
+            <option value="draw">Çekmeli (Draw)</option>
+            <option value="block">Blok (Block)</option>
+            <option value="fives">Beşli (All Fives)</option>
+            <option value="101">101 Domino</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Oyuncu Modu</label>
+          <select id="s-players">
+            <option value="2">1'e 1 (Bilgisayar)</option>
+            <option value="4">2'ye 2 (Eşli Mod)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Yapay Zeka Zorluğu</label>
+          <select id="s-diff">
+            <option value="easy">Kolay</option>
+            <option value="medium" selected>Orta</option>
+            <option value="hard">Usta (Stratejik)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Hedef / Limit Puan</label>
+          <select id="s-target">
+            <option value="50">50 Puan</option>
+            <option value="100" selected>100 Puan</option>
+            <option value="101">101 Puan</option>
+            <option value="200">200 Puan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Masa Teması</label>
+          <select id="s-theme">
+            <option value="winter" selected>Yılbaşı Yakut Kırmızısı</option>
+            <option value="green">Zümrüt Yeşil Çuha</option>
+            <option value="royal">Kraliyet Mavisi</option>
+            <option value="wood">Maun Ahşap</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Taş Tasarımı</label>
+          <select id="s-tile">
+            <option value="classic">Kar Beyazı İnci</option>
+            <option value="gold">Yılbaşı Altın Varak</option>
+            <option value="neon">Gece Siyahı & Neon</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="start-btn" id="btn-start-solo">OYUNU BAŞLAT (TEK KİŞİLİK)</button>
+      <button class="multi-btn" id="btn-open-multi">ARKADAŞINLA CANLI OYNA (MULTIPLAYER)</button>
+    </div>
+  </div>
+
+  <!-- 2. OYUN MASASI -->
   <header>
     <div class="brand">DOMINO ARENA PRO</div>
     <div class="hud">
       <div>Biz: <b id="sc-us">0</b></div>
       <div>Rakip: <b id="sc-them">0</b></div>
       <div>Mod: <b id="sc-mode">Çekmeli</b></div>
+      <div>Hedef: <b id="sc-target">100</b></div>
     </div>
     <div class="btns">
       <button class="btn-ad" id="btn-ad">+100 Altın (<span id="coins">250</span>)</button>
-      <button id="btn-multi">Çok Oyunculu</button>
-      <button class="btn-gold" id="btn-set">Ayarlar</button>
+      <button class="btn-gold" id="btn-back-lobby">Ana Menü</button>
     </div>
   </header>
 
@@ -124,51 +347,14 @@
 
   <div class="ad-box" id="ad-banner">REKLAM ALANI (Google AdSense / AdMob Banner Kodu Buraya Gelecek)</div>
 
-  <div class="overlay" id="m-set">
-    <div class="modal">
-      <h3>Oyun Ayarları</h3>
-      <div class="row"><label>Oyun Kuralı</label>
-        <select id="s-mode">
-          <option value="draw">Çekmeli Domino (Draw)</option>
-          <option value="block">Blok Domino (Block)</option>
-          <option value="fives">Beşli Domino (All Fives)</option>
-          <option value="101">101 Domino</option>
-        </select>
-      </div>
-      <div class="row"><label>Oyuncu Sayısı</label>
-        <select id="s-players">
-          <option value="2">2 Kişilik (1'e 1 AI)</option>
-          <option value="4">4 Kişilik (2'ye 2 Eşli)</option>
-        </select>
-      </div>
-      <div class="row"><label>Masa Teması</label>
-        <select id="s-theme">
-          <option value="green">Zümrüt Yeşil</option>
-          <option value="royal">Kraliyet Mavisi</option>
-          <option value="wood">Maun Ahşap</option>
-        </select>
-      </div>
-      <div class="row"><label>Taş Rengi</label>
-        <select id="s-tile">
-          <option value="classic">Parlak Beyaz</option>
-          <option value="gold">Altın Fildişi</option>
-          <option value="neon">Gece Siyahı & Neon</option>
-        </select>
-      </div>
-      <div class="btns" style="justify-content:flex-end; margin-top:12px;">
-        <button onclick="closeM('m-set')">Kapat</button>
-        <button class="btn-gold" id="apply-set">Başlat</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Çok Oyunculu Modalı -->
   <div class="overlay" id="m-multi">
     <div class="modal">
       <h3>Arkadaşınla Canlı Oyna</h3>
-      <div class="row"><label>Senin Oda Kodun (Kopyalamak için tıkla):</label>
+      <div class="field"><label>Senin Oda Kodun (Kopyalamak için tıkla):</label>
         <div class="code-box" id="my-id">Hazırlanıyor...</div>
       </div>
-      <div class="row"><label>Arkadaşının Oda Koduna Katıl:</label>
+      <div class="field"><label>Arkadaşının Oda Koduna Katıl:</label>
         <input type="text" id="join-id" placeholder="Örn: DOMINO-4821" />
       </div>
       <div class="btns" style="justify-content:flex-end; margin-top:12px;">
@@ -178,6 +364,7 @@
     </div>
   </div>
 
+  <!-- Ödüllü Reklam Modalı -->
   <div class="overlay" id="m-ad">
     <div class="modal" style="text-align:center;">
       <h3>Sponsorlu Video Reklam</h3>
@@ -188,6 +375,56 @@
   </div>
 
   <script>
+    /* --- YILBAŞI IŞIKLARI, KAR YAĞIŞI VE UÇAN DOMİNO TAŞLARI EFEKTİ --- */
+    (function initFestiveLobby() {
+      const garland = document.getElementById('garland-lights');
+      for (let i = 0; i < 24; i++) {
+        const b = document.createElement('div');
+        b.className = 'bulb';
+        garland.appendChild(b);
+      }
+
+      const fxLayer = document.getElementById('bg-fx-layer');
+
+      // Kar Taneleri
+      for (let i = 0; i < 36; i++) {
+        const s = document.createElement('div');
+        s.className = 'snowflake';
+        s.textContent = '*';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.fontSize = (10 + Math.random() * 14) + 'px';
+        s.style.opacity = (0.35 + Math.random() * 0.65).toFixed(2);
+        s.style.animationDuration = (6 + Math.random() * 9) + 's';
+        s.style.animationDelay = (-Math.random() * 10) + 's';
+        fxLayer.appendChild(s);
+      }
+
+      // Havada Uçan ve Dönen Domino Taşları
+      const pipMap = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+      const pairs = [[6,6], [5,4], [3,3], [6,1], [2,5], [4,4], [1,2], [5,6], [0,6], [3,4]];
+
+      for (let i = 0; i < 12; i++) {
+        const pair = pairs[i % pairs.length];
+        const dom = document.createElement('div');
+        dom.className = 'floating-domino';
+        dom.style.left = (4 + Math.random() * 90) + 'vw';
+        dom.style.animationDuration = (11 + Math.random() * 10) + 's';
+        dom.style.animationDelay = (-Math.random() * 15) + 's';
+
+        for (let k = 0; k < 2; k++) {
+          const half = document.createElement('div');
+          half.className = 'f-half';
+          for (let c = 0; c < 9; c++) {
+            const dot = document.createElement('div');
+            if (pipMap[pair[k]].indexOf(c) !== -1) dot.className = 'f-pip';
+            half.appendChild(dot);
+          }
+          dom.appendChild(half);
+        }
+        fxLayer.appendChild(dom);
+      }
+    })();
+
     function openM(id) { document.getElementById(id).classList.add('open'); }
     function closeM(id) { document.getElementById(id).classList.remove('open'); }
 
@@ -196,10 +433,11 @@
       coins = v;
       localStorage.setItem('dom_coins', coins);
       document.getElementById('coins').textContent = coins;
+      document.getElementById('lobby-coins').textContent = coins;
     }
     updateCoins(coins);
 
-    document.getElementById('btn-ad').onclick = function() {
+    function triggerRewardedAd() {
       openM('m-ad');
       let t = 5;
       const el = document.getElementById('ad-sec');
@@ -211,12 +449,37 @@
         el.textContent = t > 0 ? t : 'HAZIR';
         if (t <= 0) { clearInterval(iv); btn.disabled = false; }
       }, 1000);
-    };
+    }
+
+    document.getElementById('btn-ad').onclick = triggerRewardedAd;
+    document.getElementById('lobby-ad-btn').onclick = triggerRewardedAd;
 
     document.getElementById('claim-ad').onclick = function() {
       updateCoins(coins + 100);
       closeM('m-ad');
       Game.msg('+100 Altın eklendi!');
+    };
+
+    document.getElementById('s-theme').onchange = function(e) {
+      document.body.setAttribute('data-theme', e.target.value);
+    };
+    document.getElementById('s-tile').onchange = function(e) {
+      document.body.setAttribute('data-tile', e.target.value);
+    };
+
+    document.getElementById('btn-start-solo').onclick = function() {
+      Game.mode = document.getElementById('s-mode').value;
+      Game.count = parseInt(document.getElementById('s-players').value);
+      Game.diff = document.getElementById('s-diff').value;
+      Game.target = parseInt(document.getElementById('s-target').value);
+      document.body.setAttribute('data-theme', document.getElementById('s-theme').value);
+      document.body.setAttribute('data-tile', document.getElementById('s-tile').value);
+      document.getElementById('lobby-screen').style.display = 'none';
+      Game.init();
+    };
+
+    document.getElementById('btn-back-lobby').onclick = function() {
+      document.getElementById('lobby-screen').style.display = 'flex';
     };
 
     const Net = {
@@ -227,7 +490,10 @@
         this.peer = new Peer(id);
         this.peer.on('open', function(pid) { document.getElementById('my-id').textContent = pid; });
         this.peer.on('connection', function(c) {
-          Net.conn = c; Net.host = true; Net.bind(); closeM('m-multi'); Game.startNetHost();
+          Net.conn = c; Net.host = true; Net.bind();
+          closeM('m-multi');
+          document.getElementById('lobby-screen').style.display = 'none';
+          Game.startNetHost();
         });
       },
       join: function(rid) {
@@ -236,7 +502,11 @@
         this.host = false; this.bind();
       },
       bind: function() {
-        this.conn.on('open', function() { closeM('m-multi'); Game.msg('Rakip bağlandı!'); });
+        this.conn.on('open', function() {
+          closeM('m-multi');
+          document.getElementById('lobby-screen').style.display = 'none';
+          Game.msg('Rakip bağlandı!');
+        });
         this.conn.on('data', function(d) {
           if (d.t === 'SYNC') Game.applySync(d.s);
           if (d.t === 'MOVE') Game.play(1, d.i, d.side, true);
@@ -248,19 +518,24 @@
     };
     Net.init();
 
-    document.getElementById('btn-multi').onclick = function() { openM('m-multi'); };
+    document.getElementById('btn-open-multi').onclick = function() { openM('m-multi'); };
     document.getElementById('my-id').onclick = function(e) {
       if (navigator.clipboard) navigator.clipboard.writeText(e.target.textContent);
-      Game.msg('Kod kopyalandı!');
+      alert('Oda kodu kopyalandı: ' + e.target.textContent);
     };
     document.getElementById('do-join').onclick = function() { Net.join(document.getElementById('join-id').value); };
 
     const Game = {
-      mode: 'draw', count: 2, multi: false, scores: [0, 0],
+      mode: 'draw', count: 2, diff: 'medium', target: 100, multi: false, scores: [0, 0],
       hands: [[], []], deck: [], board: [], L: null, R: null, turn: 0, sel: null, passes: 0,
 
       init: function() { this.multi = false; this.scores = [0, 0]; this.round(); },
-      startNetHost: function() { this.multi = true; this.count = 2; this.scores = [0, 0]; this.round(); this.sync(); },
+      startNetHost: function() {
+        this.mode = document.getElementById('s-mode').value;
+        this.target = parseInt(document.getElementById('s-target').value);
+        this.multi = true; this.count = 2; this.scores = [0, 0];
+        this.round(); this.sync();
+      },
 
       round: function() {
         this.board = []; this.L = null; this.R = null; this.passes = 0;
@@ -282,12 +557,12 @@
         if (!this.multi || !Net.host) return;
         Net.send({
           t: 'SYNC',
-          s: { sc: [this.scores[1], this.scores[0]], h: this.hands[1], oc: this.hands[0].length, dk: this.deck, bd: this.board, L: this.L, R: this.R, tr: this.turn === 0 ? 1 : 0 }
+          s: { mode: this.mode, target: this.target, sc: [this.scores[1], this.scores[0]], h: this.hands[1], oc: this.hands[0].length, dk: this.deck, bd: this.board, L: this.L, R: this.R, tr: this.turn === 0 ? 1 : 0 }
         });
       },
 
       applySync: function(s) {
-        this.multi = true; this.scores = s.sc; this.hands[0] = s.h;
+        this.multi = true; this.mode = s.mode; this.target = s.target; this.scores = s.sc; this.hands[0] = s.h;
         this.hands[1] = new Array(s.oc).fill({ a: 0, b: 0 });
         this.deck = s.dk; this.board = s.bd; this.L = s.L; this.R = s.R; this.turn = s.tr;
         this.hud(); this.render();
@@ -326,16 +601,34 @@
         }
 
         if (this.hands[p].length === 0) {
-          let pts = 0;
-          for (let i = 0; i < this.hands.length; i++) {
-            if (i % 2 !== p % 2) {
-              for (let j = 0; j < this.hands[i].length; j++) pts += this.hands[i][j].a + this.hands[i][j].b;
+          if (this.mode === '101') {
+            for (let i = 0; i < this.hands.length; i++) {
+              let rem = 0;
+              for (let j = 0; j < this.hands[i].length; j++) rem += this.hands[i][j].a + this.hands[i][j].b;
+              this.scores[i % 2] += rem;
             }
+          } else {
+            let pts = 0;
+            for (let i = 0; i < this.hands.length; i++) {
+              if (i % 2 !== p % 2) {
+                for (let j = 0; j < this.hands[i].length; j++) pts += this.hands[i][j].a + this.hands[i][j].b;
+              }
+            }
+            this.scores[p % 2] += pts;
           }
-          this.scores[p % 2] += pts;
+
           if (p % 2 === 0) updateCoins(coins + 50);
           this.hud(); this.render();
-          this.msg(p % 2 === 0 ? 'Kazandın! +' + pts + ' Puan & +50 Altın' : 'Rakip kazandı (+' + pts + ' Puan)');
+
+          if (this.scores[0] >= this.target || this.scores[1] >= this.target) {
+            const win = this.mode === '101' ? this.scores[0] < this.scores[1] : this.scores[0] >= this.target;
+            this.msg(win ? 'MAÇI KAZANDIN! (+150 Altın)' : 'Maçı Rakip Kazandı.');
+            if (win) updateCoins(coins + 150);
+            setTimeout(function() { document.getElementById('lobby-screen').style.display = 'flex'; }, 3000);
+            return;
+          }
+
+          this.msg(p % 2 === 0 ? 'Eli Kazandın! Yeni el başlıyor...' : 'Rakip Eli Kazandı! Yeni el başlıyor...');
           setTimeout(function() { Game.round(); }, 2400);
           return;
         }
@@ -369,8 +662,13 @@
           if (this.passes >= this.count) { this.round(); return; }
           this.next(); return;
         }
-        v.sort(function(a, b) { return (b.t.a + b.t.b) - (a.t.a + a.t.b); });
-        this.play(this.turn, v[0].i);
+        if (this.diff === 'easy') {
+          const rnd = Math.floor(Math.random() * v.length);
+          this.play(this.turn, v[rnd].i);
+        } else {
+          v.sort(function(a, b) { return (b.t.a + b.t.b) - (a.t.a + a.t.b); });
+          this.play(this.turn, v[0].i);
+        }
       },
 
       tileEl: function(a, b, h) {
@@ -452,6 +750,7 @@
         document.getElementById('sc-us').textContent = this.scores[0];
         document.getElementById('sc-them').textContent = this.scores[1];
         document.getElementById('sc-mode').textContent = m[this.mode];
+        document.getElementById('sc-target').textContent = this.target;
       },
       msg: function(t) { document.getElementById('status').textContent = t; }
     };
@@ -473,16 +772,6 @@
       updateCoins(coins - 50);
       if (document.getElementById('hand').children[idx]) document.getElementById('hand').children[idx].classList.add('hint');
     };
-    document.getElementById('btn-set').onclick = function() { openM('m-set'); };
-    document.getElementById('apply-set').onclick = function() {
-      Game.mode = document.getElementById('s-mode').value;
-      Game.count = parseInt(document.getElementById('s-players').value);
-      document.body.setAttribute('data-theme', document.getElementById('s-theme').value);
-      document.body.setAttribute('data-tile', document.getElementById('s-tile').value);
-      closeM('m-set'); Game.init();
-    };
-
-    Game.init();
   </script>
 </body>
 </html>
