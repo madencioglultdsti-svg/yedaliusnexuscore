@@ -1,382 +1,259 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus Arcade — yedaliusnexuscore.com</title>
-  <style>
-    :root {
-      --bg: #050913;
-      --panel: #0f172a;
-      --card: #111b33;
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
-      --green: #22c55e;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: radial-gradient(circle at 50% -10%, #172a4d, var(--bg) 68%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-    header {
-      width: 100%;
-      max-width: 1080px;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 0.75rem; color: var(--accent); font-weight: 700; }
-    .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      background: #090e1a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .pill b { color: var(--gold); }
-    select, input {
-      background: #090e1a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    select { border-color: var(--accent); cursor: pointer; }
-    .toolbar {
-      width: 100%;
-      max-width: 1080px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .cats { display: flex; gap: 7px; flex-wrap: wrap; }
-    .cat-btn {
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #090e1a;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.14s;
-    }
-    .cat-btn.active {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
-      border-color: transparent;
-    }
-    .search-box { flex: 1; min-width: 200px; max-width: 300px; }
-    .search-box input { width: 100%; }
-    .grid {
-      width: 100%;
-      max-width: 1080px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-      gap: 12px;
-    }
-    .game-card {
-      background: linear-gradient(160deg, var(--card), var(--panel));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
-    }
-    .game-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.45);
-    }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .game-icon { font-size: 1.7rem; line-height: 1; }
-    .badge {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .game-title { font-size: 1rem; font-weight: 900; margin-top: 4px; }
-    .game-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
-    .card-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-    .best-tag { color: var(--gold); }
-    .play-tag { color: var(--green); }
-    footer {
-      width: 100%;
-      max-width: 1080px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.78rem;
-      padding: 6px 0 16px;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 17, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 99;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 380px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .btn {
-      padding: 8px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #1e293b;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .btn.go {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #051309;
-      border: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Arcade — Free Online Games: Carrom, Ludo, Okey, Backgammon</title>
+<meta name="description" content="Play free online games in your browser: Carrom, Ludo, Turkish Okey, Backgammon, Chess, Domino, 3D racing and more. No download, no login.">
+<meta property="og:title" content="Nexus Arcade — Free Online Games">
+<meta property="og:description" content="Carrom, Ludo, Okey, Backgammon, Chess and 3D games. Play instantly in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎮%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#050913;--panel:#0f172a;--card:#111b33;--border:rgba(148,163,184,.22);--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--gold:#f59e0b;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(circle at 50% -10%,#172a4d,var(--bg) 68%);color:var(--text);min-height:100vh;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+header,.toolbar{width:100%;max-width:1080px;background:rgba(15,23,42,.92);border:1px solid var(--border);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-title{font-size:1.05rem;font-weight:900}
+.brand-sub{font-size:.75rem;color:var(--accent);font-weight:700}
+.hud,.cats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:#090e1a;border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:.8rem;font-weight:800}
+button.pill{color:var(--text);cursor:pointer}
+.pill b{color:var(--gold)}
+select,input{background:#090e1a;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 11px;font-size:.82rem;font-weight:700}
+select{border-color:var(--accent);cursor:pointer}
+.cat-btn{padding:7px 12px;border-radius:10px;border:1px solid var(--border);background:#090e1a;color:var(--muted);font-size:.8rem;font-weight:800;cursor:pointer}
+.cat-btn.active{background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;border-color:transparent}
+.search-box{flex:1;min-width:200px;max-width:300px}
+.search-box input{width:100%}
+.grid{width:100%;max-width:1080px;display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}
+.game-card{background:linear-gradient(160deg,var(--card),var(--panel));border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;text-decoration:none;color:var(--text);transition:transform .14s,border-color .14s}
+.game-card:hover,.game-card:focus-visible{transform:translateY(-3px);border-color:var(--accent);outline:none}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.game-icon{font-size:1.7rem;line-height:1}
+.badge{font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(56,189,248,.14);color:var(--accent);border:1px solid rgba(56,189,248,.3)}
+.game-title{font-size:1rem;font-weight:900;margin-top:4px}
+.game-desc{font-size:.8rem;color:var(--muted);line-height:1.4}
+.card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(148,163,184,.14);font-size:.78rem;font-weight:800}
+.best-tag{color:var(--gold)}.play-tag{color:var(--green)}
+#adBox{display:none;width:100%;max-width:1080px;min-height:90px}
+footer{width:100%;max-width:1080px;text-align:center;color:var(--muted);font-size:.78rem;padding:6px 0 16px}
+footer a{color:var(--accent)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,17,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal-backdrop.open{display:flex}
+.modal-box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.btn{padding:8px 13px;border-radius:10px;border:1px solid var(--border);background:#1e293b;color:#fff;font-weight:800;font-size:.82rem;cursor:pointer}
+.btn.go{background:linear-gradient(135deg,#22c55e,#15803d);color:#051309;border:none}
+noscript{color:var(--muted);font-size:.85rem;max-width:1080px}
+noscript a{color:var(--accent)}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span style="font-size:1.5rem;">🎮</span>
-      <div>
-        <div class="brand-title">NEXUS ARCADE PORTAL</div>
-        <div class="brand-sub">yedaliusnexuscore.com</div>
-      </div>
-    </div>
-    <div class="hud">
-      <div class="pill" onclick="openProfileModal()">
-        👤 <span id="lblCard">Kartım</span>: <b id="valPlayer">Oyuncu</b>
-      </div>
-      <div class="pill">🪙 <span id="lblGold">Altın</span>: <b id="valGold">0</b></div>
-      <div class="pill">🏆 <span id="lblWins">Galibiyet</span>: <b id="valWins">0</b></div>
-      <select id="langSelect" aria-label="Language" onchange="changeLang(this.value)">
-        <option value="tr">TR</option>
-        <option value="en">EN</option>
-        <option value="de">DE</option>
-        <option value="fr">FR</option>
-        <option value="es">ES</option>
-        <option value="it">IT</option>
-        <option value="ru">RU</option>
-        <option value="ar">AR</option>
-        <option value="pt">PT</option>
-        <option value="ja">JA</option>
-        <option value="ko">KO</option>
-        <option value="zh">ZH</option>
-      </select>
-    </div>
-  </header>
+<header>
+  <div class="brand"><span style="font-size:1.5rem">🎮</span>
+    <div><div class="brand-title">NEXUS ARCADE</div><div class="brand-sub">yedaliusnexuscore.com</div></div></div>
+  <div class="hud">
+    <button class="pill" id="btnCard" type="button">👤 <span data-i="card"></span>: <b id="valPlayer">Oyuncu</b></button>
+    <div class="pill">🪙 <span data-i="gold"></span>: <b id="valGold">0</b></div>
+    <div class="pill">🏆 <span data-i="wins"></span>: <b id="valWins">0</b></div>
+    <select id="langSelect" aria-label="Language"></select>
+  </div>
+</header>
 
-  <section class="toolbar">
-    <div class="cats" id="catButtons">
-      <button class="cat-btn active" data-cat="all" onclick="setCat('all', this)">Tümü</button>
-      <button class="cat-btn" data-cat="3d" onclick="setCat('3d', this)">3D & Hız</button>
-      <button class="cat-btn" data-cat="masa" onclick="setCat('masa', this)">Masa & Kart</button>
-      <button class="cat-btn" data-cat="zeka" onclick="setCat('zeka', this)">Zekâ & Refleks</button>
-      <button class="cat-btn" data-cat="arcade" onclick="setCat('arcade', this)">Klasik Arcade</button>
-    </div>
-    <div class="search-box">
-      <input id="searchInput" type="search" placeholder="Oyun ara..." oninput="renderGames()" />
-    </div>
-  </section>
+<section class="toolbar">
+  <div class="cats">
+    <button class="cat-btn active" data-cat="all" data-i="all" type="button"></button>
+    <button class="cat-btn" data-cat="masa" data-i="board" type="button"></button>
+    <button class="cat-btn" data-cat="zeka" data-i="brain" type="button"></button>
+  </div>
+  <div class="search-box"><input id="searchInput" type="search" data-ph="search" autocomplete="off"></div>
+</section>
 
-  <main class="grid" id="gamesGrid"></main>
+<main class="grid" id="gamesGrid"></main>
+<noscript>
+  <a href="solitaire.html">Solitaire</a> · <a href="klasik-tavla.html">Backgammon</a> · <a href="turk-okey.html">Turkish Okey</a> · <a href="ludo-royale.html">Ludo Royale</a> · <a href="carrom-stike.html">Carrom Strike</a> · <a href="domino-arena.html">Domino Arena</a> · <a href="satranc-ustasi.html">Chess Master</a> · <a href="hafiza-kartlari.html">Memory Cards</a>
+</noscript>
 
-  <footer id="footerTxt">Nexus Arcade · Tüm rekorlar ve altınlar tarayıcı profilinde senkronize tutulur.</footer>
+<div id="adBox"></div>
+<footer><span id="footTxt" data-i="foot"></span> · <a href="privacy.html" data-i="priv"></a></footer>
 
-  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this)closeProfileModal()">
-    <div class="modal-box">
-      <div style="font-size:1rem;font-weight:900;">Oyuncu Kartı</div>
-      <label style="font-size:0.8rem;color:var(--muted);">Oyuncu Adı</label>
-      <input id="playerNameInput" type="text" maxlength="20" />
-      <div style="font-size:0.82rem;color:var(--muted);">
-        Toplam Altın: <b id="mGold" style="color:var(--gold);">0</b> · Galibiyet: <b id="mWins" style="color:#4ade80;">0</b>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-        <button class="btn" onclick="closeProfileModal()">Kapat</button>
-        <button class="btn go" onclick="saveProfileName()">Kaydet</button>
-      </div>
+<div id="profileModal" class="modal-backdrop">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div style="font-size:1rem;font-weight:900" data-i="profile"></div>
+    <label for="playerNameInput" style="font-size:.8rem;color:var(--muted)" data-i="name"></label>
+    <input id="playerNameInput" type="text" maxlength="20">
+    <div style="font-size:.82rem;color:var(--muted)">🪙 <b id="mGold" style="color:var(--gold)">0</b> · 🏆 <b id="mWins" style="color:#4ade80">0</b></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" id="btnClose" type="button" data-i="close"></button>
+      <button class="btn go" id="btnSave" type="button" data-i="save"></button>
     </div>
   </div>
+</div>
 
-  <script>
-    const STORAGE_KEY = "ync_arcade_profile_v1";
-    const GAMES = [
-      { file: "hafiza-kartlari.html", icon: "🃏", cat: "zeka", title: "Hafıza Kartları", desc: "Sembol çiftlerini hamle ve süre kombosuyla eşleştir." },
-      { file: "renk-eslestirme.html", icon: "🎨", cat: "zeka", title: "Renk Eşleştirme", desc: "Stroop mürekkep rengini hızla seç, seri çarpanını büyüt." },
-      { file: "refleks-testi.html", icon: "⚡", cat: "zeka", title: "Refleks Testi", desc: "5 turluk tepki süreni milisaniye bazında ölç ve rekor kır." },
-      { file: "3d-tunel-kosusu.html", icon: "🌀", cat: "3d", title: "3D Tünel Koşusu", desc: "Perspektif tünel halkalarında engellerden kaçarak hızlan." },
-      { file: "3d-serit-yarisi.html", icon: "🏎️", cat: "3d", title: "3D Şerit Yarışı", desc: "Üç şeritli 3D otoyolda altınları topla ve trafikte ilerle." },
-      { file: "3d-kule-atlama.html", icon: "🗼", cat: "3d", title: "3D Kule Atlama", desc: "Döner kule halkalarını hizala, boşluklardan in." },
-      { file: "3d-uzay-nisancisi.html", icon: "🛸", cat: "3d", title: "3D Uzay Nişancısı", desc: "Derinlikten yaklaşan hedefleri nişan alıp lazerle vur." },
-      { file: "yilan-evolusyon.html", icon: "🐍", cat: "arcade", title: "Yılan Evolüsyon", desc: "Yem ve bonusları topla, evrim atla ve hızı kontrol et." },
-      { file: "gokyuzu-kanatlari.html", icon: "🦅", cat: "arcade", title: "Gökyüzü Kanatları", desc: "Kanat çırp, sütun aralıklarından kusursuz geçiş yap." },
-      { file: "uzay-savunmasi.html", icon: "🚀", cat: "arcade", title: "Uzay Savunması", desc: "İnen düşman dalgalarını lazerle durdur ve kalkanını koru." },
-      { file: "carrom-stike.html", icon: "🎯", cat: "masa", title: "Carrom Strike", desc: "Forvet taşını çekip bırakarak masadaki taşları ceplere sok." },
-      { file: "domino-arena.html", icon: "🁣", cat: "masa", title: "Domino Arena", desc: "Zincir uçlarına uyumlu taşları oyna, elini rakibinden önce bitir." },
-      { file: "klasik-tavla.html", icon: "🎲", cat: "masa", title: "Klasik Tavla", desc: "Bilgisayara karşı, arkadaşınla veya online oyna. 14 dil, mars ve maç puanı." },
-      { file: "ludo-royale.html", icon: "♟️", cat: "masa", title: "Ludo Royale", desc: "4 piyonunu 36 karelik rotada hedefe ulaştır, 6 ile ekstra at." },
-      { file: "satranc-ustasi.html", icon: "♟", cat: "masa", title: "Satranç Ustası", desc: "Tahtada stratejik hamlelerle rakibini alt et ve galibiyet al." },
-      { file: "turk-okey.html", icon: "🀄", cat: "masa", title: "Türk Okey", desc: "Per ve serilerini kur, taş çek/at ve eli ilk bitiren ol." }
-    ];
+<script>
+/* ===== AYARLAR: Kendi kodlarınızı buraya yazın. Boş bırakılan özellik çalışmaz. ===== */
+const CONFIG = {
+  CF_TOKEN: "",   // Cloudflare Web Analytics token
+  GA_ID: "",      // Google Analytics, ör. G-XXXXXXXXXX
+  ADSENSE: "",    // ör. ca-pub-1234567890123456 (yalnızca AdSense onayından sonra)
+  ADSLOT: ""      // AdSense reklam birimi numarası
+};
 
-    const UI_TEXT = {
-      tr: { card: "Kartım", gold: "Altın", wins: "Galibiyet", play: "Oyna →", search: "Oyun ara..." },
-      en: { card: "Card", gold: "Gold", wins: "Wins", play: "Play →", search: "Search game..." }
-    };
+const STORAGE_KEY = "ync_arcade_profile_v1", LANG_KEY = "ync_lang";
+const K = ["n","card","gold","wins","play","search","all","c3d","board","brain","arcade","profile","name","close","save","foot","priv"];
+const R = {
+  tr:["Türkçe","Kartım","Altın","Galibiyet","Oyna →","Oyun ara...","Tümü","3D & Hız","Masa & Tahta","Zekâ & Refleks","Klasik Arcade","Oyuncu Kartı","Oyuncu Adı","Kapat","Kaydet","Rekorlar ve altınlar bu tarayıcıda saklanır.","Gizlilik"],
+  en:["English","Card","Gold","Wins","Play →","Search games...","All","3D & Speed","Board & Table","Brain & Reflex","Classic Arcade","Player Card","Player Name","Close","Save","Scores and gold are stored in this browser.","Privacy"],
+  de:["Deutsch","Karte","Gold","Siege","Spielen →","Spiele suchen...","Alle","3D & Tempo","Brett & Tisch","Denken & Reflex","Klassiker","Spielerkarte","Spielername","Schließen","Speichern","Rekorde und Gold werden in diesem Browser gespeichert.","Datenschutz"],
+  fr:["Français","Carte","Or","Victoires","Jouer →","Rechercher...","Tous","3D & Vitesse","Plateau & Table","Réflexion & Réflexes","Arcade classique","Carte joueur","Nom du joueur","Fermer","Enregistrer","Records et or sont stockés dans ce navigateur.","Confidentialité"],
+  es:["Español","Tarjeta","Oro","Victorias","Jugar →","Buscar juegos...","Todos","3D y Velocidad","Mesa y Tablero","Ingenio y Reflejos","Arcade clásico","Tarjeta de jugador","Nombre","Cerrar","Guardar","Récords y oro se guardan en este navegador.","Privacidad"],
+  it:["Italiano","Scheda","Oro","Vittorie","Gioca →","Cerca giochi...","Tutti","3D e Velocità","Tavolo e Tavoliere","Logica e Riflessi","Arcade classici","Scheda giocatore","Nome giocatore","Chiudi","Salva","Record e oro sono salvati in questo browser.","Privacy"],
+  ru:["Русский","Карта","Золото","Победы","Играть →","Поиск игр...","Все","3D и скорость","Настольные","Ум и реакция","Классика аркад","Карточка игрока","Имя игрока","Закрыть","Сохранить","Рекорды и золото хранятся в этом браузере.","Конфиденциальность"],
+  ar:["العربية","بطاقتي","ذهب","انتصارات","العب ←","ابحث عن لعبة...","الكل","ثلاثية الأبعاد والسرعة","ألعاب الطاولة","ذكاء وردود فعل","أركيد كلاسيكي","بطاقة اللاعب","اسم اللاعب","إغلاق","حفظ","تُحفظ الأرقام القياسية والذهب في هذا المتصفح.","الخصوصية"],
+  pt:["Português","Cartão","Ouro","Vitórias","Jogar →","Buscar jogos...","Todos","3D e Velocidade","Tabuleiro e Mesa","Raciocínio e Reflexos","Arcade clássico","Cartão do jogador","Nome do jogador","Fechar","Salvar","Recordes e ouro ficam salvos neste navegador.","Privacidade"],
+  ja:["日本語","カード","ゴールド","勝利","プレイ →","ゲームを検索...","すべて","3D＆スピード","ボード＆テーブル","頭脳＆反射","クラシックアーケード","プレイヤーカード","プレイヤー名","閉じる","保存","記録とゴールドはこのブラウザに保存されます。","プライバシー"],
+  ko:["한국어","카드","골드","승리","플레이 →","게임 검색...","전체","3D & 스피드","보드 & 테이블","두뇌 & 반사신경","클래식 아케이드","플레이어 카드","플레이어 이름","닫기","저장","기록과 골드는 이 브라우저에 저장됩니다.","개인정보"],
+  zh:["中文","名片","金币","胜场","开始 →","搜索游戏...","全部","3D与竞速","棋盘桌游","益智反应","经典街机","玩家名片","玩家名称","关闭","保存","记录和金币保存在此浏览器中。","隐私"],
+  hi:["हिन्दी","कार्ड","सोना","जीत","खेलें →","गेम खोजें...","सभी","3D और स्पीड","बोर्ड और टेबल","दिमाग और रिफ्लेक्स","क्लासिक आर्केड","प्लेयर कार्ड","खिलाड़ी का नाम","बंद करें","सेव करें","रिकॉर्ड और सोना इसी ब्राउज़र में सेव होते हैं।","गोपनीयता"],
+  id:["Bahasa Indonesia","Kartu","Emas","Menang","Main →","Cari game...","Semua","3D & Kecepatan","Papan & Meja","Otak & Refleks","Arcade Klasik","Kartu Pemain","Nama Pemain","Tutup","Simpan","Rekor dan emas disimpan di browser ini.","Privasi"]
+};
+const L = {};
+Object.entries(R).forEach(([c, a]) => { L[c] = {}; K.forEach((k, i) => L[c][k] = a[i]); });
+const CATKEY = { all: "all", "3d": "c3d", masa: "board", zeka: "brain", arcade: "arcade" };
 
-    let activeCat = "all";
-    let currentLang = "tr";
+/* Oyun adları ve açıklamaları TR ve EN. Diğer diller EN gösterir. */
+const GAMES = [
+  ["carrom-stike","🎯","masa","Carrom Strike","Carrom Strike","Forvet taşını çekip bırakarak masadaki taşları ceplere sok.","Flick the striker and pocket every piece on the board."],
+  ["ludo-royale","♟️","masa","Ludo Royale","Ludo Royale","4 piyonunu rotada hedefe ulaştır, 6 atınca ekstra hak kazan.","Race your 4 tokens home and roll a 6 for an extra turn."],
+  ["turk-okey","🀄","masa","Türk Okey","Turkish Okey","Per ve serilerini kur, taş çek/at ve eli ilk bitiren ol.","Build runs and sets, draw and discard, and finish first."],
+  ["klasik-tavla","🎲","masa","Klasik Tavla","Backgammon","Bilgisayara karşı, arkadaşınla veya online oyna. 14 dil, mars ve maç puanı.","Play vs the computer, a friend or online. 14 languages, gammon and match scoring."],
+  ["domino-arena","🁣","masa","Domino Arena","Domino Arena","Zincir uçlarına uyumlu taşları oyna, elini rakibinden önce bitir.","Match the chain ends and empty your hand before your rival."],
+  ["satranc-ustasi","♟","masa","Satranç Ustası","Chess Master","Stratejik hamlelerle rakibini alt et.","Outplay your rival with sharp strategy."],
+  ["hafiza-kartlari","🃏","zeka","Hafıza Kartları","Memory Cards","Sembol çiftlerini hamle ve süre kombosuyla eşleştir.","Match symbol pairs for move and time combos."],
+  ["renk-eslestirme","🎨","zeka","Renk Eşleştirme","Color Match","Mürekkep rengini hızla seç, seri çarpanını büyüt.","Pick the ink color fast and grow your streak."],
+  ["refleks-testi","⚡","zeka","Refleks Testi","Reflex Test","5 turluk tepki süreni milisaniye bazında ölç.","Measure your reaction time over 5 rounds."],
+  ["3d-tunel-kosusu","🌀","3d","3D Tünel Koşusu","3D Tunnel Run","Tünel halkalarında engellerden kaçarak hızlan.","Dodge obstacles in the tunnel and speed up."],
+  ["3d-serit-yarisi","🏎️","3d","3D Şerit Yarışı","3D Lane Racer","Üç şeritli otoyolda altın topla, trafikte ilerle.","Collect coins and weave through three-lane traffic."],
+  ["3d-kule-atlama","🗼","3d","3D Kule Atlama","3D Tower Jump","Döner kule halkalarını hizala, boşluklardan in.","Line up the rotating rings and drop through the gaps."],
+  ["3d-uzay-nisancisi","🛸","3d","3D Uzay Nişancısı","3D Space Shooter","Yaklaşan hedefleri nişan alıp lazerle vur.","Aim and laser the targets rushing toward you."],
+  ["yilan-evolusyon","🐍","arcade","Yılan Evolüsyon","Snake Evolution","Yem ve bonusları topla, evrim atla.","Eat, collect bonuses and evolve."],
+  ["gokyuzu-kanatlari","🦅","arcade","Gökyüzü Kanatları","Sky Wings","Kanat çırp, sütun aralıklarından geç.","Flap through the gaps between the pillars."],
+  ["uzay-savunmasi","🚀","arcade","Uzay Savunması","Space Defense","İnen düşman dalgalarını lazerle durdur.","Stop the incoming enemy waves with your laser."],
+  ["solitaire","♠️","masa","Solitaire","Solitaire","Klasik Klondike: kartları As'tan Papaz'a dört temele diz.","Classic Klondike: build all four foundations from Ace to King."],
+  ["2048-neon","🔢","zeka","2048 Neon","2048 Neon","Aynı sayıları birleştirerek 2048'e ulaş.","Merge matching tiles to reach 2048."],
+  ["mayin-tarlasi","💣","zeka","Mayın Tarlası Pro","Minesweeper Pro","Mayınlara basmadan güvenli alanları aç.","Clear the safe squares without hitting a mine."],
+  ["sudoku-hizli","🧩","zeka","Hızlı Sudoku","Quick Sudoku","Rakamları satır, sütun ve karelere hatasız yerleştir.","Fill every row, column and box without repeats."],
+  ["tugla-kirma","🧱","arcade","Tuğla Kırma","Brick Breaker","Topu sektir, tüm tuğlaları kır, seviye atla.","Bounce the ball, smash every brick, level up."]
+].map(a => ({ file: a[0] + ".html", key: a[0], icon: a[1], cat: a[2], tr: a[3], en: a[4], dtr: a[5], den: a[6] }));
 
-    function loadProfile() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return { name: "Oyuncu", gold: 0, wins: 0, bestScores: {} };
-    }
+/* Vitrinde görünecek oyunlar. Diğer oyunların dosyaları sitede kalır, sadece listeden gizlenir. */
+const SHOWN = ["solitaire","klasik-tavla","turk-okey","ludo-royale","carrom-stike","domino-arena","satranc-ustasi","hafiza-kartlari"];
 
-    function saveProfile(p) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
-    }
+let lang = "en", activeCat = "all";
 
-    function changeLang(code) {
-      currentLang = UI_TEXT[code] ? code : "en";
-      const t = UI_TEXT[currentLang] || UI_TEXT.en;
-      document.getElementById("lblCard").textContent = t.card;
-      document.getElementById("lblGold").textContent = t.gold;
-      document.getElementById("lblWins").textContent = t.wins;
-      document.getElementById("searchInput").placeholder = t.search;
-      renderGames();
-    }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} return null; }
+function pickLang() {
+  const s = store(LANG_KEY);
+  if (s && L[s]) return s;
+  const n = (navigator.language || "en").slice(0, 2).toLowerCase();
+  return L[n] ? n : "en";
+}
+function t(k) { return L[lang][k] || L.en[k]; }
+function loadProfile() {
+  try { const raw = store(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (_) {}
+  return { name: "Oyuncu", gold: 0, wins: 0, bestScores: {} };
+}
+function saveProfile(p) { store(STORAGE_KEY, JSON.stringify(p)); }
 
-    function openProfileModal() {
-      const p = loadProfile();
-      document.getElementById("playerNameInput").value = p.name || "Oyuncu";
-      document.getElementById("mGold").textContent = p.gold ?? 0;
-      document.getElementById("mWins").textContent = p.wins ?? 0;
-      document.getElementById("profileModal").classList.add("open");
-    }
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i]").forEach(e => { e.textContent = t(e.dataset.i); });
+  document.querySelectorAll("[data-ph]").forEach(e => { e.placeholder = t(e.dataset.ph); });
+  document.getElementById("langSelect").value = lang;
+  renderGames();
+}
+function renderHud() {
+  const p = loadProfile();
+  document.getElementById("valPlayer").textContent = p.name || "Oyuncu";
+  document.getElementById("valGold").textContent = p.gold ?? 0;
+  document.getElementById("valWins").textContent = p.wins ?? 0;
+}
+function renderGames() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLocaleLowerCase(lang);
+  const bests = loadProfile().bestScores || {};
+  const list = GAMES.filter(g => SHOWN.includes(g.key) && (activeCat === "all" || g.cat === activeCat) &&
+    (!q || (g.tr + " " + g.en).toLocaleLowerCase(lang).includes(q)));
+  document.getElementById("gamesGrid").innerHTML = list.map(g => `
+    <a class="game-card" href="${g.file}">
+      <div>
+        <div class="card-top"><span class="game-icon">${g.icon}</span><span class="badge">${t(CATKEY[g.cat])}</span></div>
+        <div class="game-title">${lang === "tr" ? g.tr : g.en}</div>
+        <p class="game-desc">${lang === "tr" ? g.dtr : g.den}</p>
+      </div>
+      <div class="card-foot"><span class="best-tag">🏆 ${bests[g.key] || 0}</span><span class="play-tag">${t("play")}</span></div>
+    </a>`).join("");
+}
 
-    function closeProfileModal() {
-      document.getElementById("profileModal").classList.remove("open");
-    }
+function initAnalytics() {
+  if (CONFIG.CF_TOKEN) {
+    const s = document.createElement("script");
+    s.defer = true; s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    s.setAttribute("data-cf-beacon", JSON.stringify({ token: CONFIG.CF_TOKEN }));
+    document.head.appendChild(s);
+  }
+  if (CONFIG.GA_ID) {
+    const g = document.createElement("script");
+    g.async = true; g.src = "https://www.googletagmanager.com/gtag/js?id=" + CONFIG.GA_ID;
+    document.head.appendChild(g);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date()); gtag("config", CONFIG.GA_ID);
+  }
+}
+function initAds() {
+  if (!CONFIG.ADSENSE || !CONFIG.ADSLOT) return;
+  const s = document.createElement("script");
+  s.async = true; s.crossOrigin = "anonymous";
+  s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + CONFIG.ADSENSE;
+  document.head.appendChild(s);
+  const b = document.getElementById("adBox");
+  b.style.display = "block";
+  b.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + CONFIG.ADSENSE +
+    '" data-ad-slot="' + CONFIG.ADSLOT + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+}
 
-    function saveProfileName() {
-      const p = loadProfile();
-      const val = (document.getElementById("playerNameInput").value || "").trim();
-      p.name = val || "Oyuncu";
-      saveProfile(p);
-      closeProfileModal();
-      renderHud();
-    }
+const sel = document.getElementById("langSelect");
+sel.innerHTML = Object.keys(L).map(c => `<option value="${c}">${L[c].n}</option>`).join("");
+sel.onchange = e => { lang = e.target.value; store(LANG_KEY, lang); applyLang(); };
+document.querySelectorAll(".cat-btn").forEach(b => b.onclick = () => {
+  activeCat = b.dataset.cat;
+  document.querySelectorAll(".cat-btn").forEach(x => x.classList.toggle("active", x === b));
+  renderGames();
+});
+document.getElementById("searchInput").oninput = renderGames;
+const modal = document.getElementById("profileModal");
+document.getElementById("btnCard").onclick = () => {
+  const p = loadProfile();
+  document.getElementById("playerNameInput").value = p.name || "Oyuncu";
+  document.getElementById("mGold").textContent = p.gold ?? 0;
+  document.getElementById("mWins").textContent = p.wins ?? 0;
+  modal.classList.add("open");
+};
+const closeModal = () => modal.classList.remove("open");
+document.getElementById("btnClose").onclick = closeModal;
+modal.onclick = e => { if (e.target === modal) closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.getElementById("btnSave").onclick = () => {
+  const p = loadProfile();
+  p.name = (document.getElementById("playerNameInput").value || "").trim() || "Oyuncu";
+  saveProfile(p); closeModal(); renderHud();
+};
 
-    function setCat(cat, btn) {
-      activeCat = cat;
-      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      renderGames();
-    }
-
-    function renderHud() {
-      const p = loadProfile();
-      document.getElementById("valPlayer").textContent = p.name || "Oyuncu";
-      document.getElementById("valGold").textContent = p.gold ?? 0;
-      document.getElementById("valWins").textContent = p.wins ?? 0;
-    }
-
-    function renderGames() {
-      const t = UI_TEXT[currentLang] || UI_TEXT.en;
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const p = loadProfile();
-      const bests = p.bestScores || {};
-
-      const list = GAMES.filter(g => {
-        const catOk = activeCat === "all" || g.cat === activeCat;
-        const qOk = !q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
-        return catOk && qOk;
-      });
-
-      document.getElementById("gamesGrid").innerHTML = list.map(g => {
-        const key = g.file.replace(".html", "");
-        const best = bests[key] || 0;
-        return `
-          <a class="game-card" href="${g.file}">
-            <div>
-              <div class="card-top">
-                <span class="game-icon">${g.icon}</span>
-                <span class="badge">${g.cat.toUpperCase()}</span>
-              </div>
-              <div class="game-title">${g.title}</div>
-              <p class="game-desc">${g.desc}</p>
-            </div>
-            <div class="card-foot">
-              <span class="best-tag">🏆 ${best}</span>
-              <span class="play-tag">${t.play}</span>
-            </div>
-          </a>`;
-      }).join("");
-    }
-
-    renderHud();
-    renderGames();
-  </script>
+lang = pickLang();
+renderHud(); applyLang(); initAnalytics(); initAds();
+</script>
 </body>
 </html>
