@@ -9,7 +9,7 @@
     :root {
       --bg: radial-gradient(circle at 50% 30%, #15803d 0%, #064e3b 60%, #022c22 100%);
       --gold: #fbbf24;
-      --glass: rgba(15, 23, 42, 0.78);
+      --glass: rgba(15, 23, 42, 0.82);
       --tile-top: #ffffff;
       --tile-bot: #e2e8f0;
       --tile-shd: #94a3b8;
@@ -124,7 +124,6 @@
 
   <div class="ad-box" id="ad-banner">📢 REKLAM ALANI (Google AdSense / AdMob Banner Kodu Buraya Gelecek)</div>
 
-  <!-- Ayarlar -->
   <div class="overlay" id="m-set">
     <div class="modal">
       <h3>⚙️ Oyun Ayarları</h3>
@@ -163,7 +162,6 @@
     </div>
   </div>
 
-  <!-- Çok Oyunculu -->
   <div class="overlay" id="m-multi">
     <div class="modal">
       <h3>🌐 Arkadaşınla Canlı Oyna</h3>
@@ -180,7 +178,6 @@
     </div>
   </div>
 
-  <!-- Ödüllü Reklam -->
   <div class="overlay" id="m-ad">
     <div class="modal" style="text-align:center;">
       <h3>🎬 Sponsorlu Video Reklam</h3>
@@ -189,214 +186,298 @@
       <button class="btn-ad" id="claim-ad" disabled style="width:100%; justify-content:center;">Ödülü Al (+100 🪙)</button>
     </div>
   </div>
-
-  <script>
 Kodu dikkatli kullanın.
-const openM = id => document.getElementById(id).classList.add('open');
-const closeM = id => document.getElementById(id).classList.remove('open');
-let coins = parseInt(localStorage.getItem('dom_coins') || '250');
-const updateCoins = v => { coins = v; localStorage.setItem('dom_coins', coins); document.getElementById('coins').textContent = coins; };
-updateCoins(coins);
-document.getElementById('btn-ad').onclick = () => {
-openM('m-ad');
-let t = 5;
-const el = document.getElementById('ad-sec');
-const btn = document.getElementById('claim-ad');
-btn.disabled = true; el.textContent = t;
-const iv = setInterval(() => {
-t--; el.textContent = t > 0 ? t : '✔';
-if (t <= 0) { clearInterval(iv); btn.disabled = false; }
-}, 1000);
-};
-document.getElementById('claim-ad').onclick = () => { updateCoins(coins + 100); closeM('m-ad'); Game.msg('🎉 +100 Altın eklendi!'); };
-// Multiplayer (PeerJS)
-const Net = {
-peer: null, conn: null, host: false,
-init() {
-if (typeof Peer === 'undefined') return;
-const id = 'DOMINO-' + Math.floor(1000 + Math.random() * 9000);
-this.peer = new Peer(id);
-this.peer.on('open', pid => document.getElementById('my-id').textContent = pid);
-this.peer.on('connection', c => { this.conn = c; this.host = true; this.bind(); closeM('m-multi'); Game.startNetHost(); });
-},
-join(rid) {
-if (!this.peer || !rid) return;
-this.conn = this.peer.connect(rid.trim().toUpperCase());
-this.host = false; this.bind();
-},
-bind() {
-this.conn.on('open', () => { closeM('m-multi'); Game.msg('🌐 Rakip bağlandı!'); });
-this.conn.on('data', d => {
-if (d.t === 'SYNC') Game.applySync(d.s);
-if (d.t === 'MOVE') Game.play(1, d.i, d.side, true);
-if (d.t === 'DRAW') { Game.hands[1].push(Game.deck.pop()); Game.sync(); Game.render(); }
-if (d.t === 'PASS') { Game.passes++; Game.next(); }
-});
-},
-send(p) { if (this.conn && this.conn.open) this.conn.send(p); }
-};
-Net.init();
-document.getElementById('btn-multi').onclick = () => openM('m-multi');
-document.getElementById('my-id').onclick = e => { navigator.clipboard?.writeText(e.target.textContent); Game.msg('📋 Kod kopyalandı!'); };
-document.getElementById('do-join').onclick = () => Net.join(document.getElementById('join-id').value);
-// Oyun Motoru
-const Game = {
-mode: 'draw', count: 2, multi: false, scores:,
-hands: [[], []], deck: [], board: [], L: null, R: null, turn: 0, sel: null, passes: 0,
-init() { this.multi = false; this.scores =; this.round(); },
-startNetHost() { this.multi = true; this.count = 2; this.scores =; this.round(); this.sync(); },
-round() {
-this.board = []; this.L = null; this.R = null; this.passes = 0;
-const d = [];
-for (let i = 0; i <= 6; i++) for (let j = i; j <= 6; j++) d.push({ a: i, b: j });
-d.sort(() => Math.random() - 0.5);
-this.hands = Array.from({ length: this.count }, () => d.splice(0, 7));
-this.deck = d; this.turn = 0;
-this.hud(); this.render();
-this.msg('Sıra sende! Yeşil taşlardan birini seç.');
-},
-sync() {
-if (!this.multi || !Net.host) return;
-Net.send({ t: 'SYNC', s: { sc: [this.scores[1], this.scores[0]], h: this.hands[1], oc: this.hands[0].length, dk: this.deck, bd: this.board, L: this.L, R: this.R, tr: this.turn === 0 ? 1 : 0 } });
-},
-applySync(s) {
-this.multi = true; this.scores = s.sc; this.hands[0] = s.h; this.hands[1] = Array(s.oc).fill({ a: 0, b: 0 });
-this.deck = s.dk; this.board = s.bd; this.L = s.L; this.R = s.R; this.turn = s.tr;
-this.hud(); this.render();
-this.msg(this.turn === 0 ? '🌐 Sıra sende!' : '🌐 Rakip bekleniyor...');
-},
-can(t) { return this.board.length === 0 || t.a === this.L || t.b === this.L || t.a === this.R || t.b === this.R; },
-play(p, idx, side = null, fromNet = false) {
-if (this.multi && !Net.host && p === 0 && !fromNet) { Net.send({ t: 'MOVE', i: idx, side }); return; }
-const t = this.hands[p][idx];
-if (!t || !this.can(t)) return;
-this.hands[p].splice(idx, 1); this.passes = 0;
-if (this.board.length === 0) {
-this.board.push({ a: t.a, b: t.b, d: t.a === t.b }); this.L = t.a; this.R = t.b;
+
+Bölüm 2 (Alt Kısım - Oyun Motoru)
+
+Bölüm 1'in hemen altına, hiçbir boşluk veya değişiklik yapmadan aşağıdaki bloğu yapıştır:
+html
+  <script>
+    function openM(id) { document.getElementById(id).classList.add('open'); }
+    function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+    let coins = parseInt(localStorage.getItem('dom_coins') || '250');
+    function updateCoins(v) {
+      coins = v;
+      localStorage.setItem('dom_coins', coins);
+      document.getElementById('coins').textContent = coins;
+    }
+    updateCoins(coins);
+
+    document.getElementById('btn-ad').onclick = function() {
+      openM('m-ad');
+      let t = 5;
+      const el = document.getElementById('ad-sec');
+      const btn = document.getElementById('claim-ad');
+      btn.disabled = true;
+      el.textContent = t;
+      const iv = setInterval(function() {
+        t--;
+        el.textContent = t > 0 ? t : '✔';
+        if (t <= 0) { clearInterval(iv); btn.disabled = false; }
+      }, 1000);
+    };
+
+    document.getElementById('claim-ad').onclick = function() {
+      updateCoins(coins + 100);
+      closeM('m-ad');
+      Game.msg('🎉 +100 Altın eklendi!');
+    };
+
+    const Net = {
+      peer: null, conn: null, host: false,
+      init: function() {
+        if (typeof Peer === 'undefined') return;
+        const id = 'DOMINO-' + Math.floor(1000 + Math.random() * 9000);
+        this.peer = new Peer(id);
+        this.peer.on('open', function(pid) { document.getElementById('my-id').textContent = pid; });
+        this.peer.on('connection', function(c) {
+          Net.conn = c; Net.host = true; Net.bind(); closeM('m-multi'); Game.startNetHost();
+        });
+      },
+      join: function(rid) {
+        if (!this.peer || !rid) return;
+        this.conn = this.peer.connect(rid.trim().toUpperCase());
+        this.host = false; this.bind();
+      },
+      bind: function() {
+        this.conn.on('open', function() { closeM('m-multi'); Game.msg('🌐 Rakip bağlandı!'); });
+        this.conn.on('data', function(d) {
+          if (d.t === 'SYNC') Game.applySync(d.s);
+          if (d.t === 'MOVE') Game.play(1, d.i, d.side, true);
+          if (d.t === 'DRAW') { Game.hands[1].push(Game.deck.pop()); Game.sync(); Game.render(); }
+          if (d.t === 'PASS') { Game.passes++; Game.next(); }
+        });
+      },
+      send: function(p) { if (this.conn && this.conn.open) this.conn.send(p); }
+    };
+    Net.init();
+
+    document.getElementById('btn-multi').onclick = function() { openM('m-multi'); };
+    document.getElementById('my-id').onclick = function(e) {
+      if (navigator.clipboard) navigator.clipboard.writeText(e.target.textContent);
+      Game.msg('📋 Kod kopyalandı!');
+    };
+    document.getElementById('do-join').onclick = function() { Net.join(document.getElementById('join-id').value); };
+
+    const Game = {
+      mode: 'draw', count: 2, multi: false, scores:,
+      hands: [[], []], deck: [], board: [], L: null, R: null, turn: 0, sel: null, passes: 0,
+
+      init: function() { this.multi = false; this.scores =; this.round(); },
+      startNetHost: function() { this.multi = true; this.count = 2; this.scores =; this.round(); this.sync(); },
+
+      round: function() {
+        this.board = []; this.L = null; this.R = null; this.passes = 0;
+        const d = [];
+        for (let i = 0; i <= 6; i++) {
+          for (let j = i; j <= 6; j++) d.push({ a: i, b: j });
+        }
+        d.sort(function() { return Math.random() - 0.5; });
+        this.hands = [];
+        for (let k = 0; k < this.count; k++) this.hands.push(d.splice(0, 7));
+        this.deck = d;
+        this.turn = 0;
+        this.hud();
+        this.render();
+        this.msg('Sıra sende! Yeşil taşlardan birini seç.');
+      },
+
+      sync: function() {
+        if (!this.multi || !Net.host) return;
+        Net.send({
+          t: 'SYNC',
+          s: { sc: [this.scores[1], this.scores[0]], h: this.hands[1], oc: this.hands[0].length, dk: this.deck, bd: this.board, L: this.L, R: this.R, tr: this.turn === 0 ? 1 : 0 }
+        });
+      },
+
+      applySync: function(s) {
+        this.multi = true; this.scores = s.sc; this.hands[0] = s.h;
+        this.hands[1] = new Array(s.oc).fill({ a: 0, b: 0 });
+        this.deck = s.dk; this.board = s.bd; this.L = s.L; this.R = s.R; this.turn = s.tr;
+        this.hud(); this.render();
+        this.msg(this.turn === 0 ? '🌐 Sıra sende!' : '🌐 Rakip bekleniyor...');
+      },
+
+      can: function(t) {
+        return this.board.length === 0 || t.a === this.L || t.b === this.L || t.a === this.R || t.b === this.R;
+      },
+
+      play: function(p, idx, side, fromNet) {
+        if (this.multi && !Net.host && p === 0 && !fromNet) { Net.send({ t: 'MOVE', i: idx, side: side }); return; }
+        const t = this.hands[p][idx];
+        if (!t || !this.can(t)) return;
+        this.hands[p].splice(idx, 1);
+        this.passes = 0;
+
+        if (this.board.length === 0) {
+          this.board.push({ a: t.a, b: t.b, d: t.a === t.b });
+          this.L = t.a; this.R = t.b;
+        } else {
+          const cL = t.a === this.L || t.b === this.L;
+          const s = side || (cL ? 'left' : 'right');
+          if (s === 'left') {
+            const x = t.b === this.L ? { a: t.a, b: t.b } : { a: t.b, b: t.a };
+            x.d = x.a === x.b; this.board.unshift(x); this.L = x.a;
+          } else {
+            const x = t.a === this.R ? { a: t.a, b: t.b } : { a: t.b, b: t.a };
+            x.d = x.a === x.b; this.board.push(x); this.R = x.b;
+          }
+        }
+
+        if (this.mode === 'fives') {
+          const sum = (this.L || 0) + (this.R || 0);
+          if (sum > 0 && sum % 5 === 0) this.scores[p % 2] += sum;
+        }
+
+        if (this.hands[p].length === 0) {
+          let pts = 0;
+          for (let i = 0; i < this.hands.length; i++) {
+            if (i % 2 !== p % 2) {
+              for (let j = 0; j < this.hands[i].length; j++) pts += this.hands[i][j].a + this.hands[i][j].b;
+            }
+          }
+          this.scores[p % 2] += pts;
+          if (p % 2 === 0) updateCoins(coins + 50);
+          this.hud(); this.render();
+          this.msg(p % 2 === 0 ? '🏆 Kazandın! +' + pts + ' Puan & +50 Altın' : '😔 Rakip kazandı (+' + pts + ' Puan)');
+          setTimeout(function() { Game.round(); }, 2400);
+          return;
+        }
+        this.next();
+      },
+
+      next: function() {
+        this.turn = (this.turn + 1) % this.count;
+        document.getElementById('side-box').style.display = 'none';
+        if (this.multi && Net.host) this.sync();
+        this.render();
+        if (this.turn === 0) this.msg('Sıra sende!');
+        else if (!this.multi) { this.msg('Rakip oynuyor...'); setTimeout(function() { Game.ai(); }, 650); }
+        else this.msg('🌐 Rakip bekleniyor...');
+      },
+
+      ai: function() {
+        let v = [];
+        for (let i = 0; i < this.hands[this.turn].length; i++) {
+          if (this.can(this.hands[this.turn][i])) v.push({ t: this.hands[this.turn][i], i: i });
+        }
+        while (v.length === 0 && this.mode !== 'block' && this.deck.length > 0) {
+          this.hands[this.turn].push(this.deck.pop());
+          v = [];
+          for (let i = 0; i < this.hands[this.turn].length; i++) {
+            if (this.can(this.hands[this.turn][i])) v.push({ t: this.hands[this.turn][i], i: i });
+          }
+        }
+        if (v.length === 0) {
+          this.passes++;
+          if (this.passes >= this.count) { this.round(); return; }
+          this.next(); return;
+        }
+        v.sort(function(a, b) { return (b.t.a + b.t.b) - (a.t.a + a.t.b); });
+        this.play(this.turn, v[0].i);
+      },
+
+      tileEl: function(a, b, h) {
+        const el = document.createElement('div');
+        el.className = 'tile ' + (h ? 'h' : 'v');
+        const map = { 0: [], 1:, 2:, 3:, 4:, 5:, 6: [0, 2, 3, 5, 6, 8] };
+        const nums = [a, b];
+        for (let k = 0; k < 2; k++) {
+          const half = document.createElement('div');
+          half.className = 'half';
+          for (let i = 0; i < 9; i++) {
+            const p = document.createElement('div');
+            if (map[nums[k]].indexOf(i) !== -1) p.className = 'pip';
+            half.appendChild(p);
+          }
+          el.appendChild(half);
+        }
+        return el;
+      },
+
+      render: function() {
+        const opp = document.getElementById('opponents');
+        opp.innerHTML = '';
+        for (let i = 1; i < this.count; i++) {
+          const c = document.createElement('div');
+          c.className = 'p-card' + (this.turn === i ? ' active' : '');
+          const nm = this.multi ? 'Canlı Rakip' : (this.count === 4 ? (i === 2 ? 'Ortağın' : 'Rakip ' + i) : 'Bilgisayar');
+          c.innerHTML = '<div style="font-size:0.8rem;font-weight:700">' + nm + ' (' + this.hands[i].length + ')</div>';
+          const mh = document.createElement('div');
+          mh.className = 'mini-hand';
+          for (let j = 0; j < this.hands[i].length; j++) {
+            const m = document.createElement('div');
+            m.className = 'mini-tile';
+            mh.appendChild(m);
+          }
+          c.appendChild(mh);
+          opp.appendChild(c);
+        }
+
+        const ch = document.getElementById('chain');
+        ch.innerHTML = '';
+        for (let i = 0; i < this.board.length; i++) {
+          ch.appendChild(this.tileEl(this.board[i].a, this.board[i].b, !this.board[i].d));
+        }
+
+        const hd = document.getElementById('hand');
+        hd.innerHTML = '';
+        const my = this.turn === 0;
+        for (let i = 0; i < this.hands[0].length; i++) {
+          const t = this.hands[0][i];
+          const el = this.tileEl(t.a, t.b, false);
+          if (my && this.can(t)) {
+            el.classList.add('playable');
+            el.onclick = (function(idx, tile) {
+              return function() {
+                const cL = tile.a === Game.L || tile.b === Game.L;
+                const cR = tile.a === Game.R || tile.b === Game.R;
+                if (Game.board.length > 0 && cL && cR && Game.L !== Game.R) {
+                  Game.sel = idx;
+Kodu dikkatli kullanın.
+document.getElementById('side-box').style.display = 'flex';
 } else {
-const cL = t.a === this.L || t.b === this.L;
-const s = side || (cL ? 'left' : 'right');
-if (s === 'left') {
-const x = t.b === this.L ? { a: t.a, b: t.b } : { a: t.b, b: t.a };
-x.d = x.a === x.b; this.board.unshift(x); this.L = x.a;
-} else {
-const x = t.a === this.R ? { a: t.a, b: t.b } : { a: t.b, b: t.a };
-x.d = x.a === x.b; this.board.push(x); this.R = x.b;
+Game.play(0, idx, cL ? 'left' : 'right');
 }
-}
-if (this.mode === 'fives') {
-const sum = (this.L || 0) + (this.R || 0);
-if (sum > 0 && sum % 5 === 0) this.scores[p % 2] += sum;
-}
-if (this.hands[p].length === 0) {
-const pts = this.hands.reduce((acc, h, i) => (i % 2 !== p % 2 ? acc + h.reduce((s, x) => s + x.a + x.b, 0) : acc), 0);
-this.scores[p % 2] += pts;
-if (p % 2 === 0) updateCoins(coins + 50);
-this.hud(); this.render();
-this.msg(p % 2 === 0 ? 🏆 Kazandın! +${pts} Puan & +50 Altın : 😔 Rakip kazandı (+${pts} Puan));
-setTimeout(() => this.round(), 2400);
-return;
-}
-this.next();
-},
-next() {
-this.turn = (this.turn + 1) % this.count;
-document.getElementById('side-box').style.display = 'none';
-if (this.multi && Net.host) this.sync();
-this.render();
-if (this.turn === 0) this.msg('Sıra sende!');
-else if (!this.multi) { this.msg('Rakip oynuyor...'); setTimeout(() => this.ai(), 650); }
-else this.msg('🌐 Rakip bekleniyor...');
-},
-ai() {
-let v = this.hands[this.turn].map((t, i) => ({ t, i })).filter(x => this.can(x.t));
-while (v.length === 0 && this.mode !== 'block' && this.deck.length > 0) {
-this.hands[this.turn].push(this.deck.pop());
-v = this.hands[this.turn].map((t, i) => ({ t, i })).filter(x => this.can(x.t));
-}
-if (v.length === 0) {
-this.passes++;
-if (this.passes >= this.count) { this.round(); return; }
-this.next(); return;
-}
-v.sort((a, b) => (b.t.a + b.t.b) - (a.t.a + a.t.b));
-this.play(this.turn, v[0].i);
-},
-tileEl(a, b, h = false) {
-const el = document.createElement('div');
-el.className = tile ${h ? 'h' : 'v'};
-const map = { 0: [], 1:, 2:, 3:, 4:, 5:, 6: [0, 2, 3, 5, 6, 8] };
-[a, b].forEach(n => {
-const half = document.createElement('div'); half.className = 'half';
-for (let i = 0; i < 9; i++) {
-const p = document.createElement('div');
-if (map[n].includes(i)) p.className = 'pip';
-half.appendChild(p);
-}
-el.appendChild(half);
-});
-return el;
-},
-render() {
-const opp = document.getElementById('opponents'); opp.innerHTML = '';
-for (let i = 1; i < this.count; i++) {
-const c = document.createElement('div');
-c.className = p-card ${this.turn === i ? 'active' : ''};
-const nm = this.multi ? 'Canlı Rakip' : (this.count === 4 ? (i === 2 ? 'Ortağın' : Rakip ${i}) : 'Bilgisayar');
-c.innerHTML = <div style="font-size:0.8rem;font-weight:700">${nm} (${this.hands[i].length})</div>;
-const mh = document.createElement('div'); mh.className = 'mini-hand';
-this.hands[i].forEach(() => { const m = document.createElement('div'); m.className = 'mini-tile'; mh.appendChild(m); });
-c.appendChild(mh); opp.appendChild(c);
-}
-const ch = document.getElementById('chain'); ch.innerHTML = '';
-this.board.forEach(x => ch.appendChild(this.tileEl(x.a, x.b, !x.d)));
-const hd = document.getElementById('hand'); hd.innerHTML = '';
-const my = this.turn === 0;
-this.hands[0].forEach((t, i) => {
-const el = this.tileEl(t.a, t.b, false);
-if (my && this.can(t)) {
-el.classList.add('playable');
-el.onclick = () => {
-const cL = t.a === this.L || t.b === this.L, cR = t.a === this.R || t.b === this.R;
-if (this.board.length > 0 && cL && cR && this.L !== this.R) {
-this.sel = i; document.getElementById('side-box').style.display = 'flex';
-} else this.play(0, i, cL ? 'left' : 'right');
 };
+})(i, t);
 }
 hd.appendChild(el);
-});
+}
 document.getElementById('deck').textContent = this.deck.length;
-const has = this.hands[0].some(t => this.can(t));
+const has = this.hands[0].some(function(t) { return Game.can(t); });
 const drw = my && !has && this.mode !== 'block' && this.deck.length > 0;
 document.getElementById('btn-draw').disabled = !drw;
 document.getElementById('btn-pass').disabled = !(my && !has && !drw);
 },
-hud() {
+hud: function() {
 const m = { draw: 'Çekmeli', block: 'Blok', fives: 'Beşli', '101': '101' };
 document.getElementById('sc-us').textContent = this.scores[0];
 document.getElementById('sc-them').textContent = this.scores[1];
 document.getElementById('sc-mode').textContent = m[this.mode];
 },
-msg(t) { document.getElementById('status').textContent = t; }
+msg: function(t) { document.getElementById('status').textContent = t; }
 };
-document.getElementById('btn-draw').onclick = () => {
+document.getElementById('btn-draw').onclick = function() {
 if (Game.multi && !Net.host) { Net.send({ t: 'DRAW' }); return; }
 if (Game.deck.length > 0) { Game.hands[0].push(Game.deck.pop()); if (Game.multi) Game.sync(); Game.render(); }
 };
-document.getElementById('btn-pass').onclick = () => {
+document.getElementById('btn-pass').onclick = function() {
 if (Game.multi && !Net.host) { Net.send({ t: 'PASS' }); return; }
 Game.passes++; Game.next();
 };
-document.getElementById('go-left').onclick = () => Game.play(0, Game.sel, 'left');
-document.getElementById('go-right').onclick = () => Game.play(0, Game.sel, 'right');
-document.getElementById('btn-hint').onclick = () => {
-const i = Game.hands[0].findIndex(t => Game.can(t));
-if (i === -1 || coins < 50) return Game.msg('⚠️ İpucu için 50 Altın gerekli!');
+document.getElementById('go-left').onclick = function() { Game.play(0, Game.sel, 'left'); };
+document.getElementById('go-right').onclick = function() { Game.play(0, Game.sel, 'right'); };
+document.getElementById('btn-hint').onclick = function() {
+let idx = -1;
+for (let i = 0; i < Game.hands[0].length; i++) { if (Game.can(Game.hands[0][i])) { idx = i; break; } }
+if (idx === -1 || coins < 50) return Game.msg('⚠️ İpucu için 50 Altın gerekli!');
 updateCoins(coins - 50);
-document.getElementById('hand').children[i]?.classList.add('hint');
+if (document.getElementById('hand').children[idx]) document.getElementById('hand').children[idx].classList.add('hint');
 };
-document.getElementById('btn-set').onclick = () => openM('m-set');
-document.getElementById('apply-set').onclick = () => {
+document.getElementById('btn-set').onclick = function() { openM('m-set'); };
+document.getElementById('apply-set').onclick = function() {
 Game.mode = document.getElementById('s-mode').value;
 Game.count = parseInt(document.getElementById('s-players').value);
 document.body.setAttribute('data-theme', document.getElementById('s-theme').value);
@@ -407,15 +488,9 @@ Game.init();
 
 
 
----
-
-### 2. GitHub'da Neden Açılmadı? (Mutlaka Kontrol Et)
-Dosyayı yükledikten sonra sitenin açılması için şu 3 kurala dikkat etmelisin:
-
-* **Dosya Adı Tam Olarak `index.html` Olmalı.** Eğer dosyaya `domino.html` veya `Index.html` (büyük I ile) adını verdiysen GitHub Pages ana sayfayı bulamaz ve 404 hatası verir.
-* **GitHub Pages Ayarı Açık Olmalı.** Deponun üst menüsünden **Settings** > sol menüden **Pages** sekmesine tıkla. **Build and deployment** altındaki **Branch** kısmından `main` (veya `master`) dalını seçip **Save** butonuna bas.
-* **Doğru Linke Girmelisin.** GitHub'da dosyaya tıkladığında sadece kodları görürsün. Oyunu oynamak için **Settings > Pages** sayfasının en üstünde beliren **`https://kullaniciadin.github.io/depo-adin/`** şeklindeki canlı web adresine tıklamalısın (Save dedikten sonra linkin aktif olması 1–2 dakika sürer).
+### Kontrol İpucu
+Kaydetmeden önce dosyanın en alt satırının tam olarak `</html>` ile bittiğinden ve ortadaki `<script>` etiketinin yerinde durduğundan emin ol. Ardından **Commit changes** diyerek kaydet ve 30 saniye bekleyip sayfayı yenile (`Ctrl + Shift + R`).
 
 <FollowUp>
-Yukarıdaki kodu yapıştırıp **Settings > Pages** ayarını yaptıktan sonra aldığın bir hata mesajı veya ekranda gördüğün bir sorun olursa paylaşabilirsin.
+Sayfayı yeniledikten sonra oyunun açılıp açılmadığını veya reklam/çok oyunculu bağlantılarla ilgili sormak istediğin bir yer olursa hemen yardımcı olabilirim.
 </FollowUp>
