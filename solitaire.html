@@ -1,1 +1,293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Solitaire — Free Klondike Card Game | Nexus Arcade</title>
+<meta name="description" content="Play free online Klondike Solitaire in your browser. Draw 1 or 3, undo, auto-complete. No download, no login.">
+<script src="nexus-core.js"></script>
+<style>
+:root{--cw:min(11.6vw,92px);--gap:calc(var(--cw)*.12);--border:rgba(148,163,184,.25);--gold:#f59e0b;--accent:#38bdf8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% -10%,#14774f,#0a3b28 60%,#06251a);color:#f8fafc;min-height:100vh;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:manipulation}
+header,.bar{width:100%;max-width:760px;background:rgba(5,15,25,.78);border:1px solid var(--border);border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-weight:900;display:flex;align-items:center;gap:8px}
+.brand a{color:var(--accent);text-decoration:none;font-size:.8rem;border:1px solid var(--border);padding:4px 9px;border-radius:8px}
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:5px 9px;font-size:.78rem;font-weight:800}
+.pill b{color:var(--gold)}
+button,select{font:inherit;color:#fff}
+.btn{padding:7px 11px;border-radius:10px;border:1px solid var(--border);background:#1e293b;font-weight:800;font-size:.8rem;cursor:pointer}
+.btn.go{background:linear-gradient(135deg,#22c55e,#15803d);color:#051309;border:none}
+.btn:disabled{opacity:.4;cursor:default}
+select{background:#090e1a;border:1px solid var(--accent);border-radius:9px;padding:5px 8px;font-size:.78rem;font-weight:800}
+#adTop,#adBot{width:100%;max-width:760px;min-height:0;display:flex;justify-content:center}
+.board{width:calc(var(--cw)*7 + var(--gap)*6);display:flex;flex-direction:column;gap:calc(var(--cw)*.25)}
+.row{display:grid;grid-template-columns:repeat(7,var(--cw));gap:var(--gap)}
+.cell{position:relative;height:calc(var(--cw)*1.4)}
+.cell.ph{border:2px dashed rgba(255,255,255,.28);border-radius:calc(var(--cw)*.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);font-size:calc(var(--cw)*.45)}
+.card{position:absolute;left:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.1);box-shadow:0 2px 4px rgba(0,0,0,.45);cursor:pointer}
+.card.up{background:#fdfdfb;color:#111;border:1px solid #c9c9c4}
+.card.up.red{color:#c62828}
+.card.up b{position:absolute;top:calc(var(--cw)*.03);left:calc(var(--cw)*.07);font-size:calc(var(--cw)*.3);line-height:1.05;font-weight:900;white-space:nowrap}
+.card.up i{position:absolute;right:calc(var(--cw)*.08);bottom:calc(var(--cw)*.04);font-style:normal;font-size:calc(var(--cw)*.6)}
+.card.down{background:repeating-linear-gradient(45deg,#1d4ed8 0 6px,#1e3a8a 6px 12px);border:2px solid #e2e8f0}
+.card.sel{outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 0 12px var(--gold)}
+#win{position:fixed;inset:0;background:rgba(2,6,17,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#win.open{display:flex}
+#win div{background:#0f172a;border:1px solid var(--border);border-radius:18px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:12px;max-width:340px}
+footer{font-size:.75rem;color:rgba(255,255,255,.6)}footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span>♠ SOLITAIRE</span><a href="index.html">Portal</a></div>
+  <div class="hud">
+    <button class="pill" id="btnCard" type="button" style="cursor:pointer">👤 <span id="lblCard"></span></button>
+    <div class="pill"><span id="lblScore"></span>: <b id="vScore">0</b></div>
+    <div class="pill"><span id="lblMoves"></span>: <b id="vMoves">0</b></div>
+    <div class="pill"><span id="lblTime"></span>: <b id="vTime">0:00</b></div>
+    <div class="pill"><span id="lblBest"></span>: <b id="vBest">0</b></div>
+    <select id="langSelect" aria-label="Language"></select>
+  </div>
+</header>
+<div class="bar">
+  <div class="hud">
+    <button class="btn" id="btnUndo" type="button"></button>
+    <select id="drawSel" aria-label="Draw"><option value="1"></option><option value="3"></option></select>
+    <button class="btn" id="btnAuto" type="button" style="display:none"></button>
+  </div>
+  <button class="btn go" id="btnNew" type="button"></button>
+</div>
+<div id="adTop"></div>
+<main class="board" id="board"></main>
+<div id="adBot"></div>
+<footer><a href="privacy.html">Privacy</a></footer>
+<div id="win"><div><div style="font-size:2.4rem">🎉</div><b id="winT" style="font-size:1.2rem"></b><span id="winS" style="color:#94a3b8;font-size:.9rem"></span><button class="btn go" id="btnAgain" type="button"></button></div></div>
 
+<script>
+/* Reklam: AdSense bilgilerini yazınca açılır. XXXX kalırsa hiçbir şey gösterilmez. */
+const AD_CONFIG = { client: "ca-pub-XXXXXXXXXXXXXXXX", top: "0000000000", bottom: "0000000000" };
+
+const SU = ["♠","♥","♦","♣"], RK = [null,"A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const isRed = s => s === 1 || s === 2;
+const TX = {
+  tr: { moves:"Hamle", time:"Süre", d1:"1 kart çek", d3:"3 kart çek", auto:"Otomatik Tamamla", win:"Tebrikler, kazandın!", again:"Yeni Oyun", ask:"Mevcut oyun sıfırlanacak. Devam edilsin mi?" },
+  en: { moves:"Moves", time:"Time", d1:"Draw 1", d3:"Draw 3", auto:"Auto-complete", win:"You won!", again:"New Game", ask:"The current game will be reset. Continue?" }
+};
+const tx = k => (TX[document.documentElement.lang] || TX.en)[k];
+const nc = (k) => (window.NexusCore ? NexusCore.t(k) : k);
+const $ = id => document.getElementById(id);
+const beep = (f, d) => { if (window.NexusCore) NexusCore.beep(f, d || .05, "triangle", .05); };
+
+let G, S = null, draw = 1, secs = 0, timerId = null, started = false, undoStack = [], autoId = null, won = false, lastKey = "", lastT = 0;
+
+function deal() {
+  const d = [];
+  for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ s, r, up: false });
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  const tab = [[],[],[],[],[],[],[]];
+  for (let c = 0; c < 7; c++) for (let k = 0; k <= c; k++) { const x = d.pop(); x.up = (k === c); tab[c].push(x); }
+  G = { stock: d, waste: [], found: [[],[],[],[]], tab, score: 0, moves: 0 };
+  S = null; undoStack = []; secs = 0; started = false; won = false;
+  stopAuto(); clearInterval(timerId); timerId = null;
+  $("win").classList.remove("open");
+  render();
+}
+function startTimer() { if (started) return; started = true; timerId = setInterval(() => { secs++; hud(); }, 1000); }
+function push() { undoStack.push(JSON.stringify(G)); if (undoStack.length > 300) undoStack.shift(); }
+function undo() { if (!undoStack.length || won) return; stopAuto(); G = JSON.parse(undoStack.pop()); S = null; render(); }
+
+const topOf = a => a[a.length - 1];
+function canTab(c, col) { const t = topOf(G.tab[col]); if (!t) return c.r === 13; return t.up && isRed(t.s) !== isRed(c.s) && t.r === c.r + 1; }
+function canFound(c, fi) { const f = G.found[fi]; if (!f.length) return c.r === 1; const t = topOf(f); return t.s === c.s && c.r === t.r + 1; }
+function findFound(c) { for (let i = 0; i < 4; i++) if (canFound(c, i)) return i; return -1; }
+function getCards(f) {
+  if (f.src === "w") return G.waste.length ? [topOf(G.waste)] : [];
+  if (f.src === "f") return G.found[f.fi].length ? [topOf(G.found[f.fi])] : [];
+  return G.tab[f.col].slice(f.idx);
+}
+
+function tryMove(from, dest) {
+  const cards = getCards(from);
+  if (!cards.length) return false;
+  const c = cards[0];
+  if (dest.t === "t") { if (from.src === "t" && from.col === dest.col) return false; if (!canTab(c, dest.col)) return false; }
+  else { if (cards.length !== 1 || !canFound(c, dest.fi)) return false; }
+  push(); startTimer();
+  let pts = 0;
+  if (from.src === "w") { G.waste.pop(); pts += dest.t === "f" ? 10 : 5; }
+  else if (from.src === "f") { G.found[from.fi].pop(); if (dest.t === "t") pts -= 15; }
+  else {
+    G.tab[from.col].splice(from.idx);
+    const t = topOf(G.tab[from.col]);
+    if (t && !t.up) { t.up = true; pts += 5; }
+    if (dest.t === "f") pts += 10;
+  }
+  if (dest.t === "t") G.tab[dest.col].push(...cards); else G.found[dest.fi].push(c);
+  G.score = Math.max(0, G.score + pts); G.moves++; S = null;
+  beep(dest.t === "f" ? 760 : 560);
+  render(); checkWin();
+  return true;
+}
+function autoFrom(from) {
+  const cs = getCards(from);
+  if (cs.length !== 1) return false;
+  const fi = findFound(cs[0]);
+  return fi >= 0 ? tryMove(from, { t: "f", fi }) : false;
+}
+function isDbl(key) { const n = Date.now(), r = key === lastKey && n - lastT < 350; lastKey = key; lastT = n; return r; }
+
+function clickStock() {
+  if (won) return;
+  if (!G.stock.length && !G.waste.length) return;
+  push(); startTimer(); S = null;
+  if (G.stock.length) {
+    for (let i = 0; i < draw && G.stock.length; i++) { const c = G.stock.pop(); c.up = true; G.waste.push(c); }
+  } else {
+    while (G.waste.length) { const c = G.waste.pop(); c.up = false; G.stock.push(c); }
+    G.score = Math.max(0, G.score - (draw === 1 ? 100 : 20));
+  }
+  G.moves++; beep(380); render();
+}
+function clickWaste() {
+  if (won || !G.waste.length) return;
+  if (isDbl("w") && autoFrom({ src: "w" })) return;
+  S = (S && S.src === "w") ? null : { src: "w" };
+  render();
+}
+function clickTab(col, idx) {
+  if (won) return;
+  const column = G.tab[col];
+  if (idx >= 0 && idx === column.length - 1 && column[idx].up && isDbl("t" + col + "_" + idx)) {
+    if (autoFrom({ src: "t", col, idx })) return;
+  }
+  if (S && S.src === "t" && S.col === col && S.idx === idx) { S = null; render(); return; }
+  if (S && tryMove(S, { t: "t", col })) return;
+  if (!column.length || idx < 0) { S = null; render(); return; }
+  const c = column[idx];
+  if (!c.up) {
+    if (idx === column.length - 1) { push(); startTimer(); c.up = true; G.score += 5; G.moves++; S = null; beep(440); render(); }
+    return;
+  }
+  S = { src: "t", col, idx }; render();
+}
+function clickFound(fi) {
+  if (won) return;
+  if (S && tryMove(S, { t: "f", fi })) return;
+  S = (G.found[fi].length && !(S && S.src === "f" && S.fi === fi)) ? { src: "f", fi } : null;
+  render();
+}
+
+function checkWin() {
+  if (!G.found.every(f => f.length === 13)) return;
+  won = true; clearInterval(timerId); stopAuto();
+  const bonus = Math.max(0, 700 - secs), total = G.score + bonus;
+  if (window.NexusCore) NexusCore.recordMatchResult("solitaire", true, total);
+  $("winT").textContent = tx("win");
+  $("winS").textContent = nc("score") + ": " + total;
+  $("win").classList.add("open");
+  beep(880, .2);
+}
+const canAuto = () => !won && !G.stock.length && !G.waste.length && G.tab.every(c => c.every(x => x.up));
+function stopAuto() { if (autoId) { clearInterval(autoId); autoId = null; } }
+function autoRun() {
+  if (autoId || !canAuto()) return;
+  autoId = setInterval(() => {
+    let moved = false;
+    for (let c = 0; c < 7 && !moved; c++) {
+      const col = G.tab[c];
+      if (!col.length) continue;
+      const fi = findFound(topOf(col));
+      if (fi >= 0) moved = tryMove({ src: "t", col: c, idx: col.length - 1 }, { t: "f", fi });
+    }
+    if (!moved || won) stopAuto();
+  }, 110);
+}
+
+function cardHTML(c, style, click, cls) {
+  if (!c.up) return `<div class="card down ${cls || ""}" style="${style}" onclick="event.stopPropagation();${click}"></div>`;
+  return `<div class="card up ${isRed(c.s) ? "red" : ""} ${cls || ""}" style="${style}" onclick="event.stopPropagation();${click}"><b>${RK[c.r]}${SU[c.s]}</b><i>${SU[c.s]}</i></div>`;
+}
+function render() {
+  let h = '<div class="row">';
+  // Stok
+  h += G.stock.length ? `<div class="cell">${cardHTML({ up: false }, "top:0", "clickStock()")}</div>`
+                      : `<div class="cell ph" onclick="clickStock()">⟲</div>`;
+  // Atık (3'lü çekişte son 3 kart yelpaze)
+  h += '<div class="cell ph" style="border-color:transparent">';
+  const wv = G.waste.slice(-(draw === 3 ? 3 : 1));
+  wv.forEach((c, i) => {
+    const isTop = i === wv.length - 1;
+    h += cardHTML(c, `left:calc(var(--cw)*${draw === 3 ? i * 0.28 : 0});top:0`, isTop ? "clickWaste()" : "void 0", isTop && S && S.src === "w" ? "sel" : "");
+  });
+  h += "</div>";
+  h += '<div class="cell" style="visibility:hidden"></div>';
+  for (let i = 0; i < 4; i++) {
+    const f = G.found[i];
+    h += f.length ? `<div class="cell">${cardHTML(topOf(f), "top:0", `clickFound(${i})`, S && S.src === "f" && S.fi === i ? "sel" : "")}</div>`
+                  : `<div class="cell ph" onclick="clickFound(${i})">A</div>`;
+  }
+  h += '</div><div class="row">';
+  for (let c = 0; c < 7; c++) {
+    const col = G.tab[c];
+    let y = 0, inner = "";
+    col.forEach((card, idx) => {
+      const selc = S && S.src === "t" && S.col === c && idx >= S.idx ? "sel" : "";
+      inner += cardHTML(card, `top:calc(var(--cw)*${y.toFixed(2)})`, `clickTab(${c},${idx})`, selc);
+      y += card.up ? 0.3 : 0.16;
+    });
+    const hgt = col.length ? (y - (col[col.length - 1].up ? 0.3 : 0.16) + 1.4) : 1.4;
+    h += col.length ? `<div class="cell" style="height:calc(var(--cw)*${hgt.toFixed(2)})">${inner}</div>`
+                    : `<div class="cell ph" onclick="clickTab(${c},-1)">K</div>`;
+  }
+  h += "</div>";
+  $("board").innerHTML = h;
+  $("btnAuto").style.display = canAuto() ? "" : "none";
+  hud();
+}
+function hud() {
+  const best = window.NexusCore ? (NexusCore.getProfile().bestScores.solitaire || 0) : 0;
+  $("vScore").textContent = G.score; $("vMoves").textContent = G.moves;
+  $("vTime").textContent = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+  $("vBest").textContent = best;
+  $("btnUndo").disabled = !undoStack.length;
+}
+function applyLang() {
+  $("lblCard").textContent = nc("profile"); $("lblScore").textContent = nc("score"); $("lblBest").textContent = nc("best");
+  $("lblMoves").textContent = tx("moves"); $("lblTime").textContent = tx("time");
+  $("btnUndo").textContent = nc("undo"); $("btnNew").textContent = nc("newGame");
+  $("btnAuto").textContent = tx("auto"); $("btnAgain").textContent = tx("again");
+  $("drawSel").options[0].textContent = tx("d1"); $("drawSel").options[1].textContent = tx("d3");
+}
+function confirmNew() { if (started && !won && !confirm(tx("ask"))) return false; return true; }
+
+function mountAds() {
+  if (!AD_CONFIG.client || AD_CONFIG.client.indexOf("XXXX") >= 0) return;
+  const s = document.createElement("script");
+  s.async = true; s.crossOrigin = "anonymous";
+  s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + AD_CONFIG.client;
+  document.head.appendChild(s);
+  [["adTop", AD_CONFIG.top], ["adBot", AD_CONFIG.bottom]].forEach(([id, slot]) => {
+    $(id).innerHTML = '<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="' + AD_CONFIG.client + '" data-ad-slot="' + slot + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+  });
+}
+
+$("btnUndo").onclick = undo;
+$("btnNew").onclick = () => { if (confirmNew()) deal(); };
+$("btnAgain").onclick = deal;
+$("btnAuto").onclick = autoRun;
+$("btnCard").onclick = () => { if (window.NexusCore) NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData()); };
+$("drawSel").onchange = e => { if (confirmNew()) { draw = +e.target.value; deal(); } else e.target.value = String(draw); };
+if (window.NexusCore) {
+  NexusCore.renderLangSelect($("langSelect"));
+  window.addEventListener("ync:langchange", () => { applyLang(); hud(); });
+  window.addEventListener("ync:profilechange", hud);
+}
+applyLang();
+deal();
+mountAds();
+</script>
+</body>
+</html>
