@@ -3,6 +3,8 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Carrom Masası</title>
+<meta name="google-adsense-account" content="ca-pub-9006847513005118">
+<script async src="https://googlesyndication.com" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;font-family:'Segoe UI','Trebuchet MS',system-ui,sans-serif}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation}
@@ -55,7 +57,6 @@ const SP=()=>window.FAST||1,sleep=ms=>new Promise(r=>setTimeout(r,ms/SP()));
 function beep(f,d,v){if(!CFG.snd)return;try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();const o=AX.createOscillator(),g=AX.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.0005,AX.currentTime+(d||.06));o.connect(g);g.connect(AX.destination);o.start();o.stop(AX.currentTime+(d||.06))}catch(e){}}
 const say=t=>{$('status').textContent=t};
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800)}
-// ---------- kurulum ----------
 function newCoins(){const a=[];const add=(x,y,c)=>a.push({x,y,vx:0,vy:0,c,r:R,m:1,alive:true});
  add(W/2,W/2,'q');
  for(let i=0;i<6;i++){const t=Math.PI/6+i*Math.PI/3;add(W/2+Math.cos(t)*34,W/2+Math.sin(t)*34,i%2?'b':'w')}
@@ -73,7 +74,6 @@ function newTurn(p,first){S.turn=p;S.phase='place';S.aim=null;const st=S.st;st.a
  if(S.mode=='practice')say('Antrenman: istediğin gibi vur');
  else say(S.bot[p]?S.names[p]+' düşünüyor...':'🎯 '+S.names[p]+': yeri ayarla, strikera basılı tutup geri çek');
  if(S.bot[p])botPlay(S)}
-// ---------- fizik ----------
 function bodies(){const b=S.coins.filter(c=>c.alive);if(S.st.active)b.push(S.st);return b}
 function physics(){const N=4;
  for(let s=0;s<N;s++){const bs=bodies();
@@ -89,108 +89,104 @@ const moving=()=>bodies().some(b=>Math.hypot(b.vx,b.vy)>.04);
 function shoot(vx,vy){if(S.phase=='moving'||S.over)return;S.phase='moving';S.aim=null;S.st.vx=vx;S.st.vy=vy;S.shot={pocketed:[],striker:0};$('pos').disabled=true;say('...');beep(260,.08,.08)}
 function respot(c){const spots=[[0,0]];for(let r=1;r<8;r++)for(let k=0;k<8*r;k++)spots.push([Math.cos(k/(8*r)*6.283)*r*14,Math.sin(k/(8*r)*6.283)*r*14]);
  for(const s of spots){const x=W/2+s[0],y=W/2+s[1];if(!S.coins.some(o=>o!==c&&o.alive&&Math.hypot(o.x-x,o.y-y)<2*R+1)&&!(S.st.active&&Math.hypot(S.st.x-x,S.st.y-y)<R+SR+1)){c.x=x;c.y=y;c.vx=c.vy=0;c.alive=true;return}}c.x=W/2;c.y=W/2;c.alive=true}
-// ---------- kurallar ----------
 const VAL={w:20,b:10,q:50};
 function resolve(){
  const sh=S.shot,p=S.turn,me=S.col[p],pk=sh.pocketed,BW=S.type=='bw';let cont=false;
  if(S.mode=='practice'){pk.forEach(c=>{S.potted[c.c]++;S.score[0]+=VAL[c.c]});if(sh.striker)toast('Striker cebe girdi');if(!S.coins.some(c=>c.alive)){win(0);return}return newTurn(0)}
  if(BW){
-  const own=pk.filter(c=>c.c==me),opp=pk.filter(c=>c.c!='q'&&c.c!=me),q=pk.find(c=>c.c=='q');
-  if(sh.striker){pk.forEach(respot);const mine=S.coins.filter(c=>!c.alive&&c.c==me);if(mine.length){respot(mine[mine.length-1]);S.potted[me]--}
-   if(S.queenPend&&S.queenPend.by==p){respot(S.queenPend.coin);S.queenPend=null}
-   toast('Faul! Taşlar geri kondu, sıra rakipte');return endTurn()}
-  own.forEach(c=>S.potted[me]++);opp.forEach(c=>S.potted[c.c]++);
-  if(q){if(own.length){S.potted.q=1;S.queenPend=null}else{S.queenPend={by:p,coin:q};toast('Vezir cepte: örtmek için kendi taşını at!')}cont=true}
-  else if(S.queenPend&&S.queenPend.by==p){if(own.length){S.potted.q=1;S.queenPend=null;toast('Vezir örtüldü! 👑')}else{respot(S.queenPend.coin);S.queenPend=null;toast('Vezir örtülemedi, geri kondu')}}
-  if(own.length)cont=true;
-  const qOn=S.coins.find(c=>c.c=='q').alive,pend=!!S.queenPend;
-  for(const q2 of [0,1])if(S.potted[S.col[q2]]>=9&&!qOn&&!pend){return win(q2)}
-  hud();return cont?newTurn(p):endTurn()}
- // serbest mod
- if(sh.striker){S.score[p]=Math.max(0,S.score[p]-10);pk.forEach(c=>respot(c));toast('Faul! -10 puan, taşlar geri kondu');return endTurn()}
- pk.forEach(c=>{S.score[p]+=VAL[c.c]});if(pk.length)cont=true;
- if(!S.coins.some(c=>c.alive))return win(S.score[0]>=S.score[1]?0:1);
- hud();return cont?newTurn(p):endTurn()}
+const own=pk.filter(c=>c.c==me),opp=pk.filter(c=>c.c!='q'&&c.c!=me),q=pk.find(c=>c.c=='q');
+if(sh.striker){pk.forEach(respot);const mine=S.coins.filter(c=>!c.alive&&c.c==me);if(mine.length){respot(mine[mine.length-1]);S.potted[me]--}
+if(S.queenPend&&S.queenPend.by==p){respot(S.queenPend.coin);S.queenPend=null}
+toast('Faul! Taşlar geri kondu, sıra rakipte');return endTurn()}
+own.forEach(c=>S.potted[me]++);opp.forEach(c=>S.potted[c.c]++);
+if(q){if(own.length){S.potted.q=1;S.queenPend=null}else{S.queenPend={by:p,coin:q};toast('Vezir cepte: örtmek için kendi taşını at!')}cont=true}
+else if(S.queenPend&&S.queenPend.by==p){if(own.length){S.potted.q=1;S.queenPend=null;toast('Vezir örtüldü! 👑')}else{respot(S.queenPend.coin);S.queenPend=null;toast('Vezir örtülemedi, geri kondu')}}
+if(own.length)cont=true;
+const qOn=S.coins.find(c=>c.c=='q').alive,pend=!!S.queenPend;
+for(const q2 of [0,1])if(S.potted[S.col[q2]]>=9&&!qOn&&!pend){return win(q2)}
+hud();return cont?newTurn(p):endTurn()}
+if(sh.striker){S.score[p]=Math.max(0,S.score[p]-10);pk.forEach(c=>respot(c));toast('Faul! -10 puan, taşlar geri kondu');return endTurn()}
+pk.forEach(c=>{S.score[p]+=VAL[c.c]});if(pk.length)cont=true;
+if(!S.coins.some(c=>c.alive))return win(S.score[0]>=S.score[1]?0:1);
+hud();return cont?newTurn(p):endTurn()}
 function endTurn(){newTurn(S.mode=='practice'?0:1-S.turn)}
 function win(w){S.over=1;hud();const e=$('ecard'),mine=w==0||(S.mode=='duo');
- e.innerHTML='<h2>'+(w==0&&!S.bot[0]||S.mode=='duo'?'🏆 '+S.names[w]+' KAZANDI!':(w==0?'🏆 TEBRİKLER! KAZANDIN!':'🏁 OYUN BİTTİ'))+'</h2><div style="text-align:center;font-size:17px">'+(S.mode=='practice'?'Antrenman bitti, puanın: '+S.score[0]:(S.type=='bw'?'Siyah-Beyaz: '+S.names[0]+' '+S.potted.w+' – '+S.potted.b+' '+S.names[1]:'Serbest: '+S.names[0]+' '+S.score[0]+' – '+S.score[1]+' '+S.names[1]))+'</div>';
- const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn g" id="again">Tekrar Oyna</button><button class="btn" id="tomenu">Menü</button>';e.appendChild(b);
- const id=S.id;setTimeout(()=>{if(S.id!==id)return;$('end').style.display='flex';$('again').onclick=()=>{$('end').style.display='none';start()};$('tomenu').onclick=()=>{$('end').style.display='none';showMenu()}},900);
- if(w==0){confetti();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*160))}}
-function confetti(){const C=['#ffd23f','#ff4fa3','#3bf0ff','#7dff3b','#ff7a1f','#b388ff','#fff'];for(let i=0;i<110;i++){const p=document.createElement('i');p.className='cf';p.style.cssText='left:'+Math.random()*100+'vw;width:'+(6+Math.random()*8)+'px;height:'+(10+Math.random()*10)+'px;background:'+C[i%7]+';animation-duration:'+(2.5+Math.random()*2.5)+'s;animation-delay:'+Math.random()*1.2+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),7000)}}
-// ---------- bot ----------
-function clearSeg(ax,ay,bx,by,skip,rad){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1;for(const c of S.coins){if(!c.alive||skip.includes(c))continue;let t=((c.x-ax)*dx+(c.y-ay)*dy)/L2;t=Math.max(0,Math.min(1,t));if(Math.hypot(c.x-(ax+dx*t),c.y-(ay+dy*t))<rad)return false}return true}
+e.innerHTML=''+(w==0&&!S.bot[0]||S.mode=='duo'?'🏆 '+S.names[w]+' KAZANDI!':(w==0?'🏆 TEBRİKLER! KAZANDIN!':'🏁 OYUN BİTTİ'))+''+(S.mode=='practice'?'Antrenman bitti, puanın: '+S.score[0]:(S.type=='bw'?'Siyah-Beyaz: '+S.names[0]+' '+S.potted.w+' – '+S.potted.b+' '+S.names[1]:'Serbest: '+S.names[0]+' '+S.score[0]+' – '+S.score[1]+' '+S.names[1]))+'';
+const b=document.createElement('div');b.className='row';b.innerHTML='Tekrar OynaMenü';e.appendChild(b);
+const id=S.id;setTimeout(()=>{if(S.id!==id)return;$('end').style.display='flex';$('again').onclick=()=>{$('end').style.display='none';start()};$('tomenu').onclick=()=>{$('end').style.display='none';showMenu()}},900);
+if(w==0){confetti();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18),i160))}}
+function confetti(){const C=['#ffd23f','#ff4fa3','#3bf0ff','#7dff3b','#ff7a1f','#b388ff','#fff'];for(let i=0;i<110;i++){const p=document.createElement('i');p.className='cf';p.style.cssText='left:'+Math.random()100+'vw;width:'+(6+Math.random()8)+'px;height:'+(10+Math.random()10)+'px;background:'+C[i%7]+';animation-duration:'+(2.5+Math.random()2.5)+'s;animation-delay:'+Math.random()1.2+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),7000)}}
+function clearSeg(ax,ay,bx,by,skip,rad){const dx=bx-ax,dy=by-ay,L2=dxdx+dydy||1;for(const c of S.coins){if(!c.alive||skip.includes(c))continue;let t=((c.x-ax)dx+(c.y-ay)dy)/L2;t=Math.max(0,Math.min(1,t));if(Math.hypot(c.x-(ax+dxt),c.y-(ay+dyt))<rad)return false}return true}
 function botChoose(G){const p=G.turn,me=G.col[p],base=BASE[p],tg=G.coins.filter(c=>c.alive&&(G.type=='bw'?(c.c==me||c.c=='q'):true));
- let best=null;
- for(let k=0;k<11;k++){const sx=XR[0]+(XR[1]-XR[0])*k/10;
-  for(const c of tg)for(const pk of PK){let ux=pk[0]-c.x,uy=pk[1]-c.y;const dc=Math.hypot(ux,uy);ux/=dc;uy/=dc;
-   const gx=c.x-ux*(R+SR),gy=c.y-uy*(R+SR);if(gx<A+SR||gx>B-SR||gy<A+SR||gy>B-SR)continue;
-   const vx=gx-sx,vy=gy-base,d1=Math.hypot(vx,vy),cos=(vx*ux+vy*uy)/d1;if(cos<.25)continue;
-   if(p==0?vy>-5:vy<5)continue;
-   if(!clearSeg(sx,base,gx,gy,[c],R+SR-2)||!clearSeg(c.x,c.y,pk[0],pk[1],[c],2*R-3))continue;
-   const cost=d1+dc*.8+(1-cos)*320-(c.c=='q'?60:0)-(G.type=='free'?VAL[c.c]:0)*.5;
-   if(!best||cost<best.cost)best={cost,sx,gx,gy,d1,dc}}}
- const err=({kolay:7,orta:3.5,zor:1.2})[CFG.diff]*(Math.random()+Math.random()-1)*Math.PI/180;
- if(!best){const sx=XR[0]+Math.random()*(XR[1]-XR[0]);const a=Math.atan2(W/2-base,W/2-sx)+err*2;return{sx,vx:Math.cos(a)*18,vy:Math.sin(a)*18}}
- const a=Math.atan2(best.gy-base,best.gx-best.sx)+err,v=Math.max(9,Math.min(30,.045*(best.d1+best.dc*1.2)+7));
- return{sx:best.sx,vx:Math.cos(a)*v,vy:Math.sin(a)*v}}
+let best=null;
+for(let k=0;k<11;k++){const sx=XR[0]+(XR[1]-XR[0])k/10;
+for(const c of tg)for(const pk of PK){let ux=pk[0]-c.x,uy=pk[1]-c.y;const dc=Math.hypot(ux,uy);ux/=dc;uy/=dc;
+const gx=c.x-ux(R+SR),gy=c.y-uy(R+SR);if(gx<A+SR||gx>B-SR||gy<A+SR||gy>B-SR)continue;
+const vx=gx-sx,vy=gy-base,d1=Math.hypot(vx,vy),cos=(vxux+vyuy)/d1;if(cos<.25)continue;
+if(p==0?vy>-5:vy<5)continue;
+if(!clearSeg(sx,base,gx,gy,[c],R+SR-2)||!clearSeg(c.x,c.y,pk[0],pk[1],[c],2R-3))continue;
+const cost=d1+dc*.8+(1-cos)320-(c.c=='q'?60:0)-(G.type=='free'?VAL[c.c]:0).5;
+if(!best||cost<best.cost)best={cost,sx,gx,gy,d1,dc}}}
+const err=({kolay:7,orta:3.5,zor:1.2})[CFG.diff](Math.random()+Math.random()-1)Math.PI/180;
+if(!best){const sx=XR[0]+Math.random()(XR[1]-XR[0]);const a=Math.atan2(W/2-base,W/2-sx)+err2;return{sx,vx:Math.cos(a)18,vy:Math.sin(a)18}}
+const a=Math.atan2(best.gy-base,best.gx-best.sx)+err,v=Math.max(9,Math.min(30,.045(best.d1+best.dc1.2)+7));
+return{sx:best.sx,vx:Math.cos(a)v,vy:Math.sin(a)v}}
 async function botPlay(G){await sleep(700);if(G!==S||G.over)return;const ch=botChoose(G),x0=G.st.x,t0=performance.now();
- await new Promise(r=>{(function f(n){const k=Math.min(1,(n-t0)*SP()/450);G.st.x=x0+(ch.sx-x0)*k;if(k<1&&G===S)requestAnimationFrame(f);else r()})(t0)});
- if(G!==S||G.over)return;G.aim={vx:ch.vx,vy:ch.vy,bot:1};await sleep(550);if(G!==S||G.over)return;shoot(ch.vx,ch.vy)}
-// ---------- çizim ----------
+await new Promise(r=>{(function f(n){const k=Math.min(1,(n-t0)SP()/450);G.st.x=x0+(ch.sx-x0)k;if(k<1&&G===S)requestAnimationFrame(f);else r()})(t0)});
+if(G!==S||G.over)return;G.aim={vx:ch.vx,vy:ch.vy,bot:1};await sleep(550);if(G!==S||G.over)return;shoot(ch.vx,ch.vy)}
 function ray(x,y,dx,dy){let best=null,L=Math.hypot(dx,dy);dx/=L;dy/=L;
- for(const c of S.coins){if(!c.alive)continue;const mx=c.x-x,my=c.y-y,t=mx*dx+my*dy;if(t<0)continue;const d2=mx*mx+my*my-t*t,rr=R+SR;if(d2>rr*rr)continue;const th=t-Math.sqrt(rr*rr-d2);if(th>0&&(!best||th<best.t))best={t:th,c}}
- let tw=1e9;if(dx>0)tw=Math.min(tw,(B-SR-x)/dx);if(dx<0)tw=Math.min(tw,(A+SR-x)/dx);if(dy>0)tw=Math.min(tw,(B-SR-y)/dy);if(dy<0)tw=Math.min(tw,(A+SR-y)/dy);
- const t=best&&best.t<tw?best.t:tw;return{x:x+dx*t,y:y+dy*t,hit:best&&best.t<tw?best.c:null}}
+for(const c of S.coins){if(!c.alive)continue;const mx=c.x-x,my=c.y-y,t=mxdx+mydy;if(t<0)continue;const d2=mxmx+mymy-tt,rr=R+SR;if(d2>rrrr)continue;const th=t-Math.sqrt(rrrr-d2);if(th>0&&(!best||th<best.t))best={t:th,c}}
+let tw=1e9;if(dx>0)tw=Math.min(tw,(B-SR-x)/dx);if(dx<0)tw=Math.min(tw,(A+SR-x)/dx);if(dy>0)tw=Math.min(tw,(B-SR-y)/dy);if(dy<0)tw=Math.min(tw,(A+SR-y)/dy);
+const t=best&&best.t<tw?best.t:tw;return{x:x+dxt,y:y+dyt,hit:best&&best.t<tw?best.c:null}}
 function disc(x,y,r,fill,stroke,ring){ctx.fillStyle='#0004';ctx.beginPath();ctx.arc(x+2,y+3,r,0,7);ctx.fill();ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
- if(ring){ctx.strokeStyle=ring;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r*.62,0,7);ctx.stroke()}}
+if(ring){ctx.strokeStyle=ring;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r.62,0,7);ctx.stroke()}}
 function draw(){
- requestAnimationFrame(draw);const th=TH[CFG.theme];
- if(S&&S.phase=='moving'){for(let i=0;i<SP();i++){physics();if(!moving()){const G=S;G.phase='resolve';setTimeout(()=>{if(G===S)resolve()},350/SP());break}}}
- ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);ctx.clearRect(0,0,W,W);
- const g=ctx.createLinearGradient(0,0,W,W);g.addColorStop(0,th.frame[0]);g.addColorStop(1,th.frame[1]);ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,W,34):ctx.rect(0,0,W,W);ctx.fill();
- ctx.fillStyle=th.surf;ctx.fillRect(A,A,B-A,B-A);ctx.strokeStyle=th.line;ctx.lineWidth=3;ctx.strokeRect(A+2,A+2,B-A-4,B-A-4);
- ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,W/2,78,0,7);ctx.stroke();ctx.beginPath();ctx.arc(W/2,W/2,8,0,7);ctx.fillStyle='#c0392b';ctx.fill();
- for(const by of BASE){ctx.strokeStyle=th.line;ctx.beginPath();ctx.moveTo(XR[0],by-SR-4);ctx.lineTo(XR[1],by-SR-4);ctx.moveTo(XR[0],by+SR+4);ctx.lineTo(XR[1],by+SR+4);ctx.stroke();for(const x of XR){ctx.beginPath();ctx.arc(x,by,SR+4,0,7);ctx.fillStyle='#c0392b33';ctx.fill();ctx.stroke()}}
- PK.forEach(([x,y],i)=>{const sx=i%2?-1:1,sy=i>1?-1:1;ctx.strokeStyle=th.line;ctx.beginPath();ctx.moveTo(x+sx*60,y+sy*60);ctx.lineTo(x+sx*150,y+sy*150);ctx.stroke();const q=ctx.createRadialGradient(x,y,4,x,y,PR);q.addColorStop(0,'#000');q.addColorStop(1,'#222');ctx.fillStyle=q;ctx.beginPath();ctx.arc(x,y,PR,0,7);ctx.fill();ctx.strokeStyle='#0008';ctx.stroke()});
- if(!S)return;
- for(const c of S.coins){if(!c.alive)continue;if(c.c=='w')disc(c.x,c.y,R,'#f7f2e4','#b8ad95','#d8cfb8');else if(c.c=='b')disc(c.x,c.y,R,'#2d2d2d','#000','#666');else disc(c.x,c.y,R,'#d93030','#7a1010','#ffb3b3')}
- const st=S.st;
- if(st.active){const sc=S.turn==0?['#6ec6ff','#1565c0']:['#ff9ec7','#c2185b'];const a=S.aim;
-  if(S.phase=='place'||a){let dx,dy;if(a){dx=a.vx;dy=a.vy}else{dx=0;dy=S.turn==0?-1:1}
-   if(a){const L=Math.hypot(dx,dy);if(L>1){const r=ray(st.x,st.y,dx,dy);ctx.setLineDash([10,8]);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(st.x,st.y);ctx.lineTo(r.x,r.y);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#ffffffaa';ctx.beginPath();ctx.arc(r.x,r.y,SR,0,7);ctx.stroke();
-    if(r.hit){const nx=r.hit.x-r.x,ny=r.hit.y-r.y,nl=Math.hypot(nx,ny);ctx.strokeStyle='#ffe600';ctx.beginPath();ctx.moveTo(r.hit.x,r.hit.y);ctx.lineTo(r.hit.x+nx/nl*70,r.hit.y+ny/nl*70);ctx.stroke()}
-    const pw=Math.min(1,L/30);ctx.fillStyle='#0008';ctx.fillRect(st.x-40,st.y+(S.turn==0?34:-44),80,9);ctx.fillStyle=pw>.75?'#ff5252':'#7be04a';ctx.fillRect(st.x-40,st.y+(S.turn==0?34:-44),80*pw,9)}}}
-  const gr=ctx.createRadialGradient(st.x-6,st.y-6,2,st.x,st.y,SR);gr.addColorStop(0,'#fff');gr.addColorStop(.4,sc[0]);gr.addColorStop(1,sc[1]);disc(st.x,st.y,SR,gr,'#fff','#ffffff88')}}
-// ---------- giriş ----------
+requestAnimationFrame(draw);const th=TH[CFG.theme];
+if(S&&S.phase=='moving'){for(let i=0;i<SP();i++){physics();if(!moving()){const G=S;G.phase='resolve';setTimeout(()=>{if(G===S)resolve()},350/SP());break}}}
+ctx.setTransform(dprscale,0,0,dprscale,0,0);ctx.clearRect(0,0,W,W);
+const g=ctx.createLinearGradient(0,0,W,W);g.addColorStop(0,th.frame[0]);g.addColorStop(1,th.frame[1]);ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,W,34):ctx.rect(0,0,W,W);ctx.fill();
+ctx.fillStyle=th.surf;ctx.fillRect(A,A,B-A,B-A);ctx.strokeStyle=th.line;ctx.lineWidth=3;ctx.strokeRect(A+2,A+2,B-A-4,B-A-4);
+ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,W/2,78,0,7);ctx.stroke();ctx.beginPath();ctx.arc(W/2,W/2,8,0,7);ctx.fillStyle='#c0392b';ctx.fill();
+for(const by of BASE){ctx.strokeStyle=th.line;ctx.beginPath();ctx.moveTo(XR[0],by-SR-4);ctx.lineTo(XR[1],by-SR-4);ctx.moveTo(XR[0],by+SR+4);ctx.lineTo(XR[1],by+SR+4);ctx.stroke();for(const x of XR){ctx.beginPath();ctx.arc(x,by,SR+4,0,7);ctx.fillStyle='#c0392b33';ctx.fill();ctx.stroke()}}
+PK.forEach(([x,y],i)=>{const sx=i%2?-1:1,sy=i>1?-1:1;ctx.strokeStyle=th.line;ctx.beginPath();ctx.moveTo(x+sx60,y+sy60);ctx.lineTo(x+sx150,y+sy150);ctx.stroke();const q=ctx.createRadialGradient(x,y,4,x,y,PR);q.addColorStop(0,'#000');q.addColorStop(1,'#222');ctx.fillStyle=q;ctx.beginPath();ctx.arc(x,y,PR,0,7);ctx.fill();ctx.strokeStyle='#0008';ctx.stroke()});
+if(!S)return;
+for(const c of S.coins){if(!c.alive)continue;if(c.c=='w')disc(c.x,c.y,R,'#f7f2e4','#b8ad95','#d8cfb8');else if(c.c=='b')disc(c.x,c.y,R,'#2d2d2d','#000','#666');else disc(c.x,c.y,R,'#d93030','#7a1010','#ffb3b3')}
+const st=S.st;
+if(st.active){const sc=S.turn==0?['#6ec6ff','#1565c0']:['#ff9ec7','#c2185b'];const a=S.aim;
+if(S.phase=='place'||a){let dx,dy;if(a){dx=a.vx;dy=a.vy}else{dx=0;dy=S.turn==0?-1:1}
+if(a){const L=Math.hypot(dx,dy);if(L>1){const r=ray(st.x,st.y,dx,dy);ctx.setLineDash([10,8]);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(st.x,st.y);ctx.lineTo(r.x,r.y);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#ffffffaa';ctx.beginPath();ctx.arc(r.x,r.y,SR,0,7);ctx.stroke();
+if(r.hit){const nx=r.hit.x-r.x,ny=r.hit.y-r.y,nl=Math.hypot(nx,ny);ctx.strokeStyle='#ffe600';ctx.beginPath();ctx.moveTo(r.hit.x,r.hit.y);ctx.lineTo(r.hit.x+nx/nl70,r.hit.y+ny/nl70);ctx.stroke()}
+const pw=Math.min(1,L/30);ctx.fillStyle='#0008';ctx.fillRect(st.x-40,st.y+(S.turn==0?34:-44),80,9);ctx.fillStyle=pw>.75?'#ff5252':'#7be04a';ctx.fillRect(st.x-40,st.y+(S.turn==0?34:-44),80pw,9)}}}
+const gr=ctx.createRadialGradient(st.x-6,st.y-6,2,st.x,st.y,SR);gr.addColorStop(0,'#fff');gr.addColorStop(.4,sc[0]);gr.addColorStop(1,sc[1]);disc(st.x,st.y,SR,gr,'#fff','#ffffff88')}}
 let drag=null;
-const toL=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*W]};
-cv.addEventListener('pointerdown',ev=>{if(!S||S.over||S.phase!='place'||S.bot[S.turn])return;const[x,y]=toL(ev);if(Math.hypot(x-S.st.x,y-S.st.y)<SR*2.6){drag=1;cv.setPointerCapture(ev.pointerId);S.aim={vx:0,vy:0}}});
-cv.addEventListener('pointermove',ev=>{if(!drag||!S.aim)return;const[x,y]=toL(ev);let vx=S.st.x-x,vy=S.st.y-y;const L=Math.hypot(vx,vy),m=Math.min(L,240);if(L>1){vx=vx/L*m/240*30;vy=vy/L*m/240*30}S.aim={vx,vy}});
+const toL=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)/r.widthW,(ev.clientY-r.top)/r.heightW]};
+cv.addEventListener('pointerdown',ev=>{if(!S||S.over||S.phase!='place'||S.bot[S.turn])return;const[x,y]=toL(ev);if(Math.hypot(x-S.st.x,y-S.st.y)<SR2.6){drag=1;cv.setPointerCapture(ev.pointerId);S.aim={vx:0,vy:0}}});
+cv.addEventListener('pointermove',ev=>{if(!drag||!S.aim)return;const[x,y]=toL(ev);let vx=S.st.x-x,vy=S.st.y-y;const L=Math.hypot(vx,vy),m=Math.min(L,240);if(L>1){vx=vx/Lm/24030;vy=vy/Lm/24030}S.aim={vx,vy}});
 cv.addEventListener('pointerup',ev=>{if(!drag)return;drag=null;const a=S.aim;if(a&&Math.hypot(a.vx,a.vy)>2.5)shoot(a.vx,a.vy);else S.aim=null});
 $('pos').oninput=()=>{if(S&&S.phase=='place'&&!S.bot[S.turn])S.st.x=stX()};
 function buildHud(){const h=$('hud');h.innerHTML='';[0,1].forEach(i=>{if(S.mode=='practice'&&i)return;const d=document.createElement('div');d.className='pc';d.id='pc'+i;h.appendChild(d)})}
 function hud(){if(!S)return;[0,1].forEach(i=>{const d=$('pc'+i);if(!d)return;d.classList.toggle('on',S.turn==i&&!S.over);
- let t='<b>'+(i?'🤖 ':'🙂 ')+S.names[i]+'</b>';
- if(S.type=='bw'&&S.mode!='practice'){const c=S.col[i];t+='<span>'+(c=='w'?'⚪ Beyaz':'⚫ Siyah')+' · '+S.potted[c]+'/9'+(S.potted.q&&S.qBy===undefined?'':'')+'</span><div class="tray">'+'<i style="background:'+(c=='w'?'#f7f2e4':'#2d2d2d')+'"></i>'.repeat(S.potted[c])+'</div>'}
- else t+='<span>Puan: '+S.score[i]+'</span>';d.innerHTML=t});}
-function chips(label,key,opts){const r=document.createElement('div');r.className='row';r.innerHTML='<b>'+label+'</b>';
- opts.forEach(([t,v])=>{const c=document.createElement('button');c.className='chip'+(CFG[key]===v?' on':'');c.textContent=t;c.onclick=()=>{CFG[key]=v;try{localStorage.carromCfg=JSON.stringify(CFG)}catch(e){}applyTheme();showMenu()};r.appendChild(c)});return r}
-function showMenu(){const m=$('mcard');m.innerHTML='<h2>CARROM MASASI</h2>';
- m.appendChild(chips('Mod','mode',[['Bilgisayara karşı','cpu'],['İki kişi','duo'],['Antrenman','practice']]));
- if(CFG.mode!='practice')m.appendChild(chips('Oyun','type',[['Siyah-Beyaz','bw'],['Serbest','free']]));
- if(CFG.mode=='cpu')m.appendChild(chips('Zorluk','diff',[['Kolay','kolay'],['Orta','orta'],['Zor','zor']]));
- m.appendChild(chips('Tema','theme',[['Klasik','klasik'],['Gece','gece'],['Yılbaşı','yilbasi']]));
- m.appendChild(chips('Ses','snd',[['Açık',1],['Kapalı',0]]));
- const k=document.createElement('div');k.style.cssText='font-size:13px;color:#bcd7f5;line-height:1.45';
- k.innerHTML='<b style="color:#ffe08a">Nasıl oynanır:</b> Alttaki kaydırıcıyla striker\'ı taban çizgisinde yerleştir, strikera basılı tutup geriye çek ve bırak (ne kadar çekersen o kadar sert). Kesikli çizgi ilk temas noktasını gösterir.<br><b style="color:#ffe08a">Siyah-Beyaz:</b> ilk oyuncu beyaz, ikinci siyah. Kendi taşını sokunca tekrar vurursun. Vezir (kırmızı) cebe girince hemen ardından kendi taşını sokarak "örtmen" gerekir, yoksa geri konur. Striker cebe girerse faul: taşlar geri konur ve bir taşını kaybedersin. Tüm taşlarını sokan ve vezir tamamlanmışsa kazanır.<br><b style="color:#ffe08a">Serbest:</b> her taş puan: beyaz 20, siyah 10, vezir 50. Faul -10 puan. Tahta bitince en çok puanı olan kazanır.';
- m.appendChild(k);
- const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn g" id="go">▶ OYUNU BAŞLAT</button><button class="btn" id="portal">🎮 Tüm Oyunlar</button>';m.appendChild(b);
- $('menu').style.display='flex';$('go').onclick=()=>{$('menu').style.display='none';start()};$('portal').onclick=()=>{location.href=window.PORTAL_URL||'/'}}
-function applyTheme(){document.body.style.background=TH[CFG.theme].bg;const s=$('snow');s.style.display=CFG.theme=='yilbasi'?'block':'none';if(CFG.theme=='yilbasi'&&!s.firstChild)for(let i=0;i<30;i++){const f=document.createElement('i');f.textContent='❄';f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(8+Math.random()*14)+'px;animation-duration:'+(8+Math.random()*10)+'s;animation-delay:-'+Math.random()*12+'s;opacity:.8';s.appendChild(f)}}
-function layout(){const row=innerWidth>innerHeight*1.15;$('main').className=row?'row':'col';
- let s=row?Math.min(innerHeight-70,innerWidth-290):Math.min(innerWidth-16,innerHeight-230);s=Math.max(240,Math.floor(s));
- dpr=window.devicePixelRatio||1;cv.width=s*dpr;cv.height=s*dpr;cv.style.width=cv.style.height=s+'px';$('stage').style.width=$('stage').style.height=s+'px';scale=s/W}
+let t=''+(i?'🤖 ':'🙂 ')+S.names[i]+'';
+if(S.type=='bw'&&S.mode!='practice'){const c=S.col[i];t+=''+(c=='w'?'⚪ Beyaz':'⚫ Siyah')+' · '+S.potted[c]+'/9'+(S.potted.q&&S.qBy===undefined?'':'')+''+''.repeat(S.potted[c])+''}
+else t+='Puan: '+S.score[i]+'';d.innerHTML=t});}
+function chips(label,key,opts){const r=document.createElement('div');r.className='row';r.innerHTML=''+label+'';
+opts.forEach(([t,v])=>{const c=document.createElement('button');c.className='chip'+(CFG[key]===v?' on':'');c.textContent=t;c.onclick=()=>{CFG[key]=v;try{localStorage.carromCfg=JSON.stringify(CFG)}catch(e){}applyTheme();showMenu()};r.appendChild(c)});return r}
+function showMenu(){const m=$('mcard');m.innerHTML='CARROM MASASI';
+m.appendChild(chips('Mod','mode',[['Bilgisayara karşı','cpu'],['İki kişi','duo'],['Antrenman','practice']]));
+if(CFG.mode!='practice')m.appendChild(chips('Oyun','type',[['Siyah-Beyaz','bw'],['Serbest','free']]));
+if(CFG.mode=='cpu')m.appendChild(chips('Zorluk','diff',[['Kolay','kolay'],['Orta','orta'],['Zor','zor']]));
+m.appendChild(chips('Tema','theme',[['Klasik','klasik'],['Gece','gece'],['Yılbaşı','yilbasi']]));
+m.appendChild(chips('Ses','snd',[['Açık',1],['Kapalı',0]]));
+const k=document.createElement('div');k.style.cssText='font-size:13px;color:#bcd7f5;line-height:1.45';
+k.innerHTML='Nasıl oynanır: Alttaki kaydırıcıyla striker'ı taban çizgisinde yerleştir, strikera basılı tutup geriye çek ve bırak (ne kadar çekersen o kadar sert). Kesikli çizgi ilk temas noktasını gösterir.
+Siyah-Beyaz: ilk oyuncu beyaz, ikinci siyah. Kendi taşını sokunca tekrar vurursun. Vezir (kırmızı) cebe girince hemen ardından kendi taşını sokarak "örtmen" gerekir, yoksa geri konur. Striker cebe girerse faul: taşlar geri konur ve bir taşını kaybedersin. Tüm taşlarını sokan ve vezir tamamlanmışsa kazanır.
+Serbest: her taş puan: beyaz 20, siyah 10, vezir 50. Faul -10 puan. Tahta bitince en çok puanı olan kazanır.';
+m.appendChild(k);
+const b=document.createElement('div');b.className='row';b.innerHTML='▶ OYUNU BAŞLAT🎮 Tüm Oyunlar';m.appendChild(b);
+$('menu').style.display='flex';$('go').onclick=()=>{$('menu').style.display='none';start()};$('portal').onclick=()=>{location.href=window.PORTAL_URL||'/'}}
+function applyTheme(){document.body.style.background=TH[CFG.theme].bg;const s=$('snow');s.style.display=CFG.theme=='yilbasi'?'block':'none';if(CFG.theme=='yilbasi'&&!s.firstChild)for(let i=0;i<30;i++){const f=document.createElement('i');f.textContent='❄';f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(8+Math.random()14)+'px;animation-duration:'+(8+Math.random()10)+'s;animation-delay:-'+Math.random()12+'s;opacity:.8';s.appendChild(f)}}
+function layout(){const row=innerWidth>innerHeight1.15;$('main').className=row?'row':'col';
+let s=row?Math.min(innerHeight-70,innerWidth-290):Math.min(innerWidth-16,innerHeight-230);s=Math.max(240,Math.floor(s));
+dpr=window.devicePixelRatio||1;cv.width=sdpr;cv.height=sdpr;cv.style.width=cv.style.height=s+'px';$('stage').style.width=$('stage').style.height=s+'px';scale=s/W}
 $('bMenu').onclick=showMenu;$('bSnd').onclick=()=>{CFG.snd=CFG.snd?0:1;$('bSnd').textContent=CFG.snd?'🔊':'🔇'};
 addEventListener('resize',layout);applyTheme();layout();requestAnimationFrame(draw);showMenu();$('bSnd').textContent=CFG.snd?'🔊':'🔇';
-</script></body></html>
