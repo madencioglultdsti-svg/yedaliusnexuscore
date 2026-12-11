@@ -1,173 +1,213 @@
-/* Yedalius NexusCore — Universal Game Engine, I18N, Wallet, Daily Streak & Rewarded Ads */
+/* NexusCore v2 — ortak profil, dil, ses ve skor motoru. Tüm oyunlar bu dosyayı yükler. */
 (function () {
-  const LANGS = {
-    en: { name: "English", play: "Play Now", coins: "Coins", level: "Level", daily: "Daily Bonus", claim: "Claim +100", claimed: "Claimed Today", invite: "Invite Friend", copied: "Invite Link Copied!", watchAd: "Watch Ad (+150 Coins)", close: "Close", sound: "Sound", score: "Score", best: "Best", newGame: "New Game", undo: "Undo", leaderboard: "Global Rank", search: "Search 20 games...", all: "All", board: "Board & Classic", puzzle: "Brain & Puzzle", action: "Action & 3D" },
-    tr: { name: "Türkçe", play: "Hemen Oyna", coins: "Altın", level: "Seviye", daily: "Günlük Ödül", claim: "+100 Al", claimed: "Bugün Alındı", invite: "Arkadaş Davet Et", copied: "Davet Linki Kopyalandı!", watchAd: "Reklam İzle (+150 Altın)", close: "Kapat", sound: "Ses", score: "Skor", best: "Rekor", newGame: "Yeni Oyun", undo: "Geri Al", leaderboard: "Küresel Sıra", search: "20 oyun içinde ara...", all: "Tümü", board: "Masa & Klasik", puzzle: "Zekâ & Bulmaca", action: "Aksiyon & 3D" },
-    zh: { name: "中文", play: "立即开始", coins: "金币", level: "等级", daily: "每日奖励", claim: "领取 +100", claimed: "今日已领", invite: "邀请好友", copied: "邀请链接已复制!", watchAd: "观看广告 (+150 金币)", close: "关闭", sound: "音效", score: "得分", best: "最高分", newGame: "新游戏", undo: "撤销", leaderboard: "全球排名", search: "搜索20款游戏...", all: "全部", board: "棋牌经典", puzzle: "益智解谜", action: "动作与3D" },
-    hi: { name: "हिन्दी", play: "अभी खेलें", coins: "सिक्के", level: "स्तर", daily: "दैनिक बोनस", claim: "+100 प्राप्त करें", claimed: "आज लिया गया", invite: "मित्र को आमंत्रित करें", copied: "लिंक कॉपी हो गया!", watchAd: "विज्ञापन देखें (+150 सिक्के)", close: "बंद करें", sound: "ध्वनि", score: "स्कोर", best: "सर्वश्रेष्ठ", newGame: "नया खेल", undo: "पूर्ववत", leaderboard: "वैश्विक रैंक", search: "20 गेम खोजें...", all: "सभी", board: "बोर्ड और क्लासिक", puzzle: "पहेली", action: "एक्शन और 3D" },
-    es: { name: "Español", play: "Jugar Ahora", coins: "Monedas", level: "Nivel", daily: "Bono Diario", claim: "Reclamar +100", claimed: "Reclamado Hoy", invite: "Invitar Amigo", copied: "¡Enlace Copiado!", watchAd: "Ver Anuncio (+150)", close: "Cerrar", sound: "Sonido", score: "Puntos", best: "Récord", newGame: "Nuevo Juego", undo: "Deshacer", leaderboard: "Ranking Global", search: "Buscar 20 juegos...", all: "Todos", board: "Mesa y Clásicos", puzzle: "Puzles", action: "Acción y 3D" },
-    de: { name: "Deutsch", play: "Jetzt Spielen", coins: "Münzen", level: "Level", daily: "Tagesbonus", claim: "+100 Holen", claimed: "Heute Geholt", invite: "Freund Einladen", copied: "Link Kopiert!", watchAd: "Werbung (+150 Münzen)", close: "Schließen", sound: "Ton", score: "Punkte", best: "Rekord", newGame: "Neues Spiel", undo: "Zurück", leaderboard: "Weltrangliste", search: "20 Spiele durchsuchen...", all: "Alle", board: "Brett & Klassiker", puzzle: "Rätsel", action: "Action & 3D" },
-    fr: { name: "Français", play: "Jouer", coins: "Pièces", level: "Niveau", daily: "Bonus Quotidien", claim: "Prendre +100", claimed: "Pris Aujourd'hui", invite: "Inviter un Ami", copied: "Lien Copié !", watchAd: "Pub (+150 Pièces)", close: "Fermer", sound: "Son", score: "Score", best: "Record", newGame: "Nouvelle Partie", undo: "Annuler", leaderboard: "Classement", search: "Rechercher 20 jeux...", all: "Tous", board: "Plateau & Classiques", puzzle: "Casse-tête", action: "Action & 3D" },
-    pt: { name: "Português", play: "Jogar Agora", coins: "Moedas", level: "Nível", daily: "Bônus Diário", claim: "Resgatar +100", claimed: "Resgatado Hoje", invite: "Convidar Amigo", copied: "Link Copiado!", watchAd: "Ver Anúncio (+150)", close: "Fechar", sound: "Som", score: "Pontos", best: "Recorde", newGame: "Novo Jogo", undo: "Desfazer", leaderboard: "Ranking Global", search: "Buscar 20 jogos...", all: "Todos", board: "Tabuleiro", puzzle: "Quebra-cabeça", action: "Ação e 3D" },
-    ar: { name: "العربية", play: "العب الآن", coins: "عملات", level: "المستوى", daily: "مكافأة يومية", claim: "احصل على +100", claimed: "تم الاستلام", invite: "ادعُ صديقاً", copied: "تم نسخ الرابط!", watchAd: "شاهد إعلان (+150)", close: "إغلاق", sound: "الصوت", score: "النتيجة", best: "الأفضل", newGame: "لعبة جديدة", undo: "تراجع", leaderboard: "الترتيب العالمي", search: "ابحث في 20 لعبة...", all: "الكل", board: "ألواح وكلاسيك", puzzle: "ألغاز", action: "أكشن و 3D" },
-    ru: { name: "Русский", play: "Играть", coins: "Монеты", level: "Уровень", daily: "Ежедневный бонус", claim: "Забрать +100", claimed: "Получено", invite: "Пригласить друга", copied: "Ссылка скопирована!", watchAd: "Реклама (+150 монет)", close: "Закрыть", sound: "Звук", score: "Счёт", best: "Рекорд", newGame: "Новая игра", undo: "Отмена", leaderboard: "Мировой рейтинг", search: "Поиск по 20 играм...", all: "Все", board: "Настольные", puzzle: "Головоломки", action: "Экшн и 3D" },
-    ja: { name: "日本語", play: "今すぐプレイ", coins: "コイン", level: "レベル", daily: "デイリーボーナス", claim: "+100 受け取る", claimed: "受取済", invite: "友達を招待", copied: "リンクをコピーしました!", watchAd: "広告を見る (+150)", close: "閉じる", sound: "サウンド", score: "スコア", best: "ベスト", newGame: "新規ゲーム", undo: "戻す", leaderboard: "世界ランキング", search: "20種類のゲームを検索...", all: "すべて", board: "ボード＆定番", puzzle: "パズル", action: "アクション＆3D" },
-    ko: { name: "한국어", play: "지금 플레이", coins: "코인", level: "레벨", daily: "일일 보너스", claim: "+100 받기", claimed: "오늘 수령함", invite: "친구 초대", copied: "초대 링크 복사됨!", watchAd: "광고 보기 (+150 코인)", close: "닫기", sound: "사운드", score: "점수", best: "최고기록", newGame: "새 게임", undo: "실행 취소", leaderboard: "글로벌 순위", search: "20개 게임 검색...", all: "전체", board: "보드 & 클래식", puzzle: "퍼즐", action: "액션 & 3D" }
-  };
+  "use strict";
 
-  const STORAGE_KEY = "ync_profile_v1";
-  const defaultProfile = {
-    lang: (navigator.language || "en").slice(0, 2).toLowerCase(),
-    coins: 250,
-    xp: 0,
-    streak: 1,
-    lastDaily: "",
-    sound: true,
-    playerId: "YN-" + Math.random().toString(36).substring(2, 7).toUpperCase(),
-    bestScores: {}
+  /* ---------- Diller (n=dil adı) ---------- */
+  const K = ["n","profile","score","best","newGame","undo","name","save","close","gold","wins","level"];
+  const R = {
+    tr:["Türkçe","Kartım","Skor","Rekor","Yeni Oyun","Geri Al","Oyuncu Adı","Kaydet","Kapat","Altın","Galibiyet","Seviye"],
+    en:["English","Card","Score","Best","New Game","Undo","Player Name","Save","Close","Gold","Wins","Level"],
+    de:["Deutsch","Karte","Punkte","Rekord","Neues Spiel","Zurück","Spielername","Speichern","Schließen","Gold","Siege","Level"],
+    fr:["Français","Carte","Score","Record","Nouvelle partie","Annuler","Nom du joueur","Enregistrer","Fermer","Or","Victoires","Niveau"],
+    es:["Español","Tarjeta","Puntos","Récord","Nuevo juego","Deshacer","Nombre","Guardar","Cerrar","Oro","Victorias","Nivel"],
+    it:["Italiano","Scheda","Punti","Record","Nuova partita","Annulla","Nome giocatore","Salva","Chiudi","Oro","Vittorie","Livello"],
+    ru:["Русский","Карта","Счёт","Рекорд","Новая игра","Отмена","Имя игрока","Сохранить","Закрыть","Золото","Победы","Уровень"],
+    ar:["العربية","بطاقتي","النتيجة","الأفضل","لعبة جديدة","تراجع","اسم اللاعب","حفظ","إغلاق","ذهب","انتصارات","المستوى"],
+    pt:["Português","Cartão","Pontos","Recorde","Novo jogo","Desfazer","Nome do jogador","Salvar","Fechar","Ouro","Vitórias","Nível"],
+    ja:["日本語","カード","スコア","ベスト","新規ゲーム","戻す","プレイヤー名","保存","閉じる","ゴールド","勝利","レベル"],
+    ko:["한국어","카드","점수","최고기록","새 게임","실행 취소","플레이어 이름","저장","닫기","골드","승리","레벨"],
+    zh:["中文","名片","得分","最高分","新游戏","撤销","玩家名称","保存","关闭","金币","胜场","等级"],
+    hi:["हिन्दी","कार्ड","स्कोर","सर्वश्रेष्ठ","नया खेल","पूर्ववत","खिलाड़ी का नाम","सेव करें","बंद करें","सोना","जीत","स्तर"],
+    id:["Bahasa Indonesia","Kartu","Skor","Terbaik","Game Baru","Urungkan","Nama Pemain","Simpan","Tutup","Emas","Menang","Level"]
   };
+  const LANGS = {};
+  Object.keys(R).forEach(c => { LANGS[c] = {}; K.forEach((k, i) => { LANGS[c][k] = R[c][i]; }); });
 
-  function loadProfile() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      const merged = { ...defaultProfile, ...saved };
-      if (!LANGS[merged.lang]) merged.lang = "en";
-      return merged;
-    } catch (_) {
-      return { ...defaultProfile };
-    }
+  /* ---------- Eski tarayıcılar için canvas roundRect yaması ---------- */
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      r = Math.max(0, Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2));
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+    };
   }
 
-  let profile = loadProfile();
-
-  // Check referral bonus once
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const ref = params.get("ref");
-    if (ref && ref !== profile.playerId && !localStorage.getItem("ync_ref_used")) {
-      localStorage.setItem("ync_ref_used", ref);
-      profile.coins += 200;
-      saveProfile();
-    }
-  } catch (_) {}
-
-  function saveProfile() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (_) {}
+  /* ---------- Depolama: portalla ORTAK profil ---------- */
+  const PKEY = "ync_arcade_profile_v1", LKEY = "ync_lang";
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
+  function load() {
+    let p = {};
+    try { p = JSON.parse(store.get(PKEY) || "{}") || {}; } catch (_) { p = {}; }
+    p.name = p.name || "Oyuncu";
+    p.gold = Number(p.gold) || 0;
+    p.wins = Number(p.wins) || 0;
+    p.xp = Number(p.xp) || 0;
+    p.bestScores = p.bestScores || {};
+    p.lastDaily = p.lastDaily || "";
+    p.playerId = p.playerId || "YN-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+    return p;
   }
+  function save(p) { store.set(PKEY, JSON.stringify(p)); }
+  function emit(name, detail) { window.dispatchEvent(new CustomEvent(name, { detail })); }
 
-  let audioCtx = null;
+  /* ---------- Dil (portalla ortak) ---------- */
+  let lang = (function () {
+    const s = store.get(LKEY);
+    if (s && LANGS[s]) return s;
+    const n = (navigator.language || "en").slice(0, 2).toLowerCase();
+    return LANGS[n] ? n : "en";
+  })();
+  function applyDir() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }
+  applyDir();
+  const t = key => (LANGS[lang] && LANGS[lang][key]) || LANGS.en[key] || key;
+
+  /* ---------- Ses ---------- */
+  let soundOn = store.get("ync_sound") !== "0", audioCtx = null;
   function beep(freq = 520, dur = 0.08, type = "sine", vol = 0.08) {
-    if (!profile.sound) return;
+    if (!soundOn) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
     } catch (_) {}
   }
 
-  window.NexusCore = {
+  /* ---------- Davet bonusu (bu sayfa motoru yüklüyse çalışır) ---------- */
+  try {
+    const ref = new URLSearchParams(location.search).get("ref");
+    const p0 = load();
+    if (ref && ref !== p0.playerId && !store.get("ync_ref_used")) {
+      store.set("ync_ref_used", ref);
+      p0.gold += 200;
+      save(p0);
+    }
+  } catch (_) {}
+
+  /* ---------- Genel API ---------- */
+  const lastAward = {};
+  const api = {
     LANGS,
-    getProfile: () => profile,
-    t: (key) => (LANGS[profile.lang] && LANGS[profile.lang][key]) || LANGS.en[key] || key,
-    setLang: (code) => {
-      if (LANGS[code]) {
-        profile.lang = code;
-        saveProfile();
-        window.dispatchEvent(new CustomEvent("ync:langchange", { detail: code }));
+    t,
+    getProfile: () => load(),
+    getLevel: () => Math.floor(load().xp / 200) + 1,
+    getPlayerCardData() {
+      const p = load();
+      return { name: p.name, gold: p.gold, wins: p.wins, xp: p.xp, level: Math.floor(p.xp / 200) + 1, playerId: p.playerId };
+    },
+    showPlayerCardModal(d) {
+      d = d || api.getPlayerCardData();
+      const old = document.getElementById("yncCard");
+      if (old) old.remove();
+      const mk = (tag, css, txt) => { const e = document.createElement(tag); e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
+      const o = mk("div", "position:fixed;inset:0;background:rgba(2,6,17,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999");
+      o.id = "yncCard";
+      const b = mk("div", "width:100%;max-width:340px;background:#0f172a;border:1px solid rgba(148,163,184,.3);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;color:#f8fafc;font-family:system-ui,sans-serif");
+      const inp = mk("input", "background:#090e1a;color:#f8fafc;border:1px solid rgba(148,163,184,.3);border-radius:10px;padding:8px 11px;font-weight:700");
+      inp.maxLength = 20; inp.value = d.name;
+      const row = mk("div", "display:flex;justify-content:flex-end;gap:8px");
+      const btnCss = "padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#1e293b;color:#fff;font-weight:800;cursor:pointer";
+      const bc = mk("button", btnCss, t("close"));
+      const bs = mk("button", btnCss + ";background:linear-gradient(135deg,#22c55e,#15803d);color:#051309;border:none", t("save"));
+      bc.onclick = () => o.remove();
+      bs.onclick = () => {
+        const p = load();
+        p.name = inp.value.trim().slice(0, 20) || "Oyuncu";
+        save(p); emit("ync:profilechange", p); o.remove();
+      };
+      o.onclick = e => { if (e.target === o) o.remove(); };
+      row.append(bc, bs);
+      b.append(
+        mk("div", "font-size:1rem;font-weight:900", t("profile")),
+        mk("label", "font-size:.8rem;color:#94a3b8", t("name")),
+        inp,
+        mk("div", "font-size:.85rem;color:#94a3b8", "🪙 " + t("gold") + ": " + d.gold + " · 🏆 " + t("wins") + ": " + d.wins + " · " + t("level") + ": " + d.level),
+        row
+      );
+      o.appendChild(b);
+      document.body.appendChild(o);
+    },
+    setLang(code) {
+      if (!LANGS[code]) return;
+      lang = code; store.set(LKEY, code); applyDir();
+      emit("ync:langchange", code);
+    },
+    renderLangSelect(sel) {
+      if (!sel) return;
+      sel.innerHTML = Object.keys(LANGS).map(c => `<option value="${c}">${LANGS[c].n}</option>`).join("");
+      sel.value = lang;
+      sel.onchange = e => api.setLang(e.target.value);
+    },
+    /* Skor takibi: sadece rekoru günceller (eski sürümdeki sınırsız altın artışı kaldırıldı) */
+    recordScore(gameId, score) {
+      const p = load();
+      const isNewBest = typeof score === "number" && score > (p.bestScores[gameId] || 0);
+      if (isNewBest) { p.bestScores[gameId] = score; save(p); emit("ync:profilechange", p); }
+      return { isNewBest };
+    },
+    /* Oyun sonu: kazanırsa +120 altın ve +1 galibiyet (aynı oyunda 15 sn içinde tekrar ödül verilmez) */
+    recordMatchResult(gameId, won, score) {
+      const p = load();
+      if (typeof score === "number" && score > (p.bestScores[gameId] || 0)) p.bestScores[gameId] = score;
+      let gold = 0;
+      const now = Date.now();
+      if (won) {
+        if (now - (lastAward[gameId] || 0) > 15000) {
+          lastAward[gameId] = now;
+          gold = 120; p.gold += gold; p.wins += 1; p.xp += 50;
+        }
+      } else {
+        p.xp += 10;
       }
+      save(p); emit("ync:profilechange", p);
+      return { gold };
     },
-    addReward: (coins = 0, xp = 0) => {
-      profile.coins += coins;
-      profile.xp += xp;
-      saveProfile();
-      window.dispatchEvent(new CustomEvent("ync:profilechange", { detail: profile }));
+    addReward(gold = 0, xp = 0) {
+      const p = load();
+      p.gold += gold; p.xp += xp;
+      save(p); emit("ync:profilechange", p);
     },
-    recordScore: (gameId, score) => {
-      const prev = profile.bestScores[gameId] || 0;
-      if (score > prev) profile.bestScores[gameId] = score;
-      const earnedCoins = Math.max(5, Math.floor(score / 15));
-      const earnedXp = Math.max(10, Math.floor(score / 5));
-      profile.coins += earnedCoins;
-      profile.xp += earnedXp;
-      saveProfile();
-      window.dispatchEvent(new CustomEvent("ync:profilechange", { detail: profile }));
-      return { isNewBest: score > prev, earnedCoins, earnedXp };
-    },
-    getLevel: () => Math.floor(profile.xp / 500) + 1,
-    claimDaily: () => {
-      const today = new Date().toISOString().slice(0, 10);
-      if (profile.lastDaily === today) return false;
-      profile.lastDaily = today;
-      profile.coins += 100;
-      profile.xp += 120;
-      saveProfile();
-      beep(780, 0.14, "triangle", 0.1);
-      window.dispatchEvent(new CustomEvent("ync:profilechange", { detail: profile }));
+    canClaimDaily: () => load().lastDaily !== new Date().toLocaleDateString("en-CA"),
+    claimDaily() {
+      const p = load(), today = new Date().toLocaleDateString("en-CA");
+      if (p.lastDaily === today) return false;
+      p.lastDaily = today; p.gold += 100; p.xp += 100;
+      save(p); beep(780, 0.14, "triangle", 0.1);
+      emit("ync:profilechange", p);
       return true;
     },
-    canClaimDaily: () => profile.lastDaily !== new Date().toISOString().slice(0, 10),
-    getInviteUrl: () => `${window.location.origin}/index.html?ref=${profile.playerId}`,
-    toggleSound: () => {
-      profile.sound = !profile.sound;
-      saveProfile();
-      return profile.sound;
+    getInviteUrl: () => location.origin + location.pathname + "?ref=" + load().playerId,
+    toggleSound() {
+      soundOn = !soundOn; store.set("ync_sound", soundOn ? "1" : "0");
+      return soundOn;
     },
     beep,
-    triggerRewardedAd: (onComplete) => {
-      // Adsterra Social Bar / Direct Link or Rewarded Overlay hook
-      const overlay = document.createElement("div");
-      overlay.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.88);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
-      overlay.innerHTML = `
-        <div style="max-width:400px;width:100%;background:#0f172a;border:1px solid #38bdf8;border-radius:18px;padding:22px;text-align:center;color:#f8fafc;font-family:system-ui,sans-serif;">
-          <div style="font-weight:900;font-size:1.1rem;color:#38bdf8;margin-bottom:8px;">YEDALIUS NEXUSCORE REWARD</div>
-          <p id="yncAdTimer" style="color:#94a3b8;font-size:0.92rem;margin-bottom:16px;">Sponsor ödülü hazırlanıyor... (3)</p>
-          <div id="yncAdSlot" style="min-height:90px;background:#070b14;border:1px dashed #334155;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:0.8rem;margin-bottom:16px;">Adsterra Sponsor Alanı</div>
-          <button id="yncAdDoneBtn" disabled style="width:100%;padding:11px;border-radius:10px;border:none;background:#1e293b;color:#64748b;font-weight:800;cursor:not-allowed;">Ödülü Al (+150)</button>
-        </div>
-      `;
-      document.body.appendChild(overlay);
-      let sec = 3;
-      const iv = setInterval(() => {
-        sec--;
-        const tEl = document.getElementById("yncAdTimer");
-        const bEl = document.getElementById("yncAdDoneBtn");
-        if (sec > 0 && tEl) {
-          tEl.textContent = `Sponsor ödülü hazırlanıyor... (${sec})`;
-        } else {
-          clearInterval(iv);
-          if (tEl) tEl.textContent = "Ödül hazır!";
-          if (bEl) {
-            bEl.disabled = false;
-            bEl.style.background = "linear-gradient(135deg,#f59e0b,#d97706)";
-            bEl.style.color = "#070b14";
-            bEl.style.cursor = "pointer";
-            bEl.onclick = () => {
-              profile.coins += 150;
-              profile.xp += 100;
-              saveProfile();
-              beep(880, 0.16, "triangle", 0.12);
-              window.dispatchEvent(new CustomEvent("ync:profilechange", { detail: profile }));
-              overlay.remove();
-              if (typeof onComplete === "function") onComplete();
-            };
-          }
-        }
-      }, 1000);
-    },
-    renderLangSelect: (selectEl) => {
-      if (!selectEl) return;
-      selectEl.innerHTML = Object.entries(LANGS)
-        .map(([code, obj]) => `<option value="${code}" ${code === profile.lang ? "selected" : ""}>${obj.name}</option>`)
-        .join("");
-      selectEl.onchange = (e) => window.NexusCore.setLang(e.target.value);
+    /* Gerçek reklam bağlanmadan ödül VERİLMEZ. window.AD_HOOK.showRewarded(callback) tanımlanınca çalışır. */
+    triggerRewardedAd(onComplete) {
+      if (window.AD_HOOK && typeof window.AD_HOOK.showRewarded === "function") {
+        window.AD_HOOK.showRewarded(function () {
+          api.addReward(150, 100);
+          if (typeof onComplete === "function") onComplete();
+        });
+        return true;
+      }
+      return false;
     }
   };
+  window.NexusCore = api;
 })();
