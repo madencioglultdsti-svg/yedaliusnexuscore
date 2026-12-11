@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Domino Arena Pro</title>
-  <script src="https://unpkg.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg: radial-gradient(circle at 50% 30%, #15803d 0%, #064e3b 60%, #022c22 100%);
@@ -88,16 +88,16 @@
 <body data-theme="green" data-tile="classic">
 
   <header>
-    <div class="brand">👑 DOMINO ARENA PRO</div>
+    <div class="brand">DOMINO ARENA PRO</div>
     <div class="hud">
       <div>Biz: <b id="sc-us">0</b></div>
       <div>Rakip: <b id="sc-them">0</b></div>
       <div>Mod: <b id="sc-mode">Çekmeli</b></div>
     </div>
     <div class="btns">
-      <button class="btn-ad" id="btn-ad">🎬 +100 Altın (<span id="coins">250</span>🪙)</button>
-      <button id="btn-multi">🌐 Çok Oyunculu</button>
-      <button class="btn-gold" id="btn-set">⚙️ Ayarlar</button>
+      <button class="btn-ad" id="btn-ad">+100 Altın (<span id="coins">250</span>)</button>
+      <button id="btn-multi">Çok Oyunculu</button>
+      <button class="btn-gold" id="btn-set">Ayarlar</button>
     </div>
   </header>
 
@@ -108,25 +108,25 @@
       <div class="dock-top">
         <div class="status" id="status">Oyun hazır!</div>
         <div class="btns">
-          <button id="btn-hint">💡 İpucu (50🪙)</button>
-          <button id="btn-draw">🎴 Çek (<span id="deck">0</span>)</button>
-          <button id="btn-pass">⏭️ Pas</button>
+          <button id="btn-hint">İpucu (50)</button>
+          <button id="btn-draw">Çek (<span id="deck">0</span>)</button>
+          <button id="btn-pass">Pas</button>
         </div>
       </div>
       <div id="side-box" style="display:none; gap:8px; align-items:center;">
         <span>Hangi uç?</span>
-        <button class="btn-gold" id="go-left">⬅️ Sol</button>
-        <button class="btn-gold" id="go-right">Sağ ➡️</button>
+        <button class="btn-gold" id="go-left">Sol</button>
+        <button class="btn-gold" id="go-right">Sağ</button>
       </div>
       <div class="hand" id="hand"></div>
     </div>
   </main>
 
-  <div class="ad-box" id="ad-banner">📢 REKLAM ALANI (Google AdSense / AdMob Banner Kodu Buraya Gelecek)</div>
+  <div class="ad-box" id="ad-banner">REKLAM ALANI (Google AdSense / AdMob Banner Kodu Buraya Gelecek)</div>
 
   <div class="overlay" id="m-set">
     <div class="modal">
-      <h3>⚙️ Oyun Ayarları</h3>
+      <h3>Oyun Ayarları</h3>
       <div class="row"><label>Oyun Kuralı</label>
         <select id="s-mode">
           <option value="draw">Çekmeli Domino (Draw)</option>
@@ -164,7 +164,7 @@
 
   <div class="overlay" id="m-multi">
     <div class="modal">
-      <h3>🌐 Arkadaşınla Canlı Oyna</h3>
+      <h3>Arkadaşınla Canlı Oyna</h3>
       <div class="row"><label>Senin Oda Kodun (Kopyalamak için tıkla):</label>
         <div class="code-box" id="my-id">Hazırlanıyor...</div>
       </div>
@@ -180,12 +180,13 @@
 
   <div class="overlay" id="m-ad">
     <div class="modal" style="text-align:center;">
-      <h3>🎬 Sponsorlu Video Reklam</h3>
+      <h3>Sponsorlu Video Reklam</h3>
       <p style="font-size:0.85rem; color:#cbd5e1; margin:10px 0;">Ödülünüz hazırlanıyor...</p>
       <div id="ad-sec" style="font-size:2rem; font-weight:900; color:#10b981; margin:12px 0;">5</div>
-      <button class="btn-ad" id="claim-ad" disabled style="width:100%; justify-content:center;">Ödülü Al (+100 🪙)</button>
+      <button class="btn-ad" id="claim-ad" disabled style="width:100%; justify-content:center;">Ödülü Al (+100 Altın)</button>
     </div>
   </div>
+
   <script>
     function openM(id) { document.getElementById(id).classList.add('open'); }
     function closeM(id) { document.getElementById(id).classList.remove('open'); }
@@ -207,7 +208,7 @@
       el.textContent = t;
       const iv = setInterval(function() {
         t--;
-        el.textContent = t > 0 ? t : '✔';
+        el.textContent = t > 0 ? t : 'HAZIR';
         if (t <= 0) { clearInterval(iv); btn.disabled = false; }
       }, 1000);
     };
@@ -215,7 +216,7 @@
     document.getElementById('claim-ad').onclick = function() {
       updateCoins(coins + 100);
       closeM('m-ad');
-      Game.msg('🎉 +100 Altın eklendi!');
+      Game.msg('+100 Altın eklendi!');
     };
 
     const Net = {
@@ -235,7 +236,7 @@
         this.host = false; this.bind();
       },
       bind: function() {
-        this.conn.on('open', function() { closeM('m-multi'); Game.msg('🌐 Rakip bağlandı!'); });
+        this.conn.on('open', function() { closeM('m-multi'); Game.msg('Rakip bağlandı!'); });
         this.conn.on('data', function(d) {
           if (d.t === 'SYNC') Game.applySync(d.s);
           if (d.t === 'MOVE') Game.play(1, d.i, d.side, true);
@@ -250,16 +251,16 @@
     document.getElementById('btn-multi').onclick = function() { openM('m-multi'); };
     document.getElementById('my-id').onclick = function(e) {
       if (navigator.clipboard) navigator.clipboard.writeText(e.target.textContent);
-      Game.msg('📋 Kod kopyalandı!');
+      Game.msg('Kod kopyalandı!');
     };
     document.getElementById('do-join').onclick = function() { Net.join(document.getElementById('join-id').value); };
 
     const Game = {
-      mode: 'draw', count: 2, multi: false, scores:,
+      mode: 'draw', count: 2, multi: false, scores: [0, 0],
       hands: [[], []], deck: [], board: [], L: null, R: null, turn: 0, sel: null, passes: 0,
 
-      init: function() { this.multi = false; this.scores =; this.round(); },
-      startNetHost: function() { this.multi = true; this.count = 2; this.scores =; this.round(); this.sync(); },
+      init: function() { this.multi = false; this.scores = [0, 0]; this.round(); },
+      startNetHost: function() { this.multi = true; this.count = 2; this.scores = [0, 0]; this.round(); this.sync(); },
 
       round: function() {
         this.board = []; this.L = null; this.R = null; this.passes = 0;
@@ -290,7 +291,7 @@
         this.hands[1] = new Array(s.oc).fill({ a: 0, b: 0 });
         this.deck = s.dk; this.board = s.bd; this.L = s.L; this.R = s.R; this.turn = s.tr;
         this.hud(); this.render();
-        this.msg(this.turn === 0 ? '🌐 Sıra sende!' : '🌐 Rakip bekleniyor...');
+        this.msg(this.turn === 0 ? 'Sıra sende!' : 'Rakip bekleniyor...');
       },
 
       can: function(t) {
@@ -334,7 +335,7 @@
           this.scores[p % 2] += pts;
           if (p % 2 === 0) updateCoins(coins + 50);
           this.hud(); this.render();
-          this.msg(p % 2 === 0 ? '🏆 Kazandın! +' + pts + ' Puan & +50 Altın' : '😔 Rakip kazandı (+' + pts + ' Puan)');
+          this.msg(p % 2 === 0 ? 'Kazandın! +' + pts + ' Puan & +50 Altın' : 'Rakip kazandı (+' + pts + ' Puan)');
           setTimeout(function() { Game.round(); }, 2400);
           return;
         }
@@ -348,7 +349,7 @@
         this.render();
         if (this.turn === 0) this.msg('Sıra sende!');
         else if (!this.multi) { this.msg('Rakip oynuyor...'); setTimeout(function() { Game.ai(); }, 650); }
-        else this.msg('🌐 Rakip bekleniyor...');
+        else this.msg('Rakip bekleniyor...');
       },
 
       ai: function() {
@@ -375,7 +376,7 @@
       tileEl: function(a, b, h) {
         const el = document.createElement('div');
         el.className = 'tile ' + (h ? 'h' : 'v');
-        const map = { 0: [], 1:, 2:, 3:, 4:, 5:, 6: [0, 2, 3, 5, 6, 8] };
+        const map = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
         const nums = [a, b];
         for (let k = 0; k < 2; k++) {
           const half = document.createElement('div');
@@ -429,52 +430,59 @@
                 const cR = tile.a === Game.R || tile.b === Game.R;
                 if (Game.board.length > 0 && cL && cR && Game.L !== Game.R) {
                   Game.sel = idx;
-document.getElementById('side-box').style.display = 'flex';
-} else {
-Game.play(0, idx, cL ? 'left' : 'right');
-}
-};
-})(i, t);
-}
-hd.appendChild(el);
-}
-document.getElementById('deck').textContent = this.deck.length;
-const has = this.hands[0].some(function(t) { return Game.can(t); });
-const drw = my && !has && this.mode !== 'block' && this.deck.length > 0;
-document.getElementById('btn-draw').disabled = !drw;
-document.getElementById('btn-pass').disabled = !(my && !has && !drw);
-},
-hud: function() {
-const m = { draw: 'Çekmeli', block: 'Blok', fives: 'Beşli', '101': '101' };
-document.getElementById('sc-us').textContent = this.scores[0];
-document.getElementById('sc-them').textContent = this.scores[1];
-document.getElementById('sc-mode').textContent = m[this.mode];
-},
-msg: function(t) { document.getElementById('status').textContent = t; }
-};
-document.getElementById('btn-draw').onclick = function() {
-if (Game.multi && !Net.host) { Net.send({ t: 'DRAW' }); return; }
-if (Game.deck.length > 0) { Game.hands[0].push(Game.deck.pop()); if (Game.multi) Game.sync(); Game.render(); }
-};
-document.getElementById('btn-pass').onclick = function() {
-if (Game.multi && !Net.host) { Net.send({ t: 'PASS' }); return; }
-Game.passes++; Game.next();
-};
-document.getElementById('go-left').onclick = function() { Game.play(0, Game.sel, 'left'); };
-document.getElementById('go-right').onclick = function() { Game.play(0, Game.sel, 'right'); };
-document.getElementById('btn-hint').onclick = function() {
-let idx = -1;
-for (let i = 0; i < Game.hands[0].length; i++) { if (Game.can(Game.hands[0][i])) { idx = i; break; } }
-if (idx === -1 || coins < 50) return Game.msg('⚠️ İpucu için 50 Altın gerekli!');
-updateCoins(coins - 50);
-if (document.getElementById('hand').children[idx]) document.getElementById('hand').children[idx].classList.add('hint');
-};
-document.getElementById('btn-set').onclick = function() { openM('m-set'); };
-document.getElementById('apply-set').onclick = function() {
-Game.mode = document.getElementById('s-mode').value;
-Game.count = parseInt(document.getElementById('s-players').value);
-document.body.setAttribute('data-theme', document.getElementById('s-theme').value);
-document.body.setAttribute('data-tile', document.getElementById('s-tile').value);
-closeM('m-set'); Game.init();
-};
-Game.init();
+                  document.getElementById('side-box').style.display = 'flex';
+                } else {
+                  Game.play(0, idx, cL ? 'left' : 'right');
+                }
+              };
+            })(i, t);
+          }
+          hd.appendChild(el);
+        }
+
+        document.getElementById('deck').textContent = this.deck.length;
+        const has = this.hands[0].some(function(t) { return Game.can(t); });
+        const drw = my && !has && this.mode !== 'block' && this.deck.length > 0;
+        document.getElementById('btn-draw').disabled = !drw;
+        document.getElementById('btn-pass').disabled = !(my && !has && !drw);
+      },
+
+      hud: function() {
+        const m = { draw: 'Çekmeli', block: 'Blok', fives: 'Beşli', '101': '101' };
+        document.getElementById('sc-us').textContent = this.scores[0];
+        document.getElementById('sc-them').textContent = this.scores[1];
+        document.getElementById('sc-mode').textContent = m[this.mode];
+      },
+      msg: function(t) { document.getElementById('status').textContent = t; }
+    };
+
+    document.getElementById('btn-draw').onclick = function() {
+      if (Game.multi && !Net.host) { Net.send({ t: 'DRAW' }); return; }
+      if (Game.deck.length > 0) { Game.hands[0].push(Game.deck.pop()); if (Game.multi) Game.sync(); Game.render(); }
+    };
+    document.getElementById('btn-pass').onclick = function() {
+      if (Game.multi && !Net.host) { Net.send({ t: 'PASS' }); return; }
+      Game.passes++; Game.next();
+    };
+    document.getElementById('go-left').onclick = function() { Game.play(0, Game.sel, 'left'); };
+    document.getElementById('go-right').onclick = function() { Game.play(0, Game.sel, 'right'); };
+    document.getElementById('btn-hint').onclick = function() {
+      let idx = -1;
+      for (let i = 0; i < Game.hands[0].length; i++) { if (Game.can(Game.hands[0][i])) { idx = i; break; } }
+      if (idx === -1 || coins < 50) return Game.msg('İpucu için 50 Altın gerekli!');
+      updateCoins(coins - 50);
+      if (document.getElementById('hand').children[idx]) document.getElementById('hand').children[idx].classList.add('hint');
+    };
+    document.getElementById('btn-set').onclick = function() { openM('m-set'); };
+    document.getElementById('apply-set').onclick = function() {
+      Game.mode = document.getElementById('s-mode').value;
+      Game.count = parseInt(document.getElementById('s-players').value);
+      document.body.setAttribute('data-theme', document.getElementById('s-theme').value);
+      document.body.setAttribute('data-tile', document.getElementById('s-tile').value);
+      closeM('m-set'); Game.init();
+    };
+
+    Game.init();
+  </script>
+</body>
+</html>
