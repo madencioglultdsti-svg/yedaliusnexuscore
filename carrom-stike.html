@@ -2,7 +2,15 @@
 <!-- CARROM MASASI - tek dosyalık, sunucusuz Carrom oyunu (2B fizik motoru). Özgün tasarım. Lisans: MIT -->
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Carrom Masası</title>
+<title>Carrom Masası — Ücretsiz Online Carrom Oyunu</title>
+<meta name="description" content="Tarayıcıda ücretsiz Carrom Masası oyna. Bilgisayara karşı, iki kişilik veya antrenman modunda Siyah-Beyaz ve Serbest kurallarla hemen başla.">
+<meta name="google-adsense-account" content="ca-pub-9006847513005118">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9006847513005118" crossorigin="anonymous"></script>
+<script>
+  window.adsbygoogle = window.adsbygoogle || [];
+  const adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+  adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+</script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;font-family:'Segoe UI','Trebuchet MS',system-ui,sans-serif}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation}
@@ -35,6 +43,7 @@ body{background:linear-gradient(#0e3b5c,#1c6f8c);color:#fff;transition:backgroun
 #snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1;display:none}#snow i{position:absolute;top:-20px;color:#fff;font-style:normal;animation:fall linear infinite}@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
 .cf{position:fixed;top:-20px;z-index:60;pointer-events:none;animation:cfall linear forwards}@keyframes cfall{to{transform:translateY(112vh) rotate(720deg)}}
 #toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#000b;border:1px solid #ffffff44;border-radius:10px;padding:6px 14px;font-weight:800;color:#ffe08a;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+.sr-rules{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media (max-height:520px){#top{height:32px}#logo{font-size:20px}.btn{padding:5px 10px;font-size:12px}#side{width:210px}.pc{padding:3px 8px}}
 </style></head><body>
 <div id="snow"></div>
@@ -45,6 +54,12 @@ body{background:linear-gradient(#0e3b5c,#1c6f8c);color:#fff;transition:backgroun
 </div>
 <div class="ov" id="menu"><div class="card" id="mcard"></div></div>
 <div class="ov" id="end"><div class="card" id="ecard"></div></div>
+
+<section class="sr-rules">
+  <h1>Carrom Masası Kuralları ve Oynanış</h1>
+  <p>Alttaki kaydırıcı ile striker taşını taban çizgisinde konumlandırın, geri çekip bırakarak taşları ceplere sokun. Siyah-Beyaz modunda kendi taşlarınızı ve kırmızı veziri örtün, Serbest modda en yüksek puana ulaşın.</p>
+</section>
+
 <script>
 const $=id=>document.getElementById(id);
 const W=900,A=50,B=850,R=16,SR=20,PR=34,PK=[[A+8,A+8],[B-8,A+8],[A+8,B-8],[B-8,B-8]],BASE=[B-100,A+100],XR=[A+135,B-135];
@@ -52,7 +67,26 @@ const TH={klasik:{bg:'linear-gradient(#0e3b5c,#1c6f8c)',frame:['#9a6a35','#5d3a1
 let CFG={mode:'cpu',type:'bw',diff:'orta',theme:'klasik',snd:1};try{Object.assign(CFG,JSON.parse(localStorage.carromCfg||'{}'))}catch(e){}
 const cv=$('cv'),ctx=cv.getContext('2d');let S=null,AX,scale=1,dpr=1;
 const SP=()=>window.FAST||1,sleep=ms=>new Promise(r=>setTimeout(r,ms/SP()));
+
+function showNextAd(afterCb){
+  if(typeof adBreak==='function'){
+    let done=false;
+    const finish=()=>{if(!done){done=true;afterCb();}};
+    try{
+      adBreak({
+        type:'next',
+        name:'carrom-round-end',
+        beforeAd:()=>{},
+        afterAd:finish,
+        adBreakDone:finish
+      });
+      setTimeout(finish,2500);
+    }catch(e){finish();}
+  }else{afterCb();}
+}
+
 function beep(f,d,v){if(!CFG.snd)return;try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();const o=AX.createOscillator(),g=AX.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.0005,AX.currentTime+(d||.06));o.connect(g);g.connect(AX.destination);o.start();o.stop(AX.currentTime+(d||.06))}catch(e){}}
+function wallSnd(b){const s=Math.hypot(b.vx,b.vy);if(s>1.5)beep(220+Math.min(s,25)*8,.03,Math.min(.08,s*.005))}
 const say=t=>{$('status').textContent=t};
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800)}
 // ---------- kurulum ----------
@@ -106,16 +140,15 @@ function resolve(){
   const qOn=S.coins.find(c=>c.c=='q').alive,pend=!!S.queenPend;
   for(const q2 of [0,1])if(S.potted[S.col[q2]]>=9&&!qOn&&!pend){return win(q2)}
   hud();return cont?newTurn(p):endTurn()}
- // serbest mod
  if(sh.striker){S.score[p]=Math.max(0,S.score[p]-10);pk.forEach(c=>respot(c));toast('Faul! -10 puan, taşlar geri kondu');return endTurn()}
  pk.forEach(c=>{S.score[p]+=VAL[c.c]});if(pk.length)cont=true;
  if(!S.coins.some(c=>c.alive))return win(S.score[0]>=S.score[1]?0:1);
  hud();return cont?newTurn(p):endTurn()}
 function endTurn(){newTurn(S.mode=='practice'?0:1-S.turn)}
-function win(w){S.over=1;hud();const e=$('ecard'),mine=w==0||(S.mode=='duo');
+function win(w){S.over=1;hud();const e=$('ecard');
  e.innerHTML='<h2>'+(w==0&&!S.bot[0]||S.mode=='duo'?'🏆 '+S.names[w]+' KAZANDI!':(w==0?'🏆 TEBRİKLER! KAZANDIN!':'🏁 OYUN BİTTİ'))+'</h2><div style="text-align:center;font-size:17px">'+(S.mode=='practice'?'Antrenman bitti, puanın: '+S.score[0]:(S.type=='bw'?'Siyah-Beyaz: '+S.names[0]+' '+S.potted.w+' – '+S.potted.b+' '+S.names[1]:'Serbest: '+S.names[0]+' '+S.score[0]+' – '+S.score[1]+' '+S.names[1]))+'</div>';
  const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn g" id="again">Tekrar Oyna</button><button class="btn" id="tomenu">Menü</button>';e.appendChild(b);
- const id=S.id;setTimeout(()=>{if(S.id!==id)return;$('end').style.display='flex';$('again').onclick=()=>{$('end').style.display='none';start()};$('tomenu').onclick=()=>{$('end').style.display='none';showMenu()}},900);
+ const id=S.id;setTimeout(()=>{if(S.id!==id)return;$('end').style.display='flex';$('again').onclick=()=>{$('end').style.display='none';showNextAd(start)};$('tomenu').onclick=()=>{$('end').style.display='none';showNextAd(showMenu)}},900);
  if(w==0){confetti();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*160))}}
 function confetti(){const C=['#ffd23f','#ff4fa3','#3bf0ff','#7dff3b','#ff7a1f','#b388ff','#fff'];for(let i=0;i<110;i++){const p=document.createElement('i');p.className='cf';p.style.cssText='left:'+Math.random()*100+'vw;width:'+(6+Math.random()*8)+'px;height:'+(10+Math.random()*10)+'px;background:'+C[i%7]+';animation-duration:'+(2.5+Math.random()*2.5)+'s;animation-delay:'+Math.random()*1.2+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),7000)}}
 // ---------- bot ----------
@@ -172,7 +205,7 @@ $('pos').oninput=()=>{if(S&&S.phase=='place'&&!S.bot[S.turn])S.st.x=stX()};
 function buildHud(){const h=$('hud');h.innerHTML='';[0,1].forEach(i=>{if(S.mode=='practice'&&i)return;const d=document.createElement('div');d.className='pc';d.id='pc'+i;h.appendChild(d)})}
 function hud(){if(!S)return;[0,1].forEach(i=>{const d=$('pc'+i);if(!d)return;d.classList.toggle('on',S.turn==i&&!S.over);
  let t='<b>'+(i?'🤖 ':'🙂 ')+S.names[i]+'</b>';
- if(S.type=='bw'&&S.mode!='practice'){const c=S.col[i];t+='<span>'+(c=='w'?'⚪ Beyaz':'⚫ Siyah')+' · '+S.potted[c]+'/9'+(S.potted.q&&S.qBy===undefined?'':'')+'</span><div class="tray">'+'<i style="background:'+(c=='w'?'#f7f2e4':'#2d2d2d')+'"></i>'.repeat(S.potted[c])+'</div>'}
+ if(S.type=='bw'&&S.mode!='practice'){const c=S.col[i];t+='<span>'+(c=='w'?'⚪ Beyaz':'⚫ Siyah')+' • '+S.potted[c]+'/9'+(S.potted.q&&S.qBy===undefined?'':'')+'</span><div class="tray">'+'<i style="background:'+(c=='w'?'#f7f2e4':'#2d2d2d')+'"></i>'.repeat(S.potted[c])+'</div>'}
  else t+='<span>Puan: '+S.score[i]+'</span>';d.innerHTML=t});}
 function chips(label,key,opts){const r=document.createElement('div');r.className='row';r.innerHTML='<b>'+label+'</b>';
  opts.forEach(([t,v])=>{const c=document.createElement('button');c.className='chip'+(CFG[key]===v?' on':'');c.textContent=t;c.onclick=()=>{CFG[key]=v;try{localStorage.carromCfg=JSON.stringify(CFG)}catch(e){}applyTheme();showMenu()};r.appendChild(c)});return r}
@@ -183,7 +216,7 @@ function showMenu(){const m=$('mcard');m.innerHTML='<h2>CARROM MASASI</h2>';
  m.appendChild(chips('Tema','theme',[['Klasik','klasik'],['Gece','gece'],['Yılbaşı','yilbasi']]));
  m.appendChild(chips('Ses','snd',[['Açık',1],['Kapalı',0]]));
  const k=document.createElement('div');k.style.cssText='font-size:13px;color:#bcd7f5;line-height:1.45';
- k.innerHTML='<b style="color:#ffe08a">Nasıl oynanır:</b> Alttaki kaydırıcıyla striker\'ı taban çizgisinde yerleştir, strikera basılı tutup geriye çek ve bırak (ne kadar çekersen o kadar sert). Kesikli çizgi ilk temas noktasını gösterir.<br><b style="color:#ffe08a">Siyah-Beyaz:</b> ilk oyuncu beyaz, ikinci siyah. Kendi taşını sokunca tekrar vurursun. Vezir (kırmızı) cebe girince hemen ardından kendi taşını sokarak "örtmen" gerekir, yoksa geri konur. Striker cebe girerse faul: taşlar geri konur ve bir taşını kaybedersin. Tüm taşlarını sokan ve vezir tamamlanmışsa kazanır.<br><b style="color:#ffe08a">Serbest:</b> her taş puan: beyaz 20, siyah 10, vezir 50. Faul -10 puan. Tahta bitince en çok puanı olan kazanır.';
+ k.innerHTML='<b style="color:#ffe08a">Nasıl oynanır:</b> Alttaki kaydırıcıyla striker'ı taban çizgisinde yerleştir, strikera basılı tutup geriye çek ve bırak (ne kadar çekersen o kadar sert). Kesikli çizgi ilk temas noktasını gösterir.<br><b style="color:#ffe08a">Siyah-Beyaz:</b> ilk oyuncu beyaz, ikinci siyah. Kendi taşını sokunca tekrar vurursun. Vezir (kırmızı) cebe girince hemen ardından kendi taşını sokarak "örtmen" gerekir, yoksa geri konur. Striker cebe girerse faul: taşlar geri konur ve bir taşını kaybedersin. Tüm taşlarını sokan ve vezir tamamlanmışsa kazanır.<br><b style="color:#ffe08a">Serbest:</b> her taş puan: beyaz 20, siyah 10, vezir 50. Faul -10 puan. Tahta bitince en çok puanı olan kazanır.';
  m.appendChild(k);
  const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn g" id="go">▶ OYUNU BAŞLAT</button><button class="btn" id="portal">🎮 Tüm Oyunlar</button>';m.appendChild(b);
  $('menu').style.display='flex';$('go').onclick=()=>{$('menu').style.display='none';start()};$('portal').onclick=()=>{location.href=window.PORTAL_URL||'/'}}
