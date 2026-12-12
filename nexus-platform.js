@@ -39,7 +39,13 @@
     if(GAME==="okey-101")wrap("settle",()=>{const T=G.cfg.team?[G.score[0]+G.score[2],G.score[1]+G.score[3]]:G.score,mn=Math.min(...T),tie=T.every(x=>x===T[0]);report(!tie&&T[0]===mn,100)});
     // Sahte "reklam izle, ödül kazan" akışlarını kapat (AdSense politikası; gerçek ödüllü reklam onayı gelene kadar)
     const off=()=>{const m=T(2);try{typeof toast==="function"?toast(m,0):alert(m)}catch(e){alert(m)}};
-    if(GAME==="okey-101"){window.watchAd=off;window.adClaim=()=>{}}
+    if(GAME==="okey-101"){
+      window.watchAd=off;window.adClaim=()=>{};
+      // Gerçek olmayan "Canlı Masalar" bölümünü ve sahte reklam düğmelerini gizle
+      const t=document.getElementById("tables");if(t)t.style.display="none";
+      document.querySelectorAll('[onclick*="watchAd"]').forEach(b=>b.style.display="none");
+      document.querySelectorAll("#rules .rc p").forEach(p=>{p.textContent=p.textContent.replace(" Çip bitince reklam izleyerek +500 çip alabilirsin.","")});
+    }
     if(GAME==="domino"){window.triggerRewardedAd=off}
   }
 
