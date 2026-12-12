@@ -9,7 +9,7 @@
 <script>
   window.adsbygoogle = window.adsbygoogle || [];
   const adBreak = adConfig = function(o) { adsbygoogle.push(o); };
-  adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+  try { adConfig({ preloadAdBreaks: 'on', sound: 'on' }); } catch (e) {}
 </script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;font-family:'Segoe UI','Trebuchet MS',system-ui,sans-serif}
