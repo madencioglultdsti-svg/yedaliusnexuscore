@@ -1,186 +1,185 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Hafıza Kartları — yedaliusnexuscore.com</title>
-  <script src="nexus-core.js"></script>
-  <style>
-    :root {
-      --bg: #050913; --panel: #0f172a; --border: rgba(148,163,184,0.22);
-      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #f59e0b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
-    body {
-      background: radial-gradient(circle at 50% 0%, #172a4d, var(--bg) 72%);
-      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; padding: 10px; gap: 10px;
-    }
-    header {
-      width: 100%; max-width: 720px; background: rgba(15,23,42,0.95);
-      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .brand { font-weight: 900; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
-    .brand a { color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--border); padding: 4px 9px; border-radius: 8px; }
-    .hud { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .pill { background: #090e1a; border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-    .pill b { color: var(--gold); }
-    select { background: #090e1a; color: var(--text); border: 1px solid var(--accent); border-radius: 9px; padding: 5px 9px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-    .wrap {
-      width: 100%; max-width: 580px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
-      box-shadow: 0 22px 55px rgba(0,0,0,0.65);
-    }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #1e293b; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
-    }
-    .btn.go { background: linear-gradient(135deg, #22c55e, #15803d); color: #051309; border: none; }
-    .deck-grid {
-      width: 100%; display: grid; gap: 8px;
-    }
-    .card-slot {
-      aspect-ratio: 1 / 1; border-radius: 12px; background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
-      font-size: clamp(1.4rem, 4.5vw, 2.1rem); cursor: pointer; transition: transform 0.14s, border-color 0.14s;
-    }
-    .card-slot.flipped, .card-slot.matched {
-      background: linear-gradient(135deg, #1d4ed8, #0284c7); border-color: var(--accent);
-      transform: scale(0.98);
-    }
-    .card-slot.matched { background: linear-gradient(135deg, #15803d, #16a34a); border-color: #86efac; cursor: default; }
-    .msg { font-size: 0.82rem; color: var(--muted); text-align: center; min-height: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hafıza Düellosu</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9006847513005118" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="nexus-db.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#050913;--pn:#0f172a;--bd:rgba(148,163,184,.22);--tx:#f8fafc;--mu:#94a3b8;--ac:#38bdf8;--gold:#f59e0b;--gr:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none}
+body{background:radial-gradient(circle at 50% 0,#172a4d,var(--bg) 70%);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px;gap:10px}
+.bar,.wrap,.ad{width:100%;max-width:620px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-weight:900}
+.pill,select,input{background:#090e1a;color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:6px 10px;font-size:.78rem;font-weight:800;outline:0}
+.pill b{color:var(--gold)}
+.ad{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--mu);font-size:.72rem;border-style:dashed}
+.wrap{display:flex;flex-direction:column;gap:10px;padding:14px;box-shadow:0 22px 55px rgba(0,0,0,.6)}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.btn{padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:#1e293b;color:#fff;font-weight:800;font-size:.8rem;cursor:pointer}
+.btn.on{border-color:var(--ac);background:#0c4a6e}
+.btn.go{background:linear-gradient(135deg,#22c55e,#15803d);color:#051309;border:0}
+.btn.gd{background:linear-gradient(135deg,#f59e0b,#b45309);border:0}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl{background:#090e1a;border:1px solid var(--bd);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;font-weight:900}
+.pl.act{border-color:var(--gr);box-shadow:0 0 0 1px rgba(34,197,94,.35)}
+.pl b{color:var(--gold);font-size:1.2rem}
+.tb{height:6px;background:#090e1a;border-radius:4px;overflow:hidden}
+.tb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);transform-origin:left}
+.grid{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),1fr);container-type:inline-size;perspective:900px}
+.c{aspect-ratio:1;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.c.f .in,.c.m .in{transform:rotateY(180deg)}
+.fr,.bk{position:absolute;inset:0;border-radius:11px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;border:1.5px solid var(--bd);font-size:calc(52cqw/var(--cols))}
+.fr{background:linear-gradient(135deg,#1e293b,#0f172a);color:var(--gold);font-weight:900;box-shadow:inset 0 0 0 3px rgba(245,158,11,.12)}
+.bk{background:linear-gradient(135deg,#1d4ed8,#0284c7);transform:rotateY(180deg);border-color:var(--ac)}
+.c.m .bk{background:linear-gradient(135deg,#15803d,#16a34a);border-color:#86efac}
+.msg{text-align:center;font-size:.84rem;color:var(--mu);min-height:20px}
+.mb{position:fixed;inset:0;background:rgba(2,6,17,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.mb.open{display:flex}
+.mc{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;max-width:340px;width:100%;text-align:center}
+#online{display:none}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span>HAFIZA KARTLARI</span>
-      <a href="index.html">Portal</a>
-    </div>
-    <div class="hud">
-      <div class="pill" onclick="NexusCore.showPlayerCardModal(NexusCore.getPlayerCardData())">👤 <span id="lblCard">Kartım</span></div>
-      <div class="pill">Hamle: <b id="valMoves">0</b></div>
-      <div class="pill">Kombo: <b id="valCombo">0x</b></div>
-      <div class="pill"><span id="lblBest">Rekor</span>: <b id="valBest">0</b></div>
-      <select id="sizeSel" onchange="askNewDeck()">
-        <option value="12">12 Kart (6 Çift)</option>
-        <option value="16" selected>16 Kart (8 Çift)</option>
-      </select>
-      <select id="langSelect" aria-label="Language"></select>
-    </div>
-  </header>
+<header class="bar">
+  <div class="brand">🧠 HAFIZA DÜELLOSU</div>
+  <div class="row">
+    <div class="pill"><span id="lL">Bölüm</span> <select id="lv" onchange="startRound(Date.now(),+this.value)"></select></div>
+    <div class="pill">🪙 <b id="vG">0</b></div>
+    <select id="sl" onchange="setLang(this.value)">
+      <option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="pt">Português</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option>
+    </select>
+  </div>
+</header>
+<!-- REKLAM ALANI 1: AdSense kodunuzu buraya koyun (728×90) -->
+<div class="ad">Reklam alanı / Ad slot</div>
+<main class="wrap">
+  <div class="row">
+    <button class="btn on" id="mBot" onclick="setMode('bot')"></button>
+    <button class="btn" id="mLoc" onclick="setMode('local')"></button>
+    <button class="btn" id="mOn" onclick="setMode('online')"></button>
+  </div>
+  <div id="online" class="row">
+    <button class="btn go" id="bCr" onclick="createRoom()"></button>
+    <input id="code" size="7" maxlength="5" style="text-transform:uppercase">
+    <button class="btn" id="bJo" onclick="joinRoom()"></button>
+  </div>
+  <div class="sc"><div class="pl" id="p0"><span id="n0"></span><b id="s0">0</b></div><div class="pl" id="p1"><span id="n1"></span><b id="s1">0</b></div></div>
+  <div class="tb"><i id="tbar"></i></div>
+  <div id="grid" class="grid"></div>
+  <div id="msg" class="msg"></div>
+  <div class="row" style="justify-content:center"><button class="btn gd" id="bHint" onclick="hint()"></button></div>
+</main>
+<!-- REKLAM ALANI 2: alt banner -->
+<div class="ad">Reklam alanı / Ad slot</div>
 
-  <main class="wrap">
-    <div class="top-bar">
-      <div style="font-size:0.84rem;font-weight:800;">Süre: <span id="valTime" style="color:var(--gold);">0s</span></div>
-      <button id="btnNew" class="btn go" onclick="askNewDeck()">Yeni Tur</button>
-    </div>
+<div id="mRes" class="mb"><div class="mc"><div style="font-size:2.4rem" id="rIc">🏆</div><b id="rTx"></b><button class="btn go" id="bNext" onclick="nextRound()"></button></div></div>
+<div id="mAd" class="mb"><div class="mc">
+  <!-- GEÇİŞ / ÖDÜLLÜ REKLAM: gerçek reklam SDK'sını burada çağırın -->
+  <div style="height:150px;display:grid;place-items:center;background:#090e1a;border-radius:10px;color:var(--mu)">Ad video</div>
+  <button class="btn gd" id="adB" disabled></button></div></div>
 
-    <div id="deckGrid" class="deck-grid"></div>
-    <div id="msgBox" class="msg">Kartları çevirerek aynı sembolleri eşleştir.</div>
-  </main>
+<script>
+const KEY="hafiza_duello_v1";
+const SYM=["⚡","🔥","💎","🚀","🎯","👑","🌙","🍀","🎲","🎸","🍕","🐉","🦄","🌈","⚽","🎁","🔮","🧩","🪐","🦊","🍉","🎻","🛡️","⭐"];
+const LV=[6,8,10,12,15,18,21,24],COLS={12:4,16:4,20:5,24:6,30:6,36:6,42:7,48:8};
+const L={
+tr:"Bölüm|Bota Karşı|2 Kişi|Online|Oda Kur|Katıl|Kod|Sıra|Kazanan|Berabere|Sonraki Bölüm|İpucu (reklam)|Devam",
+en:"Level|Vs Bot|2 Players|Online|Create room|Join|Code|Turn|Winner|Draw|Next level|Hint (ad)|Continue",
+de:"Stufe|Gegen Bot|2 Spieler|Online|Raum erstellen|Beitreten|Code|Am Zug|Gewinner|Unentschieden|Nächste Stufe|Tipp (Werbung)|Weiter",
+fr:"Niveau|Contre bot|2 joueurs|En ligne|Créer salle|Rejoindre|Code|Tour|Gagnant|Égalité|Niveau suivant|Indice (pub)|Continuer",
+es:"Nivel|Contra bot|2 jugadores|En línea|Crear sala|Unirse|Código|Turno|Ganador|Empate|Siguiente nivel|Pista (anuncio)|Continuar",
+it:"Livello|Contro bot|2 giocatori|Online|Crea stanza|Unisciti|Codice|Turno|Vincitore|Pareggio|Livello successivo|Aiuto (annuncio)|Continua",
+ru:"Уровень|С ботом|2 игрока|Онлайн|Создать комнату|Войти|Код|Ход|Победитель|Ничья|Следующий уровень|Подсказка (реклама)|Далее",
+ar:"المستوى|ضد الروبوت|لاعبان|أونلاين|إنشاء غرفة|انضمام|الرمز|الدور|الفائز|تعادل|المستوى التالي|تلميح (إعلان)|متابعة",
+pt:"Nível|Contra bot|2 jogadores|Online|Criar sala|Entrar|Código|Vez|Vencedor|Empate|Próximo nível|Dica (anúncio)|Continuar",
+ja:"レベル|対ボット|2人|オンライン|部屋作成|参加|コード|手番|勝者|引き分け|次のレベル|ヒント(広告)|続ける",
+ko:"레벨|봇 대전|2인|온라인|방 만들기|참가|코드|차례|승자|무승부|다음 레벨|힌트(광고)|계속",
+zh:"关卡|对战机器人|双人|在线|创建房间|加入|代码|轮到|获胜者|平局|下一关|提示(广告)|继续"};
+let lang="tr",mode="bot",me=0,G={},rng,tv,peer=null,conn=null;
+const $=id=>document.getElementById(id),T=i=>(L[lang]||L.en).split("|")[i];
+const prof=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{lv:1,gold:0,wins:0}}catch(_){return{lv:1,gold:0,wins:0}}};
+const save=p=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch(_){}};
+let ac;function tone(f,d=.07){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(_){}}
+function mb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-  <script>
-    const SYMBOLS = ["⚡", "🔥", "💎", "🚀", "🎯", "👑", "🌙", "🍀"];
-    let cards = [], flipped = [], moves = 0, combo = 0, sec = 0, lock = false, done = false, tmr = null;
+function setLang(c){lang=c;document.documentElement.lang=c;document.documentElement.dir=c=="ar"?"rtl":"ltr";
+  $("lL").textContent=T(0);$("mBot").textContent=T(1);$("mLoc").textContent=T(2);$("mOn").textContent=T(3);
+  $("bCr").textContent=T(4);$("bJo").textContent=T(5);$("code").placeholder=T(6);$("bHint").textContent=T(11);$("bNext").textContent=T(10);sync()}
+function lvOpts(){const p=prof(),s=$("lv");s.innerHTML="";for(let i=1;i<=p.lv;i++)s.innerHTML+=`<option value="${i}">${i}</option>`;s.value=G.lv||p.lv;$("vG").textContent=p.gold}
+function setMode(m){mode=m;["Bot","Loc","On"].forEach((k,i)=>$("m"+k).classList.toggle("on",["bot","local","online"][i]==m));
+  $("online").style.display=m=="online"?"flex":"none";if(m!="online")startRound(Date.now(),+$("lv").value||prof().lv);else msg("")}
+const names=()=>mode=="bot"?["P1","🤖"]:mode=="local"?["P1","P2"]:[me==0?"★ P1":"P1",me==1?"★ P2":"P2"];
+const msg=t=>$("msg").textContent=t;
 
-    function askNewDeck() {
-      const hasFlipped = cards.some(c => c.flipped || c.matched);
-      if (!done && hasFlipped && !confirm("Mevcut hafıza turu sıfırlanacak. Yeni tura başlansın mı?")) return;
-      startDeck();
-    }
+/* ---------- ROUND ---------- */
+function startRound(seed,lv){
+  clearTimeout(G.t1);clearTimeout(G.t2);clearTimeout(G.t3);clearInterval(tv);$("mRes").classList.remove("open");
+  const pairs=LV[Math.min(lv-1,LV.length-1)];rng=mb(seed);
+  const deck=shuf([...SYM.slice(0,pairs),...SYM.slice(0,pairs)],rng);
+  G={lv,cards:deck.map(s=>({s,f:0,m:0})),first:null,lock:0,turn:0,score:[0,0],mis:0,seen:{},limit:lv<3?0:Math.max(6,26-lv*2),dl:0,over:0};
+  const g=$("grid");g.style.setProperty("--cols",COLS[deck.length]||8);
+  g.innerHTML=G.cards.map((c,i)=>`<div class="c" data-i="${i}"><div class="in"><div class="fr">?</div><div class="bk"></div></div></div>`).join("");
+  deadline();tv=setInterval(tick,150);lvOpts();sync();
+}
+function sync(){if(!G.cards)return;
+  document.querySelectorAll(".c").forEach((e,i)=>{const c=G.cards[i];e.classList.toggle("f",!!c.f);e.classList.toggle("m",!!c.m);e.querySelector(".bk").textContent=c.s});
+  const n=names();$("n0").textContent=n[0];$("n1").textContent=n[1];$("s0").textContent=G.score[0];$("s1").textContent=G.score[1];
+  $("p0").classList.toggle("act",G.turn==0&&!G.over);$("p1").classList.toggle("act",G.turn==1&&!G.over);
+  if(!G.over)msg(T(7)+": "+n[G.turn]+(G.limit?" · "+G.limit+"s":""))}
+$("grid").addEventListener("click",e=>{const c=e.target.closest(".c");if(c)flip(+c.dataset.i,0)});
+function deadline(){G.dl=G.limit?Date.now()+G.limit*1000:0}
+function tick(){const b=$("tbar");if(!G.dl||G.over){b.style.transform="scaleX(1)";return}
+  const left=G.dl-Date.now();b.style.transform=`scaleX(${Math.max(0,left/(G.limit*1000))})`;
+  if(left<=0&&!G.lock&&!(mode=="bot"&&G.turn==1)&&!(mode=="online"&&G.turn!=me))skip(0)}
+function skip(rem){if(G.first!=null){G.cards[G.first].f=0;G.first=null}G.turn^=1;if(!rem&&mode=="online"&&conn&&conn.open)conn.send({t:"s"});deadline();sync();nxt()}
+function flip(i,rem){const c=G.cards[i];if(G.over||G.lock||!c||c.f||c.m)return;
+  if(!rem){if(mode=="online"&&G.turn!=me)return;if(mode=="bot"&&G.turn==1)return}
+  if(!rem&&mode=="online"&&conn&&conn.open)conn.send({t:"f",i});
+  c.f=1;G.seen[i]=1;tone(560);sync();
+  if(G.first==null){G.first=i;return}
+  const a=G.first,b=i;G.first=null;G.lock=1;
+  if(G.cards[a].s==G.cards[b].s)G.t1=setTimeout(()=>{G.cards[a].m=G.cards[b].m=1;G.score[G.turn]++;G.lock=0;tone(820);deadline();sync();G.cards.every(x=>x.m)?end():nxt()},500);
+  else G.t1=setTimeout(()=>{G.cards[a].f=G.cards[b].f=0;G.mis++;if(G.lv>=5&&G.mis%3==0)reshuffle();G.turn^=1;G.lock=0;tone(240,.1);deadline();sync();nxt()},900)}
+function reshuffle(){const ix=G.cards.map((c,i)=>i).filter(i=>!G.cards[i].m),ss=shuf(ix.map(i=>G.cards[i].s),rng);ix.forEach((i,k)=>G.cards[i].s=ss[k]);G.seen={}}
+function nxt(){if(mode=="bot"&&G.turn==1&&!G.over)G.t2=setTimeout(bot,650)}
+function bot(){if(G.over||G.turn!=1)return;const mem=Math.min(.95,.3+.08*G.lv),un=[],kn={};
+  G.cards.forEach((c,i)=>{if(!c.m&&!c.f){un.push(i);if(G.seen[i]&&Math.random()<mem)(kn[c.s]=kn[c.s]||[]).push(i)}});
+  const pr=Object.values(kn).find(a=>a.length>1);let a,b;
+  if(pr)[a,b]=pr;else{a=un[Math.random()*un.length|0];const o=(kn[G.cards[a].s]||[]).find(x=>x!=a),r=un.filter(x=>x!=a);b=o!=null?o:r[Math.random()*r.length|0]}
+  flip(a,1);G.t3=setTimeout(()=>flip(b,1),700)}
+function end(){G.over=1;clearInterval(tv);const[a,b]=G.score,w=a>b?0:b>a?1:-1,p=prof(),mine=mode=="online"?me:0;
+  p.lv=Math.max(p.lv,G.lv+1);if(w==mine){p.gold+=100+G.lv*20;p.wins++}save(p);window.NexusDB&&NexusDB.report("hafiza-kartlari",w==mine,G.score[mine],1200);lvOpts();$("lv").value=G.lv;
+  $("rIc").textContent=w<0?"🤝":"🏆";$("rTx").textContent=w<0?T(9):T(8)+": "+names()[w]+" ("+a+" - "+b+")";
+  $("bNext").style.display=mode=="online"&&me==1?"none":"";$("mRes").classList.add("open");tone(880,.25)}
+function nextRound(){showAd(()=>{const lv=Math.min(prof().lv,G.lv+1),seed=Date.now();
+  if(mode=="online"&&conn&&conn.open)conn.send({t:"start",seed,level:lv});startRound(seed,lv)})}
 
-    function startDeck() {
-      if (tmr) clearInterval(tmr);
-      const total = parseInt(document.getElementById("sizeSel").value, 10) || 16;
-      const pairCount = total / 2;
-      const picked = SYMBOLS.slice(0, pairCount);
-      const pool = [...picked, ...picked].map((sym, idx) => ({
-        uid: idx, sym, flipped: false, matched: false
-      }));
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      cards = pool; flipped = []; moves = 0; combo = 0; sec = 0; lock = false; done = false;
-      document.getElementById("msgBox").textContent = "Kartları çevirerek aynı sembolleri eşleştir.";
-      tmr = setInterval(() => { if (!done) { sec++; document.getElementById("valTime").textContent = `${sec}s`; } }, 1000);
-      render();
-    }
+/* ---------- ADS ---------- */
+function showAd(cb){$("mRes").classList.remove("open");$("mAd").classList.add("open");const b=$("adB");b.disabled=true;let t=5;b.textContent=t;
+  const iv=setInterval(()=>{t--;if(t>0)b.textContent=t;else{clearInterval(iv);b.textContent=T(12);b.disabled=false;b.onclick=()=>{$("mAd").classList.remove("open");b.onclick=null;cb()}}},1000)}
+function hint(){if(G.over||G.lock||mode=="online"||(mode=="bot"&&G.turn==1))return;
+  showAd(()=>{G.lock=1;G.cards.forEach(c=>{if(!c.m)c.f=1});sync();setTimeout(()=>{G.cards.forEach((c,i)=>{if(!c.m&&i!=G.first)c.f=0});G.lock=0;sync()},1500)})}
 
-    function flipCard(idx) {
-      if (lock || done) return;
-      const c = cards[idx];
-      if (!c || c.flipped || c.matched) return;
-      c.flipped = true;
-      flipped.push(idx);
-      NexusCore.beep(560, 0.05, "sine", 0.06);
-      render();
+/* ---------- ONLINE (PeerJS, sunucusuz oda kodu) ---------- */
+function wire(){conn.on("data",d=>{if(d.t=="start"){mode="online";me=1;startRound(d.seed,d.level)}else if(d.t=="f")flip(d.i,1);else if(d.t=="s")skip(1)});
+  conn.on("close",()=>msg("⚠ Bağlantı koptu / Disconnected"))}
+function createRoom(){if(typeof Peer=="undefined")return msg("PeerJS yüklenemedi / not loaded");
+  const code=Math.random().toString(36).slice(2,7).toUpperCase();peer=new Peer("ync-memo-"+code);
+  peer.on("open",()=>{$("code").value=code;msg(T(6)+": "+code)});
+  peer.on("connection",c=>{conn=c;wire();c.on("open",()=>{mode="online";me=0;const seed=Date.now(),lv=+$("lv").value;c.send({t:"start",seed,level:lv});startRound(seed,lv)})})}
+function joinRoom(){if(typeof Peer=="undefined")return msg("PeerJS yüklenemedi / not loaded");
+  const code=$("code").value.trim().toUpperCase();if(!code)return;peer=new Peer();
+  peer.on("open",()=>{conn=peer.connect("ync-memo-"+code);wire();conn.on("open",()=>msg("✓"))})}
 
-      if (flipped.length === 2) {
-        moves++;
-        lock = true;
-        const [i1, i2] = flipped;
-        if (cards[i1].sym === cards[i2].sym) {
-          cards[i1].matched = true;
-          cards[i2].matched = true;
-          combo++;
-          flipped = [];
-          lock = false;
-          NexusCore.beep(780 + combo * 40, 0.08, "triangle", 0.08);
-          if (cards.every(x => x.matched)) {
-            done = true;
-            if (tmr) clearInterval(tmr);
-            const pts = Math.max(120, cards.length * 45 - moves * 6 - sec);
-            NexusCore.recordMatchResult("hafiza-kartlari", true, pts);
-            document.getElementById("msgBox").textContent = `Tebrikler! ${moves} hamlede ve ${sec}s içinde tamamladın! (+${pts} puan & +120 Altın)`;
-          }
-          render();
-        } else {
-          combo = 0;
-          NexusCore.beep(260, 0.08, "sawtooth", 0.05);
-          setTimeout(() => {
-            cards[i1].flipped = false;
-            cards[i2].flipped = false;
-            flipped = [];
-            lock = false;
-            render();
-          }, 560);
-        }
-      }
-    }
-
-    function render() {
-      const prof = NexusCore.getProfile();
-      document.getElementById("valMoves").textContent = moves;
-      document.getElementById("valCombo").textContent = `${combo}x`;
-      document.getElementById("valBest").textContent = (prof.bestScores && prof.bestScores["hafiza-kartlari"]) || 0;
-      document.getElementById("valTime").textContent = `${sec}s`;
-
-      const grid = document.getElementById("deckGrid");
-      const cols = cards.length <= 12 ? 4 : 4;
-      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-      grid.innerHTML = cards.map((c, idx) => {
-        const show = c.flipped || c.matched;
-        const cls = `card-slot ${c.matched ? "matched" : (c.flipped ? "flipped" : "")}`;
-        return `<div class="${cls}" onclick="flipCard(${idx})">${show ? c.sym : "?"}</div>`;
-      }).join("");
-    }
-
-    function applyLang() {
-      document.getElementById("lblCard").textContent = NexusCore.t("profile");
-      document.getElementById("lblBest").textContent = NexusCore.t("best");
-      document.getElementById("btnNew").textContent = NexusCore.t("newGame");
-    }
-
-    NexusCore.renderLangSelect(document.getElementById("langSelect"));
-    window.addEventListener("ync:langchange", applyLang);
-    window.addEventListener("ync:profilechange", render);
-    applyLang();
-    startDeck();
-  </script>
+setLang(navigator.language&&L[navigator.language.slice(0,2)]?navigator.language.slice(0,2):"tr");
+$("sl").value=lang;lvOpts();startRound(Date.now(),prof().lv);
+</script>
 </body>
 </html>
