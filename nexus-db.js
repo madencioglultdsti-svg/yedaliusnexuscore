@@ -26,7 +26,11 @@
     tournaments:()=>run(async()=>(await sb.from("tournaments").select("*").gt("ends_at",new Date().toISOString()).order("starts_at")).data),
     joinTournament:id=>run(async()=>!(await sb.rpc("join_tournament",{tid:id})).error),
     tournamentScore:(id,score)=>run(async()=>!(await sb.rpc("tournament_score",{tid:id,p_score:Math.round(score)})).error),
-    tournamentBoard:(id,n=50)=>run(async()=>(await sb.from("tournament_entries").select("score,profiles(name)").eq("tournament_id",id).order("score",{ascending:false}).limit(n)).data)
+    tournamentBoard:(id,n=50)=>run(async()=>(await sb.from("tournament_entries").select("score,profiles(name)").eq("tournament_id",id).order("score",{ascending:false}).limit(n)).data),
+    myEntries:()=>run(async()=>{const uid=(await sb.auth.getUser()).data.user.id;return(await sb.from("tournament_entries").select("tournament_id,score").eq("user_id",uid)).data||[]}),
+    addToJoined:(game,pts)=>run(async()=>{const uid=(await sb.auth.getUser()).data.user.id,now=new Date().toISOString();
+      const{data}=await sb.from("tournament_entries").select("tournament_id,tournaments!inner(game,starts_at,ends_at)").eq("user_id",uid).eq("tournaments.game",game).lte("tournaments.starts_at",now).gt("tournaments.ends_at",now);
+      for(const r of data||[])await sb.rpc("tournament_add",{tid:r.tournament_id,pts:Math.round(pts)});return true})
   };
   init();
 })();
