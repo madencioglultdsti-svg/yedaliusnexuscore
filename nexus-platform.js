@@ -40,6 +40,17 @@
     // Sahte "reklam izle, ödül kazan" akışlarını kapat (AdSense politikası; gerçek ödüllü reklam onayı gelene kadar)
     const off=()=>{const m=T(2);try{typeof toast==="function"?toast(m,0):alert(m)}catch(e){alert(m)}};
     if(GAME==="okey-101"){
+      // Telefonda sağ sütun taşıp "taş at" yuvasını kapatmasın diye yerleşimi sıkıştır
+      const st=document.createElement("style");
+      st.textContent="@media (max-height:600px){#mid{min-height:0}.side{min-height:0}#acts{min-height:0;overflow-y:auto;flex:1 1 0}.dslot{flex:0 0 auto}#d0,#d3{position:relative;z-index:6}}";
+      document.head.appendChild(st);
+      // 🏆 düğmesi oyun sırasında ekrandaki düğmelerin üstüne binmesin: sadece giriş ekranında görünsün
+      setInterval(()=>{const b=document.getElementById("nx-btn"),l=document.getElementById("lobby");if(b&&l)b.style.display=getComputedStyle(l).display==="none"?"none":"block"},400);
+      // Telefonda kolay taş atma: seçili taşa ikinci kez dokununca taş atılır
+      const _sel=window.selTile;
+      window.selTile=function(id){
+        try{if(G&&G.sel===id&&G.turn===0&&G.phase==="discard"&&!G.over)return humanDiscard()}catch(e){}
+        return _sel.apply(this,arguments)};
       window.watchAd=off;window.adClaim=()=>{};
       // Gerçek olmayan "Canlı Masalar" bölümünü ve sahte reklam düğmelerini gizle
       const t=document.getElementById("tables");if(t)t.style.display="none";
@@ -63,7 +74,7 @@
     });
   }
   function button(){
-    if(!GAME)return;const b=document.createElement("button");b.textContent="🏆";b.title=T(0);
+    if(!GAME)return;const b=document.createElement("button");b.id="nx-btn";b.textContent="🏆";b.title=T(0);
     b.style.cssText="position:fixed;right:10px;bottom:10px;z-index:9999;width:42px;height:42px;border-radius:50%;border:1px solid #f59e0b;background:#0f172acc;color:#fff;font-size:20px;cursor:pointer";
     b.onclick=board;document.body.appendChild(b);
   }
