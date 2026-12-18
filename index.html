@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexus Arcade — Free Online Games: Carrom, Ludo, Okey, Backgammon</title>
-<meta name="description" content="Play free online games in your browser: Carrom, Ludo, Turkish Okey, Backgammon, Chess, Domino, 3D racing and more. No download, no login.">
+<meta name="description" content="Play free online games in your browser: Solitaire, Backgammon, Turkish Okey, Ludo, Carrom, Domino, Chess and Memory. No download, no login.">
 <meta property="og:title" content="Nexus Arcade — Free Online Games">
-<meta property="og:description" content="Carrom, Ludo, Okey, Backgammon, Chess and 3D games. Play instantly in your browser.">
+<meta property="og:description" content="Solitaire, Backgammon, Okey, Ludo, Carrom, Domino, Chess and Memory. Play instantly in your browser.">
 <meta property="og:type" content="website">
 <meta name="google-adsense-account" content="ca-pub-9006847513005118">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9006847513005118" crossorigin="anonymous"></script>
@@ -40,8 +40,8 @@ select{border-color:var(--accent);cursor:pointer}
 .card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(148,163,184,.14);font-size:.78rem;font-weight:800}
 .best-tag{color:var(--gold)}.play-tag{color:var(--green)}
 #adBox{display:none;width:100%;max-width:1080px;min-height:90px}
-footer{width:100%;max-width:1080px;text-align:center;color:var(--muted);font-size:.78rem;padding:6px 0 16px}
-footer a{color:var(--accent)}
+footer{width:100%;max-width:1080px;text-align:center;color:var(--muted);font-size:.8rem;padding:6px 0 16px;line-height:2}
+footer a{color:var(--accent);text-decoration:none;margin:0 6px}
 .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,17,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:99}
 .modal-backdrop.open{display:flex}
 .modal-box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -78,7 +78,14 @@ noscript a{color:var(--accent)}
 </noscript>
 
 <div id="adBox"></div>
-<footer><span id="footTxt" data-i="foot"></span> • <a href="privacy.html" data-i="priv"></a></footer>
+<footer>
+  <span id="footTxt" data-i="foot"></span><br>
+  <a href="nasil-oynanir.html" data-i="how"></a> •
+  <a href="hakkimizda.html" data-i="about"></a> •
+  <a href="iletisim.html" data-i="contact"></a> •
+  <a href="kullanim-sartlari.html" data-i="terms"></a> •
+  <a href="privacy.html" data-i="priv"></a>
+</footer>
 
 <div id="profileModal" class="modal-backdrop">
   <div class="modal-box" role="dialog" aria-modal="true">
@@ -102,22 +109,22 @@ const CONFIG = {
 };
 
 const STORAGE_KEY = "ync_arcade_profile_v1", LANG_KEY = "ync_lang";
-const K = ["n","card","gold","wins","play","search","all","c3d","board","brain","arcade","profile","name","close","save","foot","priv"];
+const K = ["n","card","gold","wins","play","search","all","c3d","board","brain","arcade","profile","name","close","save","foot","priv","how","about","contact","terms"];
 const R = {
-  tr:["Türkçe","Kartım","Altın","Galibiyet","Oyna →","Oyun ara...","Tümü","3D & Hız","Masa & Tahta","Zekâ & Refleks","Klasik Arcade","Oyuncu Kartı","Oyuncu Adı","Kapat","Kaydet","Rekorlar ve altınlar bu tarıcıda saklanır.","Gizlilik"],
-  en:["English","Card","Gold","Wins","Play →","Search games...","All","3D & Speed","Board & Table","Brain & Reflex","Classic Arcade","Player Card","Player Name","Close","Save","Scores and gold are stored in this browser.","Privacy"],
-  de:["Deutsch","Karte","Gold","Siege","Spielen →","Spiele suchen...","Alle","3D & Tempo","Brett & Tisch","Denken & Reflex","Klassiker","Spielerkarte","Spielername","Schließen","Speichern","Rekorde und Gold werden in diesem Browser gespeichert.","Datenschutz"],
-  fr:["Français","Carte","Or","Victoires","Jouer →","Rechercher...","Tous","3D & Vitesse","Plateau & Table","Réflexion & Réflexes","Arcade classique","Carte joueur","Nom du joueur","Fermer","Enregistrer","Records et or sont stockés dans ce navigateur.","Confidentialité"],
-  es:["Español","Tarjeta","Oro","Victorias","Jugar →","Buscar juegos...","Todos","3D y Velocidad","Mesa y Tablero","Ingenio y Reflejos","Arcade clásico","Tarjeta de jugador","Nombre","Cerrar","Guardar","Récords y oro se guardan en este navegador.","Privacidad"],
-  it:["Italiano","Scheda","Oro","Vittorie","Gioca →","Cerca giochi...","Tutti","3D e Velocità","Tavolo e Tavoliere","Logica e Riflessi","Arcade classici","Scheda giocatore","Nome giocatore","Chiudi","Salva","Record e oro sono salvati in questo browser.","Privacy"],
-  ru:["Русский","Карта","Золото","Победы","Играть →","Поиск игр...","Все","3D и скорость","Настольные","Ум и реакция","Классика аркад","Карточка игрока","Имя игрока","Закрыть","Сохранить","Рекорды и золото хранятся в этом браузере.","Конфиденциальность"],
-  ar:["العربية","بطاقتي","ذهب","انتصارات","العب ←","ابحث عن لعبة...","الكل","ثلاثية الأبعاد والسرعة","ألعاب الطاولة","ذكاء وردود فعل","أركيد كلاسيكي","بطاقة اللاعب","اسم اللاعب","إغلاق","حفظ","تُحفظ الأرقام القياسية والذهب في هذا المتصفح.","الخصوصية"],
-  pt:["Português","Cartão","Ouro","Vitórias","Jogar →","Buscar jogos...","Todos","3D e Velocidade","Tabuleiro e Mesa","Raciocínio e Reflexos","Arcade clássico","Cartão do jogador","Nome do jogador","Fechar","Salvar","Recordes e ouro ficam salvos neste navegador.","Privacidade"],
-  ja:["日本語","カード","ゴールド","勝利","プレイ →","ゲームを検索...","すべて","3D＆スピード","ボード＆テーブル","頭脳＆反射","クラシックアーケード","プレイヤーカード","プレイヤー名","閉じる","保存","記録とゴールドはこのブラウザに保存されます。","プライバシー"],
-  ko:["한국어","카드","골드","승리","플레이 →","게임 검색...","전체","3D & 스피드","보드 & 테이블","두뇌 & 반사신경","클래식 아케이드","플레이어 카드","플레이어 이름","닫기","저장","기록과 골드는 이 브라우저에 저장됩니다.","개인정보"],
-  zh:["中文","名片","金币","胜场","开始 →","搜索游戏...","全部","3D与竞速","棋盘桌游","益智反应","经典街机","玩家名片","玩家名称","关闭","保存","记录和金币保存在此浏览器中。","隐私"],
-  hi:["हिन्दी","कार्ड","सोना","जीत","खेलें →","गेम खोजें...","सभी","3D और स्पीड","बोर्ड और टेबल","दिमाग और रिफ्लेक्स","क्लासिक आर्केड","प्लेयर कार्ड","खिलाड़ी का नाम","बंद करें","सेव करें","रिकॉर्ड और सोना इसी ब्राउज़र में सेव होते हैं।","गोपनीयता"],
-  id:["Bahasa Indonesia","Kartu","Emas","Menang","Main →","Cari game...","Semua","3D & Kecepatan","Papan & Meja","Otak & Refleks","Arcade Klasik","Kartu Pemain","Nama Pemain","Tutup","Simpan","Rekor dan emas disimpan di browser ini.","Privasi"]
+  tr:["Türkçe","Kartım","Altın","Galibiyet","Oyna →","Oyun ara...","Tümü","3D & Hız","Masa & Tahta","Zekâ & Refleks","Klasik Arcade","Oyuncu Kartı","Oyuncu Adı","Kapat","Kaydet","Rekorlar ve altınlar bu tarayıcıda saklanır.","Gizlilik","Nasıl Oynanır","Hakkımızda","İletişim","Kullanım Şartları"],
+  en:["English","Card","Gold","Wins","Play →","Search games...","All","3D & Speed","Board & Table","Brain & Reflex","Classic Arcade","Player Card","Player Name","Close","Save","Scores and gold are stored in this browser.","Privacy","How to Play","About","Contact","Terms"],
+  de:["Deutsch","Karte","Gold","Siege","Spielen →","Spiele suchen...","Alle","3D & Tempo","Brett & Tisch","Denken & Reflex","Klassiker","Spielerkarte","Spielername","Schließen","Speichern","Rekorde und Gold werden in diesem Browser gespeichert.","Datenschutz","Spielanleitung","Über uns","Kontakt","Nutzungsbedingungen"],
+  fr:["Français","Carte","Or","Victoires","Jouer →","Rechercher...","Tous","3D & Vitesse","Plateau & Table","Réflexion & Réflexes","Arcade classique","Carte joueur","Nom du joueur","Fermer","Enregistrer","Records et or sont stockés dans ce navigateur.","Confidentialité","Comment jouer","À propos","Contact","Conditions"],
+  es:["Español","Tarjeta","Oro","Victorias","Jugar →","Buscar juegos...","Todos","3D y Velocidad","Mesa y Tablero","Ingenio y Reflejos","Arcade clásico","Tarjeta de jugador","Nombre","Cerrar","Guardar","Récords y oro se guardan en este navegador.","Privacidad","Cómo jugar","Acerca de","Contacto","Términos"],
+  it:["Italiano","Scheda","Oro","Vittorie","Gioca →","Cerca giochi...","Tutti","3D e Velocità","Tavolo e Tavoliere","Logica e Riflessi","Arcade classici","Scheda giocatore","Nome giocatore","Chiudi","Salva","Record e oro sono salvati in questo browser.","Privacy","Come giocare","Chi siamo","Contatti","Termini"],
+  ru:["Русский","Карта","Золото","Победы","Играть →","Поиск игр...","Все","3D и скорость","Настольные","Ум и реакция","Классика аркад","Карточка игрока","Имя игрока","Закрыть","Сохранить","Рекорды и золото хранятся в этом браузере.","Конфиденциальность","Как играть","О нас","Контакты","Условия"],
+  ar:["العربية","بطاقتي","ذهب","انتصارات","العب ←","ابحث عن لعبة...","الكل","ثلاثية الأبعاد والسرعة","ألعاب الطاولة","ذكاء وردود فعل","أركيد كلاسيكي","بطاقة اللاعب","اسم اللاعب","إغلاق","حفظ","تُحفظ الأرقام القياسية والذهب في هذا المتصفح.","الخصوصية","كيف تلعب","من نحن","اتصل بنا","الشروط"],
+  pt:["Português","Cartão","Ouro","Vitórias","Jogar →","Buscar jogos...","Todos","3D e Velocidade","Tabuleiro e Mesa","Raciocínio e Reflexos","Arcade clássico","Cartão do jogador","Nome do jogador","Fechar","Salvar","Recordes e ouro ficam salvos neste navegador.","Privacidade","Como jogar","Sobre","Contato","Termos"],
+  ja:["日本語","カード","ゴールド","勝利","プレイ →","ゲームを検索...","すべて","3D＆スピード","ボード＆テーブル","頭脳＆反射","クラシックアーケード","プレイヤーカード","プレイヤー名","閉じる","保存","記録とゴールドはこのブラウザに保存されます。","プライバシー","遊び方","運営情報","お問い合わせ","利用規約"],
+  ko:["한국어","카드","골드","승리","플레이 →","게임 검색...","전체","3D & 스피드","보드 & 테이블","두뇌 & 반사신경","클래식 아케이드","플레이어 카드","플레이어 이름","닫기","저장","기록과 골드는 이 브라우저에 저장됩니다.","개인정보","게임 방법","소개","문의","이용약관"],
+  zh:["中文","名片","金币","胜场","开始 →","搜索游戏...","全部","3D与竞速","棋盘桌游","益智反应","经典街机","玩家名片","玩家名称","关闭","保存","记录和金币保存在此浏览器中。","隐私","玩法","关于我们","联系我们","使用条款"],
+  hi:["हिन्दी","कार्ड","सोना","जीत","खेलें →","गेम खोजें...","सभी","3D और स्पीड","बोर्ड और टेबल","दिमाग और रिफ्लेक्स","क्लासिक आर्केड","प्लेयर कार्ड","खिलाड़ी का नाम","बंद करें","सेव करें","रिकॉर्ड और सोना इसी ब्राउज़र में सेव होते हैं।","गोपनीयता","कैसे खेलें","हमारे बारे में","संपर्क","शर्तें"],
+  id:["Bahasa Indonesia","Kartu","Emas","Menang","Main →","Cari game...","Semua","3D & Kecepatan","Papan & Meja","Otak & Refleks","Arcade Klasik","Kartu Pemain","Nama Pemain","Tutup","Simpan","Rekor dan emas disimpan di browser ini.","Privasi","Cara Bermain","Tentang","Kontak","Ketentuan"]
 };
 const L = {};
 Object.entries(R).forEach(([c, a]) => { L[c] = {}; K.forEach((k, i) => L[c][k] = a[i]); });
