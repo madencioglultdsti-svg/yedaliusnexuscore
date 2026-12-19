@@ -727,6 +727,7 @@ window.addEventListener('resize',onResize);
   const rp=new URLSearchParams(location.search).get('room');
   if(rp){$('onl').classList.remove('hidden');$('inCode').value=rp.toUpperCase();setTimeout(()=>joinRoom(rp),400);}
 })();
+</script>
 <script src="nexus-platform.js?v=5" defer></script>
 </body>
 </html>
