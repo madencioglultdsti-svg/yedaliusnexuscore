@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yedaliusnexuscore.com/sitemap.xml
