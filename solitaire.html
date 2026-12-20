@@ -121,14 +121,14 @@ const rk=id=>id%13+1,su=id=>id/13|0,red=id=>su(id)===1||su(id)===2;
 function mk(o){const tab=[[],[],[],[],[],[],[]];let p=0;for(let c=0;c<7;c++)for(let k=0;k<=c;k++)tab[c].push(o[p++]);
   return{stock:o.slice(p),waste:[],found:[[],[],[],[]],tab,dn:[0,1,2,3,4,5,6],score:0,moves:0,recy:0}}
 const cl=s=>({stock:s.stock.slice(),waste:s.waste.slice(),found:s.found.map(a=>a.slice()),tab:s.tab.map(a=>a.slice()),dn:s.dn.slice(),score:s.score,moves:s.moves,recy:s.recy});
-const top=a=>a[a.length-1];
-function canT(s,id,c){const t=top(s.tab[c]);return t==null?rk(id)===13:red(t)!==red(id)&&rk(t)===rk(id)+1}
+const lst=a=>a[a.length-1];
+function canT(s,id,c){const t=lst(s.tab[c]);return t==null?rk(id)===13:red(t)!==red(id)&&rk(t)===rk(id)+1}
 const canF=(s,id)=>s.found[su(id)].length===rk(id)-1;
-function moves(s,full){const o=[],w=top(s.waste);
+function moves(s,full){const o=[],w=lst(s.waste);
   if(w!=null){if(canF(s,w))o.push({f:['w'],t:['f',su(w)]});for(let c=0;c<7;c++)if(canT(s,w,c))o.push({f:['w'],t:['t',c]})}
-  for(let c=0;c<7;c++){const col=s.tab[c],tp=top(col);if(tp!=null&&canF(s,tp))o.push({f:['t',c,col.length-1],t:['f',su(tp)]});
+  for(let c=0;c<7;c++){const col=s.tab[c],tp=lst(col);if(tp!=null&&canF(s,tp))o.push({f:['t',c,col.length-1],t:['f',su(tp)]});
     for(let i=s.dn[c];i<col.length;i++){const id=col[i];if(rk(id)===13&&i===0)continue;for(let d=0;d<7;d++)if(d!==c&&canT(s,id,d))o.push({f:['t',c,i],t:['t',d]})}}
-  if(full)for(let f=0;f<4;f++){const id=top(s.found[f]);if(id!=null)for(let c=0;c<7;c++)if(canT(s,id,c))o.push({f:['f',f],t:['t',c]})}
+  if(full)for(let f=0;f<4;f++){const id=lst(s.found[f]);if(id!=null)for(let c=0;c<7;c++)if(canT(s,id,c))o.push({f:['f',f],t:['t',c]})}
   if(s.stock.length||s.waste.length)o.push({d:1});return o}
 function ap(s,m,draw){
   if(m.d){if(s.stock.length){for(let k=0;k<draw&&s.stock.length;k++)s.waste.push(s.stock.pop())}else{s.stock=s.waste.reverse();s.waste=[];s.recy++;s.score=Math.max(0,s.score-(draw===1?100:(s.recy>3?20:0)))}s.moves++;return}
@@ -155,7 +155,7 @@ const savePrefs=()=>{try{localStorage.setItem('sol_prefs_v1',JSON.stringify(P))}
 const PK='ync_arcade_profile_v1';
 function profile(){try{const r=JSON.parse(localStorage.getItem(PK)||'null');if(r&&typeof r==='object'){r.bestScores=r.bestScores||{};return r}}catch(e){}return{name:'Oyuncu',gold:0,wins:0,bestScores:{}}}
 /* ---------- audio ---------- */
-let AC;function tone(f,d,v){if(P.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let AC;function tone(f,d,v){if(P.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.slst(AC.currentTime+d)}catch(e){}}
 /* ---------- DOM / layout ---------- */
 const board=$('board'),els={};let st,hist=[],draw=1,secs=0,tmr=null,started=false,won=false,geo={},busy=false,autoId=null;
 const PIPS={2:[[50,17],[50,83]],3:[[50,17],[50,50],[50,83]],4:[[30,17],[70,17],[30,83],[70,83]],5:[[30,17],[70,17],[50,50],[30,83],[70,83]],6:[[30,17],[70,17],[30,50],[70,50],[30,83],[70,83]],7:[[30,17],[70,17],[50,33],[30,50],[70,50],[30,83],[70,83]],8:[[30,17],[70,17],[50,33],[30,50],[70,50],[50,67],[30,83],[70,83]],9:[[30,17],[70,17],[30,39],[70,39],[50,50],[30,61],[70,61],[30,83],[70,83]],10:[[30,17],[70,17],[50,28],[30,39],[70,39],[30,61],[70,61],[50,72],[30,83],[70,83]]};
@@ -195,8 +195,8 @@ function pickMove(){const ms=moves(st,true);const sc=m=>m.d?9:m.t[0]==='f'?0:(m.
 function hint(){const m=pickMove();if(!m){note(T(11));return}
   document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
   if(m.d){geo.stk.classList.add('hint');setTimeout(()=>geo.stk.classList.remove('hint'),1600);return}
-  const id=m.f[0]==='w'?top(st.waste):m.f[0]==='f'?top(st.found[m.f[1]]):st.tab[m.f[1]][m.f[2]];els[id].classList.add('hint');
-  const dest=m.t[0]==='f'?(top(st.found[m.t[1]])!=null?els[top(st.found[m.t[1]])]:geo.fs[m.t[1]]):(top(st.tab[m.t[1]])!=null?els[top(st.tab[m.t[1]])]:geo.ts[m.t[1]]);dest.classList.add('hint');
+  const id=m.f[0]==='w'?lst(st.waste):m.f[0]==='f'?lst(st.found[m.f[1]]):st.tab[m.f[1]][m.f[2]];els[id].classList.add('hint');
+  const dest=m.t[0]==='f'?(lst(st.found[m.t[1]])!=null?els[lst(st.found[m.t[1]])]:geo.fs[m.t[1]]):(lst(st.tab[m.t[1]])!=null?els[lst(st.tab[m.t[1]])]:geo.ts[m.t[1]]);dest.classList.add('hint');
   setTimeout(()=>{els[id].classList.remove('hint');dest.classList.remove('hint')},1600)}
 const canAuto=()=>!won&&st&&!st.stock.length&&!st.waste.length&&st.dn.every(d=>d===0);
 function auto(){if(autoId||!canAuto())return;autoId=setInterval(()=>{const m=moves(st,false).find(x=>x.t[0]==='f');if(!m||won){clearInterval(autoId);autoId=null;return}doMove(m)},110)}
@@ -210,13 +210,13 @@ function win(){won=true;clearInterval(tmr);clearInterval(autoId);autoId=null;con
 /* ---------- input: drag & tap ---------- */
 function locate(id){if(st.waste.includes(id))return{src:'w'};if(st.stock.includes(id))return{src:'s'};for(let f=0;f<4;f++)if(st.found[f].includes(id))return{src:'f',a:f};for(let c=0;c<7;c++){const i=st.tab[c].indexOf(id);if(i>=0)return{src:'t',a:c,b:i}}}
 function grabbable(l){if(l.src==='w')return true;if(l.src==='f')return true;return l.src==='t'&&l.b>=st.dn[l.a]}
-function groupOf(l){if(l.src==='w')return[top(st.waste)];if(l.src==='f')return[top(st.found[l.a])];return st.tab[l.a].slice(l.b)}
+function groupOf(l){if(l.src==='w')return[lst(st.waste)];if(l.src==='f')return[lst(st.found[l.a])];return st.tab[l.a].slice(l.b)}
 function fromOf(l){return l.src==='w'?['w']:l.src==='f'?['f',l.a]:['t',l.a,l.b]}
 function legalDrop(l,dest){const g=groupOf(l),id=g[0];if(dest[0]==='f')return g.length===1&&dest[1]===su(id)&&canF(st,id);if(l.src==='t'&&l.a===dest[1])return false;return canT(st,id,dest[1])}
 let drag=null;
 board.addEventListener('pointerdown',e=>{if(busy||won)return;const el=e.target.closest('.c');if(!el)return;const id=+el.dataset.id,l=locate(id);if(!l)return;
   if(l.src==='s'){drawCard();return}if(!grabbable(l))return;
-  if(l.src==='w'&&top(st.waste)!==id)return;if(l.src==='f'&&top(st.found[l.a])!==id)return;
+  if(l.src==='w'&&lst(st.waste)!==id)return;if(l.src==='f'&&lst(st.found[l.a])!==id)return;
   const ids=groupOf(l);drag={l,ids,sx:e.clientX,sy:e.clientY,moved:false,base:ids.map(i=>geo.pos[i])};try{board.setPointerCapture(e.pointerId)}catch(_){}});
 board.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
   if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;drag.ids.forEach((i,k)=>{els[i].classList.add('drag');els[i].style.zIndex=1000+k})}
