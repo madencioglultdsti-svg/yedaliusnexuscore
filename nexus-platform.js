@@ -25,7 +25,7 @@
     const go=()=>load("nexus-db.js?v=5",cb);
     window.supabase?go():load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",go);
   }
-  function report(won,score,oppElo){if(!GAME)return;loadDB(async()=>{try{await NexusDB.report(GAME,!!won,score||0,oppElo||1200);await NexusDB.addToJoined(GAME,won?100:10)}catch(e){}})}
+  function report(won,score,oppElo,tpts){if(!GAME)return;loadDB(async()=>{try{await NexusDB.report(GAME,!!won,score||0,oppElo||1200);await NexusDB.addToJoined(GAME,tpts!=null?tpts:(won?100:10))}catch(e){}})}
   window.NexusPlatform={game:GAME,report};
 
   /* 3) Oyunlara kancalar: oyun kodunu değiştirmeden sonuç yakalar */
