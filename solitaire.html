@@ -158,7 +158,7 @@ function profile(){try{const r=JSON.parse(localStorage.getItem(PK)||'null');if(r
 let AC;function tone(f,d,v){if(P.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.05;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.slst(AC.currentTime+d)}catch(e){}}
 /* ---------- DOM / layout ---------- */
 const board=$('board'),els={};let st,hist=[],draw=1,secs=0,tmr=null,started=false,won=false,geo={},busy=false,autoId=null;
-const PIPS={2:[[50,17],[50,83]],3:[[50,17],[50,50],[50,83]],4:[[30,17],[70,17],[30,83],[70,83]],5:[[30,17],[70,17],[50,50],[30,83],[70,83]],6:[[30,17],[70,17],[30,50],[70,50],[30,83],[70,83]],7:[[30,17],[70,17],[50,33],[30,50],[70,50],[30,83],[70,83]],8:[[30,17],[70,17],[50,33],[30,50],[70,50],[50,67],[30,83],[70,83]],9:[[30,17],[70,17],[30,39],[70,39],[50,50],[30,61],[70,61],[30,83],[70,83]],10:[[30,17],[70,17],[50,28],[30,39],[70,39],[30,61],[70,61],[50,72],[30,83],[70,83]]};
+const PIPS={2:[[50,19],[50,81]],3:[[50,19],[50,50],[50,81]],4:[[36,19],[64,19],[36,81],[64,81]],5:[[36,19],[64,19],[50,50],[36,81],[64,81]],6:[[36,19],[64,19],[36,50],[64,50],[36,81],[64,81]],7:[[36,19],[64,19],[50,33],[36,50],[64,50],[36,81],[64,81]],8:[[36,19],[64,19],[50,33],[36,50],[64,50],[50,67],[36,81],[64,81]],9:[[36,19],[64,19],[36,39],[64,39],[50,50],[36,61],[64,61],[36,81],[64,81]],10:[[36,19],[64,19],[50,28],[36,39],[64,39],[36,61],[64,61],[50,72],[36,81],[64,81]]};
 function faceHTML(id){const s=su(id),r=rk(id),ch=SU[s],lt=RKS[r-1];let mid='';
   if(r===1)mid=`<div class="big">${ch}</div>`;
   else if(r>=11)mid=`<div class="face">${lt}<i>${ch}</i></div>`;
