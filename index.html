@@ -49,6 +49,7 @@ footer a{color:var(--accent);text-decoration:none;margin:0 6px}
 .btn.go{background:linear-gradient(135deg,#22c55e,#15803d);color:#051309;border:none}
 noscript{color:var(--muted);font-size:.85rem;max-width:1080px}
 noscript a{color:var(--accent)}
+.about{width:100%;max-width:1080px;background:rgba(15,23,42,.7);border:1px solid var(--border);border-radius:16px;padding:16px 20px;line-height:1.65;font-size:.9rem;color:#cbd5e1}.about h1{font-size:1.25rem;color:var(--gold);margin-bottom:8px}.about h2{font-size:1rem;color:var(--text);margin:12px 0 4px}.about ul{margin:6px 0 0 18px}.about a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -77,6 +78,10 @@ noscript a{color:var(--accent)}
   <a href="solitaire.html">Solitaire</a> • <a href="klasik-tavla.html">Backgammon</a> • <a href="turk-okey.html">Turkish Okey</a> • <a href="ludo-royale.html">Ludo Royale</a> • <a href="carrom-stike.html">Carrom Strike</a> • <a href="domino-arena.html">Domino Arena</a> • <a href="satranc-ustasi.html">Chess Master</a> • <a href="hafiza-kartlari.html">Memory Cards</a>
 </noscript>
 
+<section class="about">
+<div class="en"><h1>Nexus Arcade — free online board and card games</h1><p>Nexus Arcade is a free collection of classic board and card games that run directly in your browser, on phones and computers, with no download and no sign-up. Every game is available in many languages and comes with a short guide on how to play. You can play against the computer, with a friend on the same device or, in some games, online with a room code. Scores are saved with an anonymous player profile and some games take part in weekly tournaments with leaderboards. In-game gold and points have no cash value.</p><h2>Our games</h2><ul><li><a href="satranc-ustasi.html"><b>Chess</b></a> — full rules, clocks, hints and undo</li><li><a href="turk-okey.html"><b>Turkish Okey (101 and Straight)</b></a> — play against bots with sets, runs and pairs</li><li><a href="klasik-tavla.html"><b>Backgammon (Tavla)</b></a> — play the computer, a friend or online, with weekly tournaments</li><li><a href="domino-arena.html"><b>Domino</b></a> — match the chain ends and empty your hand first</li><li><a href="ludo-royale.html"><b>Ludo</b></a> — race four pawns home for two to four players</li><li><a href="carrom-stike.html"><b>Carrom</b></a> — flick the striker and pocket the coins</li><li><a href="solitaire.html"><b>Klondike Solitaire</b></a> — winnable deals, daily challenge and weekly tournaments</li><li><a href="hafiza-kartlari.html"><b>Memory Duel</b></a> — two-player memory game with ever harder levels</li></ul><p style="margin-top:10px">New to a game? Read the <a href="nasil-oynanir.html">rules and how-to-play guide</a>.</p></div>
+<div class="tr"><h1>Nexus Arcade — ücretsiz online masa ve kart oyunları</h1><p>Nexus Arcade, klasik masa ve kart oyunlarını telefonda ve bilgisayarda tarayıcıdan, indirmeden ve üye olmadan oynatan ücretsiz bir oyun sitesidir. Tüm oyunlar birçok dilde sunulur ve her biri için kısa bir nasıl oynanır rehberi vardır. Bilgisayara karşı, aynı cihazda arkadaşınla ya da bazı oyunlarda oda koduyla online oynayabilirsin. Skorlar anonim bir oyuncu profiliyle kaydedilir, bazı oyunlar haftalık turnuvalara ve sıralamalara katılır. Oyun içi altın ve puanların gerçek para karşılığı yoktur.</p><h2>Oyunlarımız</h2><ul><li><a href="satranc-ustasi.html"><b>Satranç</b></a> — tam kurallar, saat, ipucu ve geri alma</li><li><a href="turk-okey.html"><b>Türk Okeyi (101 ve Düz)</b></a> — botlara karşı per, seri ve çift kurma</li><li><a href="klasik-tavla.html"><b>Tavla</b></a> — bilgisayara, arkadaşa ya da online oynama, haftalık turnuvalar</li><li><a href="domino-arena.html"><b>Domino</b></a> — zincir uçlarını eşleştir, elini ilk bitir</li><li><a href="ludo-royale.html"><b>Ludo</b></a> — iki ile dört oyuncu için dört piyonu eve ulaştır</li><li><a href="carrom-stike.html"><b>Carrom</b></a> — striker'ı fırlat, taşları ceplere sok</li><li><a href="solitaire.html"><b>Klondike Solitaire</b></a> — çözülebilir dağıtım, günlük meydan okuma ve haftalık turnuvalar</li><li><a href="hafiza-kartlari.html"><b>Hafıza Düellosu</b></a> — giderek zorlaşan bölümlerle iki kişilik hafıza oyunu</li></ul><p style="margin-top:10px">Bir oyunda yeniysen <a href="nasil-oynanir.html">kurallar ve nasıl oynanır rehberini</a> oku.</p></div>
+</section>
 <div id="adBox"></div>
 <footer>
   <span id="footTxt" data-i="foot"></span><br>
@@ -178,6 +183,7 @@ function applyLang() {
   document.querySelectorAll("[data-i]").forEach(e => { e.textContent = t(e.dataset.i); });
   document.querySelectorAll("[data-ph]").forEach(e => { e.placeholder = t(e.dataset.ph); });
   document.getElementById("langSelect").value = lang;
+  document.querySelectorAll('.about .tr').forEach(e=>e.style.display=lang==='tr'?'':'none');document.querySelectorAll('.about .en').forEach(e=>e.style.display=lang==='tr'?'none':'');
   renderGames();
 }
 function renderHud() {
